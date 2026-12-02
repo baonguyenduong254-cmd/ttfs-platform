@@ -18,6 +18,7 @@ const state = {
   commandTab: 'map', // map | missions | characters
   mapLayer: 'surface', // surface | upperSky
   selectedSectorId: 'india-partition',
+  selectedMissionId: MISSIONS.nation[0].id,
   selectedCharacterId: CHARACTERS.nation[0].id,
   chapterId: CHAPTERS[0].id,
   fontSize: 17,
@@ -210,22 +211,33 @@ function updateTrailerDomInPlace() {
   if (playBtn) playBtn.textContent = state.trailer.playing ? 'PAUSE' : state.trailer.elapsedMs >= TRAILER_DURATION_MS ? 'PLAY AGAIN' : 'PLAY';
 }
 
+function syncFactionSelections(factionId, forceSector = false) {
+  const chars = CHARACTERS[factionId] || CHARACTERS.nation;
+  if (!chars.some((c) => c.id === state.selectedCharacterId)) {
+    state.selectedCharacterId = chars[0].id;
+  }
+  const fMissions = MISSIONS[factionId] || MISSIONS.nation;
+  if (!fMissions.some((m) => m.id === state.selectedMissionId)) {
+    state.selectedMissionId = fMissions[0].id;
+  }
+  if (forceSector) {
+    const matchingSector = TACTICAL_SECTORS.find((s) => s.controller === factionId);
+    if (matchingSector) {
+      state.selectedSectorId = matchingSector.id;
+    }
+  }
+}
+
 function navigate(next, updateHash = true) {
   const prevScene = state.scene;
+  const prevFaction = state.factionId;
   if (prevScene === 'trailer' && next.scene !== 'trailer') {
     stopTrailerEngine();
   }
   Object.assign(state, next);
 
   if (next.factionId) {
-    const chars = CHARACTERS[next.factionId] || CHARACTERS.nation;
-    if (!chars.some((c) => c.id === state.selectedCharacterId)) {
-      state.selectedCharacterId = chars[0].id;
-    }
-    const matchingSector = TACTICAL_SECTORS.find((s) => s.controller === next.factionId);
-    if (matchingSector && prevScene !== 'command') {
-      state.selectedSectorId = matchingSector.id;
-    }
+    syncFactionSelections(next.factionId, prevScene !== 'command' || prevFaction !== next.factionId);
   }
 
   applyFactionTheme(state.factionId);
@@ -493,7 +505,7 @@ function renderTrailerScene() {
 }
 
 /* ============================================================
-   STAGE 4: COMMAND HUB (Tactical Map, Missions, Characters)
+   STAGE 4: COMMAND HUB (Full-Width War Room Map + Bottom Deck)
    ============================================================ */
 function renderCommandScene() {
   const faction = getFactionById(state.factionId);
@@ -554,6 +566,32 @@ function buildGraticuleLines() {
   return lines.join('');
 }
 
+// Strategic War Room tactical arcs connecting key sectors (RA3 Uprising / COD style)
+const TACTICAL_ARCS = [
+  { from: 'siberian-east', to: 'india-partition', faction: 'nation', lift: 70 },
+  { from: 'australis-rim', to: 'india-partition', faction: 'nation', lift: 65 },
+  { from: 'euro-ural', to: 'mena-africa', faction: 'organization', lift: 45 },
+  { from: 'mena-africa', to: 'india-partition', faction: 'organization', lift: 65 },
+  { from: 'americas-north', to: 'americas-south', faction: 'united', lift: 60 },
+  { from: 'euro-ural', to: 'siberian-east', faction: 'conflict', lift: 75 },
+];
+
+function buildVectorArcsSvg(activeFactionId) {
+  const byId = new Map(TACTICAL_SECTORS.map((s) => [s.id, s]));
+  return TACTICAL_ARCS.map((arc) => {
+    const a = byId.get(arc.from);
+    const b = byId.get(arc.to);
+    if (!a || !b) return '';
+    const p1 = projectLonLat(a.lon, a.lat);
+    const p2 = projectLonLat(b.lon, b.lat);
+    const mx = ((p1.x + p2.x) / 2).toFixed(1);
+    const my = (Math.min(p1.y, p2.y) - arc.lift).toFixed(1);
+    const isActive = arc.faction === activeFactionId || arc.faction === 'conflict';
+    const cls = `map-vector-arc is-${arc.faction} ${isActive ? 'is-active' : ''}`;
+    return `<path class="${cls}" d="M${p1.x},${p1.y} Q${mx},${my} ${p2.x},${p2.y}" />`;
+  }).join('');
+}
+
 const GRATICULE_SVG = buildGraticuleLines();
 const EQUATOR_Y = projectLonLat(0, 0).y;
 
@@ -562,13 +600,18 @@ function renderTacticalMapView() {
   const layerData = sector[state.mapLayer];
   const controllerFaction = getFactionById(sector.controller);
   const activeFaction = getFactionById(state.factionId);
+  const factionMissions = MISSIONS[activeFaction.id] || [];
+  const activeMission = factionMissions.find((m) => m.id === state.selectedMissionId) || factionMissions[0];
+  const missionSector = TACTICAL_SECTORS.find((s) => s.id === activeMission?.sectorId);
 
   return `
-    <div class="tactical-layout">
+    <div class="tactical-layout tactical-layout--warroom">
+      <!-- FULL-WIDTH VECTOR WAR ROOM MAP -->
       <div class="map-frame">
         <div class="map-toolbar">
-          <div>
-            <span class="telemetry-kicker">EARTH VECTOR THEATER // THE TWO FACES SKY</span>
+          <div class="map-uplink-status">
+            <span class="hud-led hud-led--blink" aria-hidden="true"></span>
+            <span class="telemetry-kicker">SAT-UPLINK // LIVE THEATER TRACKING</span>
           </div>
           <div class="layer-toggle-group" role="group" aria-label="Sky Layer Toggle">
             <button
@@ -596,7 +639,7 @@ function renderTacticalMapView() {
             viewBox="0 0 ${MAP_VIEWBOX.width} ${MAP_VIEWBOX.height}"
             preserveAspectRatio="xMidYMid meet"
             role="img"
-            aria-label="Vector geopolitical map of Earth showing N.A.T.I.O.N, ORGANIZATION, and UNITED territories"
+            aria-label="Vector geopolitical map of Earth showing N.A.T.I.O.N, O.R.G.A.N.I.Z.A.T.I.O.N, and U.N.I.T.E.D territories"
           >
             <defs>
               <radialGradient id="ttfs-ocean-grad" cx="50%" cy="44%" r="68%">
@@ -620,7 +663,6 @@ function renderTacticalMapView() {
                 <stop offset="100%" stop-color="#664b1a" />
               </linearGradient>
 
-              <!-- Exact longitudinal clips for Russia (60E Urals, preserving Chukotka antimeridian wrap) and India (78.5E) -->
               <clipPath id="clip-rus-west">
                 <rect x="120" y="0" width="${(SPLIT_CUTS.uralX - 120).toFixed(1)}" height="${MAP_VIEWBOX.height}" />
               </clipPath>
@@ -636,15 +678,12 @@ function renderTacticalMapView() {
               </clipPath>
             </defs>
 
-            <!-- Deep Cathode Ocean Plate -->
             <rect width="${MAP_VIEWBOX.width}" height="${MAP_VIEWBOX.height}" fill="url(#ttfs-ocean-grad)" />
 
-            <!-- Cartographic Graticule -->
             <g class="map-graticule" stroke="rgba(236, 238, 240, 0.06)" stroke-width="1">
               ${GRATICULE_SVG}
             </g>
 
-            <!-- Code-Rendered Steeped-Color Country Polygons -->
             <g class="map-countries-layer">
               ${WORLD_MAP_FEATURES.map((feat) => {
                 const isOwn = feat.faction === activeFaction.id;
@@ -659,24 +698,31 @@ function renderTacticalMapView() {
               }).join('')}
             </g>
 
-            <!-- Partition Frontier Lines: 60.0E Urals & 78.5E Mid-India -->
+            <!-- Strategic Animated Vector Strike & Supply Arcs -->
+            <g class="map-vector-arcs" pointer-events="none">
+              ${buildVectorArcsSvg(activeFaction.id)}
+            </g>
+
+            <!-- Blinking / Marching Partition Seams: 60.0E Urals & 78.5E Mid-India -->
             <g class="map-partition-seams" pointer-events="none">
               <line
+                class="partition-seam-pulse"
                 x1="${SPLIT_CUTS.uralX}"
                 y1="${SPLIT_CUTS.uralTopY}"
                 x2="${SPLIT_CUTS.uralX}"
                 y2="${SPLIT_CUTS.uralBotY}"
                 stroke="#eceef0"
-                stroke-width="2.4"
+                stroke-width="2.6"
                 stroke-dasharray="7 5"
               />
               <line
+                class="partition-seam-pulse"
                 x1="${SPLIT_CUTS.indiaX}"
                 y1="${SPLIT_CUTS.indiaTopY}"
                 x2="${SPLIT_CUTS.indiaX}"
                 y2="${SPLIT_CUTS.indiaBotY}"
                 stroke="#eceef0"
-                stroke-width="2.4"
+                stroke-width="2.6"
                 stroke-dasharray="7 5"
               />
               <line
@@ -691,6 +737,15 @@ function renderTacticalMapView() {
             </g>
           </svg>
 
+          <!-- Sweeping Satellite Recon Beam -->
+          <div class="map-radar-sweep" aria-hidden="true"></div>
+
+          <!-- Call of Duty / RA3 Uprising Corner HUD Reticle Brackets -->
+          <div class="hud-corner hud-corner--tl" aria-hidden="true"><span>SAT-04 // RECON</span></div>
+          <div class="hud-corner hud-corner--tr" aria-hidden="true"><span>LOCK: ${sector.coords}</span></div>
+          <div class="hud-corner hud-corner--bl" aria-hidden="true"><span>ORBITAL LAYER: ${state.mapLayer === 'surface' ? '01' : '02'}</span></div>
+          <div class="hud-corner hud-corner--br" aria-hidden="true"><span>LIVE TELEMETRY</span></div>
+
           ${TACTICAL_SECTORS.map((sec) => {
             const secFaction = getFactionById(sec.controller);
             const isSel = sec.id === sector.id;
@@ -703,6 +758,8 @@ function renderTacticalMapView() {
                 data-sector="${sec.id}"
                 aria-label="Inspect ${sec.name}"
               >
+                <span class="map-pin-pulse" aria-hidden="true"></span>
+                ${isSel ? '<span class="map-pin-reticle" aria-hidden="true"></span>' : ''}
                 <span class="map-pin-core"></span>
                 <span class="map-pin-tag ${sec.y > 66 ? 'map-pin-tag--above' : ''}">${sec.name}</span>
               </button>
@@ -728,39 +785,102 @@ function renderTacticalMapView() {
         </div>
       </div>
 
-      <aside class="sector-dossier" aria-label="Selected Sector Telemetry">
-        <span class="telemetry-kicker" style="color: ${controllerFaction.color}">
-          ${state.mapLayer === 'surface' ? 'FACE 01 // SURFACE TELEMETRY' : 'FACE 02 // UPPER SKY TELEMETRY'}
-        </span>
-        <h2>${sector.name}</h2>
-        <dl class="dossier-kv">
-          <div>
-            <dt>Coordinates</dt>
-            <dd class="tabular">${sector.coords}</dd>
+      <!-- UNIFIED BOTTOM MISSION & SECTOR COMMAND DECK (RA3 Uprising / COD War Room) -->
+      <section class="command-bottom-deck" aria-label="Sector Telemetry and Active Missions">
+        <div class="deck-panel deck-panel--telemetry" id="sector-telemetry">
+          <div class="deck-panel-head">
+            <span class="telemetry-kicker" style="color: ${controllerFaction.color}">
+              <span class="hud-led hud-led--blink" style="--led-color: ${controllerFaction.color}" aria-hidden="true"></span>
+              ${state.mapLayer === 'surface' ? 'FACE 01 // SURFACE TELEMETRY' : 'FACE 02 // UPPER SKY TELEMETRY'}
+            </span>
+            <span class="telemetry-kicker tabular">${sector.coords}</span>
           </div>
-          <div>
-            <dt>Controlling Bloc</dt>
-            <dd style="color: ${controllerFaction.color}">${controllerFaction.name}</dd>
+
+          <h2 class="deck-sector-title">
+            ${sector.name}<span class="hud-cursor" aria-hidden="true"></span>
+          </h2>
+
+          <dl class="dossier-kv">
+            <div>
+              <dt>Controlling Bloc</dt>
+              <dd style="color: ${controllerFaction.color}">${controllerFaction.name}</dd>
+            </div>
+            <div>
+              <dt>Altitude Band</dt>
+              <dd>${layerData.altitude}</dd>
+            </div>
+            <div>
+              <dt>Sector Status</dt>
+              <dd>${layerData.status}</dd>
+            </div>
+          </dl>
+
+          <p class="card-copy">${layerData.brief}</p>
+
+          <div class="card-actions">
+            <button type="button" class="btn btn-novel" data-action="open-reader" data-chapter="${sector.id === 'india-partition' ? 'ch-01' : 'prologue'}">
+              READ LINKED STORY
+            </button>
           </div>
-          <div>
-            <dt>Altitude Band</dt>
-            <dd>${layerData.altitude}</dd>
-          </div>
-          <div>
-            <dt>Sector Status</dt>
-            <dd>${layerData.status}</dd>
-          </div>
-        </dl>
-        <p class="card-copy">${layerData.brief}</p>
-        <div class="card-actions">
-          <button type="button" class="btn btn-accent" data-action="switch-tab" data-tab="missions">
-            VIEW FACTION MISSIONS
-          </button>
-          <button type="button" class="btn btn-novel" data-action="open-reader" data-chapter="${sector.id === 'india-partition' ? 'ch-01' : 'prologue'}">
-            READ LINKED STORY
-          </button>
         </div>
-      </aside>
+
+        <div class="deck-panel deck-panel--missions" id="mission-deck">
+          <div class="deck-panel-head">
+            <span class="telemetry-kicker" style="color: ${activeFaction.color}">
+              <span class="hud-led hud-led--blink" style="--led-color: ${activeFaction.color}" aria-hidden="true"></span>
+              CAMPAIGN MISSIONS // ${activeFaction.name}
+            </span>
+            <button type="button" class="btn btn-ghost btn-compact" data-action="switch-tab" data-tab="missions">
+              ALL MISSIONS →
+            </button>
+          </div>
+
+          <div class="mission-selector-list" role="radiogroup" aria-label="${activeFaction.name} Operations">
+            ${factionMissions
+              .map((m) => {
+                const isSel = activeMission && m.id === activeMission.id;
+                const statusClass = m.status.toLowerCase();
+                return `
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked="${isSel}"
+                    class="mission-row ${isSel ? 'is-selected' : ''}"
+                    data-action="select-mission"
+                    data-mission="${m.id}"
+                  >
+                    <span class="mission-row-code tabular">${m.code}</span>
+                    <span class="mission-row-title">${m.title}</span>
+                    <span class="mission-status-badge is-${statusClass}">
+                      <span class="hud-led ${m.status === 'ACTIVE' ? 'hud-led--blink' : ''}" aria-hidden="true"></span>
+                      ${m.status}
+                    </span>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+
+          ${
+            activeMission
+              ? `
+                <div class="mission-brief-box">
+                  <div class="mission-brief-meta">
+                    <span class="telemetry-kicker tabular">${activeMission.code} // TARGET: ${missionSector ? missionSector.name : 'THEATER'}</span>
+                  </div>
+                  <p class="mission-objective"><strong>Objective:</strong> ${activeMission.objective}</p>
+                  <p class="card-copy">${activeMission.brief}</p>
+                  <div class="card-actions">
+                    <button type="button" class="btn btn-accent" data-action="open-reader" data-chapter="${activeMission.chapterId}">
+                      OPEN MISSION CHAPTER
+                    </button>
+                  </div>
+                </div>
+              `
+              : ''
+          }
+        </div>
+      </section>
     </div>
   `;
 }
@@ -786,7 +906,7 @@ function renderMissionsView(faction) {
               <div class="card-actions">
                 ${
                   sec
-                    ? `<button type="button" class="btn btn-ghost" data-action="inspect-sector-from-mission" data-sector="${sec.id}">
+                    ? `<button type="button" class="btn btn-ghost" data-action="inspect-sector-from-mission" data-sector="${sec.id}" data-mission="${m.id}">
                         MAP: ${sec.name}
                       </button>`
                     : ''
@@ -967,13 +1087,22 @@ mainEl.addEventListener('click', (e) => {
   } else if (action === 'select-sector') {
     state.selectedSectorId = btn.dataset.sector;
     render();
+  } else if (action === 'select-mission') {
+    const mId = btn.dataset.mission;
+    const fMissions = MISSIONS[state.factionId] || [];
+    const found = fMissions.find((m) => m.id === mId);
+    if (found) {
+      state.selectedMissionId = found.id;
+      state.selectedSectorId = found.sectorId;
+      render();
+    }
   } else if (action === 'focus-faction-territory') {
     const fId = btn.dataset.faction;
-    const primarySector = TACTICAL_SECTORS.find((s) => s.controller === fId);
-    if (primarySector) state.selectedSectorId = primarySector.id;
+    syncFactionSelections(fId, true);
     navigate({ scene: 'command', factionId: fId, commandTab: 'map' });
   } else if (action === 'inspect-sector-from-mission') {
     state.selectedSectorId = btn.dataset.sector;
+    if (btn.dataset.mission) state.selectedMissionId = btn.dataset.mission;
     navigate({ scene: 'command', factionId: state.factionId, commandTab: 'map' });
   } else if (action === 'open-reader') {
     const ch = btn.dataset.chapter || state.chapterId;

@@ -652,17 +652,17 @@
 }
 
 /* ============================================================
-   STAGE 4: COMMAND HUB (Tactical Map, Missions, Characters)
+   STAGE 4: COMMAND HUB (Full-Width War Room Map + Bottom Deck)
    ============================================================ */
 .scene-command {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  max-width: 1320px;
+  max-width: 1420px;
   width: 100%;
   margin: 0 auto;
-  padding: max(12px, var(--safe-top)) 20px max(24px, var(--safe-bottom));
-  gap: 16px;
+  padding: max(12px, var(--safe-top)) 20px max(28px, var(--safe-bottom));
+  gap: 14px;
 }
 
 .command-header {
@@ -731,19 +731,20 @@
   gap: 12px;
 }
 
-/* Tactical Map Layout */
+/* Full-Width Tactical War Room Layout */
 .tactical-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 16px;
-  align-items: start;
 }
 
 .map-frame {
+  width: 100%;
   border: 1px solid var(--line-strong);
   background: var(--bg-static);
   border-radius: var(--radius-sm);
   overflow: hidden;
+  box-shadow: 0 20px 54px rgba(0, 0, 0, 0.55);
 }
 
 .map-toolbar {
@@ -755,6 +756,21 @@
   padding: 10px 14px;
   border-bottom: 1px solid var(--line-subtle);
   background: var(--bg-panel);
+}
+
+.map-uplink-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--led-color, var(--faction-accent));
+  box-shadow: 0 0 8px var(--led-color, var(--faction-accent));
+  flex: 0 0 8px;
 }
 
 .layer-toggle-group {
@@ -821,6 +837,96 @@
   stroke-width: 1.1;
 }
 
+/* Strategic Marching Vector Arcs */
+.map-vector-arc {
+  fill: none;
+  stroke: rgba(236, 238, 240, 0.25);
+  stroke-width: 1.4;
+  stroke-dasharray: 6 6;
+  vector-effect: non-scaling-stroke;
+}
+
+.map-vector-arc.is-nation.is-active {
+  stroke: rgba(224, 58, 62, 0.78);
+  stroke-width: 2;
+}
+
+.map-vector-arc.is-organization.is-active {
+  stroke: rgba(115, 102, 255, 0.78);
+  stroke-width: 2;
+}
+
+.map-vector-arc.is-united.is-active {
+  stroke: rgba(229, 173, 69, 0.78);
+  stroke-width: 2;
+}
+
+.map-vector-arc.is-conflict {
+  stroke: rgba(236, 238, 240, 0.56);
+  stroke-width: 1.7;
+}
+
+/* Sweeping Satellite Recon Beam */
+.map-radar-sweep {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 16%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(236, 238, 240, 0.055) 55%,
+    rgba(236, 238, 240, 0.14) 95%,
+    transparent 100%
+  );
+  opacity: 0;
+  will-change: transform;
+}
+
+/* Call of Duty / RA3 Corner HUD Brackets */
+.hud-corner {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  padding: 5px 8px;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(236, 238, 240, 0.74);
+  background: rgba(17, 18, 20, 0.56);
+}
+
+.hud-corner--tl {
+  top: 10px;
+  left: 10px;
+  border-top: 2px solid var(--faction-accent);
+  border-left: 2px solid var(--faction-accent);
+}
+
+.hud-corner--tr {
+  top: 10px;
+  right: 10px;
+  border-top: 2px solid var(--faction-accent);
+  border-right: 2px solid var(--faction-accent);
+}
+
+.hud-corner--bl {
+  bottom: 10px;
+  left: 10px;
+  border-bottom: 2px solid var(--faction-accent);
+  border-left: 2px solid var(--faction-accent);
+}
+
+.hud-corner--br {
+  bottom: 10px;
+  right: 10px;
+  border-bottom: 2px solid var(--faction-accent);
+  border-right: 2px solid var(--faction-accent);
+}
+
 .map-legend {
   display: flex;
   flex-wrap: wrap;
@@ -879,15 +985,37 @@
   border: 0;
   padding: 0;
   cursor: pointer;
+  z-index: 4;
+}
+
+.map-pin-pulse {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid var(--pin-color, var(--ink-primary));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.map-pin-reticle {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px dashed #eceef0;
+  box-shadow: 0 0 12px var(--pin-color, rgba(236, 238, 240, 0.7));
+  pointer-events: none;
 }
 
 .map-pin-core {
+  position: relative;
   width: 14px;
   height: 14px;
   border-radius: 50%;
   background: var(--pin-color, var(--ink-primary));
   border: 2px solid #111214;
-  box-shadow: 0 0 0 2px rgba(236, 238, 240, 0.55);
+  box-shadow: 0 0 0 2px rgba(236, 238, 240, 0.65);
   transition: transform 140ms ease-out;
 }
 
@@ -918,31 +1046,74 @@
   bottom: calc(100% - 6px);
 }
 
-.sector-dossier {
-  background: var(--bg-panel);
+/* Unified Bottom Mission & Telemetry Command Deck */
+.command-bottom-deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+  gap: 1px;
+  background: var(--line-strong);
   border: 1px solid var(--line-strong);
-  padding: 18px;
   border-radius: var(--radius-sm);
+  overflow: hidden;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+}
+
+.deck-panel {
+  background: var(--bg-panel);
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
 }
 
-.sector-dossier h2 {
+.deck-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.deck-panel-head .telemetry-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.deck-sector-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: 1.32rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-cursor {
+  display: inline-block;
+  width: 9px;
+  height: 1.05em;
+  background: var(--faction-accent);
+  vertical-align: middle;
+}
+
+.btn-compact {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
 }
 
 .dossier-kv {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   border-top: 1px solid var(--line-subtle);
   border-bottom: 1px solid var(--line-subtle);
   padding: 10px 0;
+  margin: 0;
 }
 
 .dossier-kv dt {
@@ -957,6 +1128,178 @@
   margin: 2px 0 0;
   font-weight: 600;
   font-size: 0.9rem;
+}
+
+.mission-selector-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mission-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-subtle);
+  border-left: 3px solid transparent;
+  background: var(--bg-static);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 140ms ease-out, background-color 140ms ease-out;
+}
+
+.mission-row:hover {
+  border-color: var(--line-strong);
+  background: var(--bg-elevated);
+}
+
+.mission-row.is-selected {
+  border-color: var(--faction-accent);
+  border-left-width: 4px;
+  background: var(--bg-elevated);
+}
+
+.mission-row-code {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  color: var(--ink-secondary);
+}
+
+.mission-row-title {
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-primary);
+}
+
+.mission-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  padding: 3px 8px;
+  border: 1px solid var(--line-subtle);
+  background: var(--bg-cathode);
+}
+
+.mission-status-badge.is-active {
+  border-color: var(--faction-accent);
+  --led-color: var(--faction-accent);
+}
+
+.mission-status-badge.is-declassified {
+  --led-color: #adb3bc;
+}
+
+.mission-status-badge.is-standby {
+  --led-color: #6b7280;
+}
+
+.mission-brief-box {
+  background: var(--bg-static);
+  border: 1px solid var(--line-subtle);
+  border-left: 3px solid var(--faction-accent);
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mission-objective {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--ink-primary);
+}
+
+/* Red Alert 3 Uprising × Call of Duty Compositor-Only Tactical Motion */
+@media (prefers-reduced-motion: no-preference) {
+  .hud-led--blink {
+    animation: ttfs-led-blink 1.15s steps(2, end) infinite;
+  }
+
+  .hud-cursor {
+    animation: ttfs-cursor-blink 1s steps(2, end) infinite;
+  }
+
+  .map-pin-pulse {
+    animation: ttfs-radar-ping 2.4s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+  }
+
+  .map-pin.is-selected .map-pin-pulse {
+    animation-duration: 1.5s;
+  }
+
+  .map-pin-reticle {
+    animation: ttfs-reticle-spin 9s linear infinite;
+  }
+
+  .map-vector-arc.is-active,
+  .partition-seam-pulse {
+    animation: ttfs-arc-march 14s linear infinite;
+  }
+
+  .map-radar-sweep {
+    opacity: 1;
+    animation: ttfs-radar-sweep 6.8s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-led--blink,
+  .hud-cursor,
+  .map-pin-pulse,
+  .map-pin-reticle,
+  .map-vector-arc,
+  .partition-seam-pulse,
+  .map-radar-sweep {
+    animation: none !important;
+  }
+
+  .map-radar-sweep {
+    opacity: 0;
+  }
+}
+
+@keyframes ttfs-led-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.22; }
+}
+
+@keyframes ttfs-cursor-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes ttfs-radar-ping {
+  0% { transform: scale(1); opacity: 0.78; }
+  100% { transform: scale(2.9); opacity: 0; }
+}
+
+@keyframes ttfs-reticle-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes ttfs-arc-march {
+  0% { stroke-dashoffset: 120; }
+  100% { stroke-dashoffset: 0; }
+}
+
+@keyframes ttfs-radar-sweep {
+  0% { transform: translateX(-120%); opacity: 0; }
+  12% { opacity: 0.9; }
+  88% { opacity: 0.9; }
+  100% { transform: translateX(650%); opacity: 0; }
 }
 
 /* Missions & Characters Grids */
@@ -1126,7 +1469,7 @@
    ============================================================ */
 @media (max-width: 960px) {
   .faction-briefing-bar,
-  .tactical-layout,
+  .command-bottom-deck,
   .cards-grid-3 {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1137,6 +1480,23 @@
 }
 
 @media (max-width: 700px) {
+  .hud-corner {
+    display: none;
+  }
+
+  .dossier-kv {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mission-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .mission-status-badge {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
   .scene-entry,
   .scene-factions,
   .scene-trailer,

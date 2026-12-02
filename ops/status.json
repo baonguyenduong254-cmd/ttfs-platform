@@ -1,15 +1,15 @@
 {
   "project": "The Two Faces Sky (ttfs-platform)",
   "repository": "baonguyenduong254-cmd/ttfs-platform",
-  "siteVersion": "0.1.3",
-  "stage": "v0.1-polished",
+  "siteVersion": "0.1.4",
+  "stage": "v0.1-war-room-hud",
   "liveUrl": "local-preview-only",
-  "updatedAt": "2026-12-02T09:55:00+07:00",
+  "updatedAt": "2026-12-02T10:17:00+07:00",
   "githubBranch": "main",
   "verification": {
-    "domainAndAssetTests": "6/6 PASS (node --test site/tests/ttfs.test.mjs, incl. zero-Vietnamese, zero-mojibake, and dotted-name assertions)",
-    "desktop1280": "PASS (brightened selected art, SELECT FACTION CTA, no top READ NOVEL on #factions, new kicker)",
-    "mobile390": "PASS (0 horizontal overflow across #entry, #factions, and #command with dotted acronyms)"
+    "domainAndAssetTests": "6/6 PASS (node --test site/tests/ttfs.test.mjs)",
+    "desktop1280": "PASS (1225px full-width map, unified bottom Mission + Telemetry deck, OP-N02 reticle lock, animated HUD)",
+    "mobile390": "PASS (0 horizontal overflow, pinOverlaps: [], stacked Mission deck >= 44px targets, 0 console/network errors)"
   },
-  "notes": "Updated dotted acronym names (N.A.T.I.O.N, O.R.G.A.N.I.Z.A.T.I.O.N, U.N.I.T.E.D), brightened selected faction art, replaced Continue with SELECT FACTION, removed top READ NOVEL from #factions, and updated kicker copy."
+  "notes": "Upgraded Tactical Map to full horizontal width with unified bottom Mission & Telemetry Command Deck and Red Alert 3 Uprising / Call of Duty animated HUD effects."
 }
