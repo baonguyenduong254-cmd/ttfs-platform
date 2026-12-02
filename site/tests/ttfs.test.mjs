@@ -8,7 +8,6 @@ import { FACTIONS, TACTICAL_SECTORS, MISSIONS, CHARACTERS, ARSENAL } from '../da
 import { CHAPTERS } from '../data/chapters.js';
 import { FACTION_EMBLEMS } from '../data/emblems.js';
 import { WORLD_MAP_FEATURES } from '../data/world-map-paths.js';
-import { SOUNDTRACK_TRACKS } from '../data/soundtrack.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const siteRoot = path.resolve(__dirname, '..');
@@ -78,7 +77,7 @@ test('All 7+ tactical sectors carry Surface/Upper Sky-Ring telemetry and >= 46px
 test('Site UI and content modules are 100% English with zero Vietnamese diacritics or mojibake', async () => {
   const viPattern = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
   const mojibakePattern = /Â·|Â°|â€|â€“/;
-  const filesToCheck = ['index.html', 'scripts/app.js', 'scripts/soundtrack.js', 'data/world-data.js', 'data/soundtrack.js', 'data/chapters.js', 'data/emblems.js'];
+  const filesToCheck = ['index.html', 'scripts/app.js', 'data/world-data.js', 'data/chapters.js', 'data/emblems.js'];
   for (const rel of filesToCheck) {
     const content = await fs.readFile(path.join(siteRoot, rel), 'utf8');
     const match = content.match(viPattern);
@@ -162,26 +161,4 @@ test('All skills listed in references/skills-capabilities.json exist with valid 
     const content = await fs.readFile(skillMdPath, 'utf8');
     assert.match(content, /^---\r?\n[\s\S]*?name:\s*\S+[\s\S]*?---/, `Missing frontmatter in ${skill.path}/SKILL.md`);
   }
-});
-
-test('Broadcast Soundtrack Deck includes Bewitched and 11 embeddable Mental Omega + RA3 Uprising themes', async () => {
-  assert.equal(SOUNDTRACK_TRACKS.length, 12);
-  const byId = new Map(SOUNDTRACK_TRACKS.map((t) => [t.id, t]));
-  assert.equal(byId.get('bewitched')?.youtubeId, 'WaG-3w3ZkrU');
-  assert.equal(byId.get('ra3-uprising')?.youtubeId, 'FC0WSu-bqBc');
-  assert.equal(byId.get('soviet-march')?.youtubeId, 'VbJ4dcNzytc');
-  assert.equal(byId.get('stormbringer')?.youtubeId, '6MzXNTP5SS8');
-  assert.equal(byId.get('hell-march-3')?.youtubeId, '7CQbtzINjeQ');
-  assert.equal(byId.get('grinder-2')?.youtubeId, 'ZBfnVsFcGyU');
-  assert.equal(byId.get('yuriko-theme')?.youtubeId, 'NVv04q8qnMM');
-  assert.equal(byId.get('yuriko-combat')?.youtubeId, 'hyQITBla0sI');
-  assert.equal(SOUNDTRACK_TRACKS.filter((t) => t.series === 'mental-omega').length, 6);
-  assert.equal(SOUNDTRACK_TRACKS.filter((t) => t.series === 'ra3-uprising').length, 6);
-  const deckSource = await fs.readFile(path.join(siteRoot, 'scripts/soundtrack.js'), 'utf8');
-  assert.ok(deckSource.length >= 1024, `soundtrack.js unexpectedly small: ${deckSource.length}`);
-  assert.match(deckSource, /strict-origin-when-cross-origin/);
-  assert.match(deckSource, /autoplay/);
-  assert.doesNotMatch(deckSource, /width:\s*'1'/);
-  const appSource = await fs.readFile(path.join(siteRoot, 'scripts/app.js'), 'utf8');
-  assert.doesNotMatch(appSource, /CH-03 \/\/ LIVE INTERFERENCE/);
 });

@@ -1,15 +1,15 @@
 {
   "project": "The Two Faces Sky (ttfs-platform)",
   "repository": "baonguyenduong254-cmd/ttfs-platform",
-  "siteVersion": "0.1.12",
-  "stage": "v0.1-audio-embed-playback-fix",
+  "siteVersion": "0.1.13",
+  "stage": "v0.1-clean-cover-cursor-fx",
   "liveUrl": "local-preview-only",
-  "updatedAt": "2026-12-02T15:26:00+07:00",
+  "updatedAt": "2026-12-02T15:38:00+07:00",
   "githubBranch": "main",
   "verification": {
-    "domainAndAssetTests": "10/10 PASS (node --test site/tests/ttfs.test.mjs)",
-    "desktop1280": "PASS (12 embed-verified tracks, direct visible monitor iframe with strict-origin-when-cross-origin, 0 overlap, 0 errors)",
-    "mobile390": "PASS (0 horizontal overflow, ALL (12) / MO (6) / RA3 (6) filters verified, 0 console/network errors)"
+    "domainAndAssetTests": "9/9 PASS (node --test site/tests/ttfs.test.mjs)",
+    "desktop1280": "PASS (Three.js 0.187.0 GLSL glitch cover, Motion 12.23.24, Tactical HUD reticle custom cursor, YouTube soundtrack deck removed)",
+    "mobile390": "PASS (0 horizontal overflow, clean responsive layout, 0 console/network errors)"
   },
-  "notes": "Replaced 3 non-embeddable YouTube Topic video IDs with embed-verified tracks (12 total: 6 Mental Omega + 6 RA3 Uprising) and switched to synchronous direct embed monitor iframe for reliable autoplay playback."
+  "notes": "Removed the YouTube soundtrack deck cleanly to avoid ad/third-party stream dependency while keeping WebGL cover, Motion animations, SVG faction emblems, and tactical HUD reticle cursor."
 }

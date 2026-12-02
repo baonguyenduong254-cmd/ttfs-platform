@@ -4,7 +4,6 @@ import { renderEmblem } from '../data/emblems.js';
 import { MAP_VIEWBOX, SPLIT_CUTS, WORLD_MAP_FEATURES, projectLonLat } from '../data/world-map-paths.js';
 import { mountThreeHero } from './three-hero.js';
 import { initTacticalCursor } from './cursor-fx.js';
-import { initSoundtrackDeck } from './soundtrack.js';
 import {
   animateEntryScene,
   animateFactionsScene,
@@ -155,7 +154,6 @@ function toggleTrailerAudio() {
     return;
   }
   try {
-    window.dispatchEvent(new Event('ttfs-audio-pause'));
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
@@ -1290,6 +1288,5 @@ window.addEventListener('hashchange', () => {
 
 // Boot
 initTacticalCursor();
-initSoundtrackDeck();
 const initial = parseHash();
 navigate(initial, false);

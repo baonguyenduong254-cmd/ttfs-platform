@@ -1,5 +1,5 @@
 const INTERACTIVE_SELECTOR =
-  'button, a, input[type="range"], [role="radio"], [role="button"], select, .sector-pin, .faction-pillar, .triangle-vertex-btn, .mission-row, .command-tab, .audio-pill button, .audio-track-btn, .audio-filter-btn';
+  'button, a, input[type="range"], [role="radio"], [role="button"], select, .sector-pin, .faction-pillar, .triangle-vertex-btn, .mission-row, .command-tab';
 const READING_SELECTOR = '.reader-body p, .reader-chapter-meta, .card-copy';
 
 export function initTacticalCursor() {
