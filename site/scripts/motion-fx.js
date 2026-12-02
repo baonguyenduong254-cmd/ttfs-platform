@@ -1,6 +1,7 @@
 const IMPERIAL_EASE = [0.22, 1, 0.36, 1];
+let activeCommandTransition = null;
 
-function isReducedMotion() {
+export function reducedMotion() {
   return (
     typeof window !== 'undefined' &&
     window.matchMedia &&
@@ -30,7 +31,7 @@ function runGroup(root, selector, keyframes, options = {}) {
     root.dataset.motionStatus = 'unavailable';
     return;
   }
-  const reduced = isReducedMotion();
+  const reduced = reducedMotion();
   root.dataset.motionStatus = reduced ? 'active-calm' : 'active';
   const els = Array.from(root.querySelectorAll(selector));
   if (!els.length) return;
@@ -126,64 +127,48 @@ export function animateTrailerBeat(root) {
   );
 }
 
-export function animateCommandScene(root, tab, { filterOnly = false } = {}) {
-  if (!filterOnly) {
-    runGroup(
-      root,
-      '.command-header',
-      { opacity: [0, 1], y: [-10, 0] },
-      { duration: 0.42 }
-    );
+export function transitionCommand(root, type, update, finish) {
+  if (!type || reducedMotion() || typeof document.startViewTransition !== 'function') {
+    update();
+    finish();
+    return null;
   }
-
-  if (tab === 'map') {
-    runGroup(
-      root,
-      '.map-panel--wide',
-      { opacity: [0, 1], scale: [0.99, 1] },
-      { duration: 0.52 }
-    );
-    runGroup(
-      root,
-      '.map-telemetry-panel, .map-mission-deck',
-      { opacity: [0, 1], y: [18, 0] },
-      { duration: 0.48, staggerStep: 0.07, startDelay: 0.08 }
-    );
-    return;
-  }
-
-  if (tab === 'arsenal') {
-    if (!filterOnly) {
-      runGroup(
-        root,
-        '.arsenal-toolbar',
-        { opacity: [0, 1], y: [10, 0] },
-        { duration: 0.4 }
-      );
+  const token = Symbol(type);
+  activeCommandTransition = token;
+  root.dataset.commandTransition = type;
+  const transition = document.startViewTransition(update);
+  // A hidden page or newer navigation may skip its animation.
+  void transition.ready.catch(() => {});
+  function settled() {
+    if (activeCommandTransition === token) {
+      delete root.dataset.commandTransition;
+      activeCommandTransition = null;
     }
-    runGroup(
-      root,
-      '.arsenal-card',
-      { opacity: [0, 1], y: [20, 0], scale: [0.98, 1] },
-      { duration: 0.48, staggerStep: 0.06, startDelay: filterOnly ? 0 : 0.05 }
-    );
-    runGroup(
-      root,
-      '.stat-bar-fill',
-      { scaleX: [0, 1] },
-      { duration: 0.65, staggerStep: 0.025, startDelay: filterOnly ? 0.06 : 0.14 }
-    );
-    return;
+    finish();
   }
+  void transition.finished.then(settled, settled);
+  return transition;
+}
 
-  if (tab === 'characters') {
-    runGroup(
-      root,
-      '.tactical-card',
-      { opacity: [0, 1], y: [20, 0] },
-      { duration: 0.48, staggerStep: 0.08, startDelay: 0.05 }
-    );
-  }
+export function animateCommandScene(root, tab, { filterOnly = false, layerOnly = false } = {}) {
+  const selector = layerOnly ? '.theater-display' : filterOnly ? '.arsenal-grid' :
+    tab === 'map' ? '.theater-display' : '.archive-frame';
+  runGroup(
+    root,
+    selector,
+    { opacity: [0.78, 1], y: [layerOnly ? 2 : 5, 0] },
+    { duration: 0.23 }
+  );
+}
+
+export function animateTechUnlock(node) {
+  if (!node || reducedMotion()) return;
+  runGroup(
+    node,
+    '.tech-icon',
+    { opacity: [0.52, 1], scale: [0.86, 1.18, 1] },
+    { duration: 0.31 }
+  );
 }
 
 export function animateReaderScene(root) {

@@ -1,12 +1,13 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-02T09:44:00+07:00",
-  "activeVersion": "0.1.2",
-  "lastActor": "baonguyenduong254-orchestrator",
-  "summary": "Switched Tactical Map to TFAM-style pure-code steeped-color SVG vector world map (world-map-paths.js), enforced 100% English copy, and stripped redundant location labels under faction names.",
+  "updatedAt": "2026-12-03T03:30:00+07:00",
+  "activeVersion": "0.2.0",
+  "lastActor": "antigravity-codex-b2-orchestrator",
+  "summary": "Completed TTFS V0.2 overhaul: viewport-fitted Terran Theater (18 cities + hovercards, removed bottom faction legend), 3D Three.js Solar Dominion (8 planets + 3 faction space fleets), 48-tech x 3-branch Tech Trees with V-Source economy, Special Units & Special Constructions showcase, dedicated Missions header tab, 5-category non-tank Arsenal (126 assets), and Markdown (.md) novel chapter importer.",
   "nextSteps": [
+    "Review and finalize Mission Operations campaign scripts & author character rosters",
     "Supply official UNITED emblem SVG when ready (currently provisional shield in site/data/emblems.js)",
-    "Replace preview chapters in site/data/chapters.js with full canonical manuscript",
-    "Decide V0.2 hosting target (Cloudflare Workers / Vinext + R2)"
+    "Import canonical manuscript chapters via the Reader IMPORT .MD tool and export site/data/chapters.js",
+    "Decide V0.3 cloud hosting target (Cloudflare Workers / Vinext + R2)"
   ]
 }
