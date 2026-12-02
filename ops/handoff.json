@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-02T09:26:00+07:00",
-  "activeVersion": "0.1.0",
+  "updatedAt": "2026-12-02T09:33:00+07:00",
+  "activeVersion": "0.1.1",
   "lastActor": "baonguyenduong254-orchestrator",
-  "summary": "Created baonguyenduong254-cmd/ttfs-platform, imported TFAM web-design/UI/agent-orchestration skills, and verified V0.1 5-stage CRT Static Gray site on Desktop (1280x800) and Mobile (390x844).",
+  "summary": "Applied canonical factions (N.A.T.I.O.N, ORGANIZATION, UNITED), traced official crests, faction colors, and geopolitical Earth territory overlay with Ural + Mid-India partition borders.",
   "nextSteps": [
-    "Review provisional faction names, sector lore, and chapters in site/data/world-data.js and site/data/chapters.js",
-    "Replace 30s storyboard trailers with rendered .mp4 trailers when ready via data-video-src",
+    "Supply official UNITED emblem SVG when ready (currently provisional shield in site/data/emblems.js)",
+    "Replace preview chapters in site/data/chapters.js with full canonical manuscript",
     "Decide V0.2 hosting target (Cloudflare Workers / Vinext + R2)"
   ]
 }

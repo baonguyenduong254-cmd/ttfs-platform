@@ -1,15 +1,15 @@
 {
   "project": "The Two Faces Sky (ttfs-platform)",
   "repository": "baonguyenduong254-cmd/ttfs-platform",
-  "siteVersion": "0.1.0",
-  "stage": "v0.1-prototype",
+  "siteVersion": "0.1.1",
+  "stage": "v0.1-canonical-factions",
   "liveUrl": "local-preview-only",
-  "updatedAt": "2026-12-02T09:26:00+07:00",
+  "updatedAt": "2026-12-02T09:35:00+07:00",
   "githubBranch": "main",
   "verification": {
     "domainAndAssetTests": "5/5 PASS (node --test site/tests/ttfs.test.mjs)",
-    "desktop1280": "PASS (0 console errors, 46/46 HTTP 200, all 5 stages + pin spacing)",
-    "mobile390": "PASS (0 horizontal overflow, >= 44px targets, pin hit-boxes separated)"
+    "desktop1280": "PASS (0 console errors, 0 failed requests, canonical crests + geopolitical territory map)",
+    "mobile390": "PASS (0 horizontal overflow, 0 pin overlaps across 7 pins, legible stacked territory legend)"
   },
-  "notes": "Initial bootstrap from tfam-platform skill architecture + verified V0.1 5-stage CRT Static Gray web platform."
+  "notes": "Updated to canonical factions (N.A.T.I.O.N, ORGANIZATION, UNITED), official logos/colors, and geopolitical Earth territory map."
 }

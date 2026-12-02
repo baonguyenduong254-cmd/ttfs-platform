@@ -18,10 +18,10 @@ Synthesized for *The Two Faces Sky* (far-future Earth, same planet/universe as *
   - Primary Ink: `#eceef0` (Phosphor Off-White, >= 4.5:1 contrast); Secondary Ink: `#adb3bc` (Broadcast Slate)
   - Muted Metadata Ink: `#8a919c` (only on `#111214` or `#1b1d20` so contrast stays >= 4.5:1)
   - Hairlines: `rgba(236, 238, 240, 0.14)` (subtle) / `rgba(236, 238, 240, 0.34)` (strong)
-  - Faction Phosphor Accents (sparingly on active frames, pins, reticles, and status telemetry):
-    - Meridian Syndicate: `#e05643`
-    - Aegis Orbital Directorate: `#5cb4d9`
-    - Solaris Horizon Pact: `#e6ae52`
+  - Faction Accents (*Bầu Trời Hai Mặt* — Dokutah W.S):
+    - `N.A.T.I.O.N` (`nation`): Crimson Red `#e03a3e` (Á + Úc + 1/2 Đông Ấn Độ + Nga Châu Á)
+    - `ORGANIZATION` (`organization`): Royal Indigo-Violet `#7366ff` (Full Châu Âu + Nga Châu Âu + Trung Đông + 1/2 Tây Ấn Độ + Châu Phi)
+    - `UNITED` (`united`): Tactical Amber-Gold `#e5ad45` (Full Châu Mỹ)
 - **Editorial restraint (anti-AI-tells):**
   - Use **two distinct font families maximum**: `Chakra Petch` (display / tactical telemetry) + `IBM Plex Sans` (prose / dossiers).
   - Reading room prose width `< 68ch`; body copy `16px–18px` with `1.7–1.8` line-height.

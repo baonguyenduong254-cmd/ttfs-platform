@@ -1,22 +1,20 @@
-# Design Brief V0.1 — *The Two Faces Sky*
+# Design Brief V0.1 — *The Two Faces Sky* (`Bầu Trời Hai Mặt`)
 
-Captured from the author's initial specification and visual reference (2026-12-02):
+Captured from the author's specification and cover art (*Bầu Trời Hai Mặt* — Tác giả Dokutah W.S, 2026-12-02):
 
 1. **Universe & Setting:**
-   - Takes place on **Earth in the far future** — the same planetary universe as *Through Frost and Myth* (TFAM), millennia after the Frost era.
-   - The planet's sky is split into two competing realities ("The Two Faces Sky"): the weathered **Surface Theater** below and the orbital **Upper Sky-Ring** above.
-2. **Starting Scene:**
-   - **3 faction logos** placed cleanly at the **3 vertices of an equilateral triangle**.
-   - Prominent headline/CTA: **`DIVE INTO THE NEW WORLD ORDER`**.
-3. **Color & Atmospheric Direction:**
-   - **Analog TV Static Gray** ("xám nhiễu giống như ti vi ngày xưa mình coi hay bị nhiễu ấy"): charcoal cathode ground (`#111214`), static gray surfaces (`#1b1d20` / `#24272c`), subtle CRT scanlines & noise grain, and crisp phosphor highlights per faction.
-4. **Choose Your Faction:**
-   - Directly inspired by *Command & Conquer: Red Alert 3*'s `SELECT CAMPAIGN` screen: **3 vertical portrait frames** side-by-side displaying each faction's emblem, artwork, and briefing bar with `BACK` and `CONTINUE`.
-5. **30-Second Faction Trailer:**
-   - Immediately after selecting a faction and continuing, play a **30-second faction trailer** introducing that faction's doctrine, sky-layer territory, and stakes, with `PLAY/PAUSE`, `REPLAY`, and `SKIP TRAILER →`.
-6. **Command Hub & Novel Bridge:**
-   - After the trailer finishes (or is skipped), enter the faction workspace featuring **Tactical Map** (interactive far-future Earth with Surface / Upper-Sky toggle), **Missions**, and **Characters**.
-   - Include a clear, persistent button leading directly to **Read Novel** (**`Đọc Truyện · Read Novel`**).
-
-## Provisional V0.1 Canon Note
-All faction names (*Meridian Syndicate*, *Aegis Orbital Directorate*, *Solaris Horizon Pact*), sector names, character dossiers, and chapters in V0.1 are structured placeholders designed to demonstrate the full interactive experience and can be edited directly in `site/data/world-data.js` and `site/data/chapters.js`.
+   - Takes place on **Earth in the far future** — the same planetary continuum as *Through Frost and Myth* (TFAM), millennia later.
+   - The planet's sky is split into two competing faces: the weathered **Surface Theater** below and the orbital **Upper Sky-Ring** above.
+2. **Three Canonical Factions, Icons, Colors & Territory Split:**
+   - **`N.A.T.I.O.N`** — **Crimson Red (`#e03a3e`)** · Official winged-spearhead & central-eye crest:
+     - Territory: **Châu Á + Châu Úc + 1/2 Ấn Độ (bên phải / Đông Ấn) + phần của Nga ở Châu Á (đông dãy Ural)**.
+   - **`ORGANIZATION`** — **Royal Indigo-Violet (`#7366ff`)** · Official winged globe pierced by needle-spire crest:
+     - Territory: **Full Châu Âu + phần của Nga ở Châu Âu (tây dãy Ural) + Trung Đông + 1/2 Ấn Độ (bên trái / Tây Ấn) + toàn bộ Châu Phi**.
+   - **`UNITED`** — **Tactical Amber-Gold (`#e5ad45`)** · Provisional Pan-American meridian shield (awaiting official United icon):
+     - Territory: **Full Châu Mỹ (Bắc Mỹ + Trung Mỹ + Nam Mỹ + Greenland)**.
+3. **5-Stage Interactive Flow:**
+   - **Starting Scene (`#entry`):** 3 faction logos at the vertices of an equilateral triangle + `"DIVE INTO THE NEW WORLD ORDER"`.
+   - **Choose Your Faction (`#factions`):** Red Alert 3-inspired 3 vertical frames + bottom briefing bar.
+   - **30-Second Faction Trailer (`#trailer/:faction`):** 30.0s per-faction broadcast briefing + `SKIP TRAILER →`.
+   - **Command Hub (`#command/:faction/:tab`):** Geopolitical Earth Tactical Map (3 colored zones + Ural & Mid-India demarcation line + Surface / Upper-Sky toggle + 3-faction legend), Missions, Characters, and **`ĐỌC TRUYỆN · READ NOVEL`**.
+   - **Reading Room (`#read/:chapterId`):** Long-form reader with font scaling & CRT static toggle.

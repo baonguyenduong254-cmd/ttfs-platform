@@ -12,12 +12,12 @@ const announcerEl = document.getElementById('scene-announcer');
 
 const state = {
   scene: 'entry', // entry | factions | trailer | command | reader
-  factionId: 'aegis',
+  factionId: 'nation',
   hoveredFactionId: null,
   commandTab: 'map', // map | missions | characters
   mapLayer: 'surface', // surface | upperSky
-  selectedSectorId: TACTICAL_SECTORS[0].id,
-  selectedCharacterId: CHARACTERS.aegis[0].id,
+  selectedSectorId: 'india-partition',
+  selectedCharacterId: CHARACTERS.nation[0].id,
   chapterId: CHAPTERS[0].id,
   fontSize: 17,
   crtMode: loadCrtMode(),
@@ -88,7 +88,7 @@ function loadReadingProgress() {
 function applyFactionTheme(factionId) {
   const faction = getFactionById(factionId);
   appEl.style.setProperty('--faction-accent', faction.color);
-  appEl.style.setProperty('--faction-dim', `${faction.color}2e`);
+  appEl.style.setProperty('--faction-dim', `${faction.color}36`);
 }
 
 function announce(text) {
@@ -129,7 +129,7 @@ function toggleTrailerAudio() {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sawtooth';
-    osc.frequency.value = state.factionId === 'meridian' ? 58 : state.factionId === 'aegis' ? 82 : 69;
+    osc.frequency.value = state.factionId === 'nation' ? 58 : state.factionId === 'organization' ? 82 : 69;
     gain.gain.value = 0.025;
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -217,9 +217,13 @@ function navigate(next, updateHash = true) {
   Object.assign(state, next);
 
   if (next.factionId) {
-    const chars = CHARACTERS[next.factionId] || CHARACTERS.aegis;
+    const chars = CHARACTERS[next.factionId] || CHARACTERS.nation;
     if (!chars.some((c) => c.id === state.selectedCharacterId)) {
       state.selectedCharacterId = chars[0].id;
+    }
+    const matchingSector = TACTICAL_SECTORS.find((s) => s.controller === next.factionId);
+    if (matchingSector && prevScene !== 'command') {
+      state.selectedSectorId = matchingSector.id;
     }
   }
 
@@ -278,19 +282,19 @@ function parseHash() {
 function renderEntryScene() {
   const previewFaction = getFactionById(state.hoveredFactionId || state.factionId);
   const savedChapter = loadReadingProgress();
-  const resumeLabel = savedChapter ? `RESUME NOVEL` : `READ NOVEL`;
+  const resumeLabel = savedChapter ? 'RESUME NOVEL' : 'READ NOVEL';
 
   mainEl.innerHTML = `
     <section class="scene-entry" aria-label="The Two Faces Sky Opening">
       <header class="entry-topbar">
-        <span class="telemetry-kicker">EARTH // 3184 A.E. // TWO-LAYER ATMOSPHERE</span>
+        <span class="telemetry-kicker">BẦU TRỜI HAI MẶT · DOKUTAH W.S</span>
         <span class="telemetry-kicker tabular">CH-03 STATIC BAND</span>
       </header>
 
       <div class="entry-stage-center">
         <div class="triangle-stage" role="group" aria-label="Three Faction Emblems Triangle">
           <svg class="triangle-svg" viewBox="0 0 420 364" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <!-- Calibrated Equilateral Triangle (side = 286px, height = 247.7px) -->
+            <!-- Calibrated Equilateral Triangle -->
             <polygon points="210,55 67,303 353,303" stroke="rgba(236,238,240,0.42)" stroke-width="1.5" fill="rgba(36,39,44,0.28)" />
             <polygon points="210,104 114,270 306,270" stroke="rgba(236,238,240,0.16)" stroke-width="1" stroke-dasharray="4 4" fill="none" />
             <line x1="210" y1="55" x2="210" y2="210" stroke="rgba(236,238,240,0.18)" stroke-width="1" />
@@ -316,13 +320,13 @@ function renderEntryScene() {
         </div>
 
         <div class="entry-lockup">
-          <p class="telemetry-kicker">ARCHIVE TRANSMISSION // TERRAN FUTURE</p>
+          <p class="telemetry-kicker">BẦU TRỜI HAI MẶT // FAR-FUTURE EARTH ARCHIVE</p>
           <h1 class="entry-title">The Two Faces Sky</h1>
           <p class="entry-subtitle">
-            One weathered Earth below. One orbital ring above. Choose which signal breaks the static.
+            Three superpowers. Two faces of one sky. Choose which crest commands the Earth.
           </p>
           <div class="entry-signal-readout" id="entry-signal-readout">
-            LOCKED SIGNAL: ${previewFaction.name.toUpperCase()} (${previewFaction.frequency})
+            LOCKED SIGNAL: ${previewFaction.name} (${previewFaction.frequency})
           </div>
         </div>
 
@@ -354,7 +358,7 @@ function renderFactionsScene() {
     <section class="scene-factions" aria-label="Choose Your Faction">
       <header class="section-header">
         <div>
-          <span class="telemetry-kicker">BROADCAST SELECTOR // EARTH 3184 A.E.</span>
+          <span class="telemetry-kicker">BROADCAST SELECTOR // BẦU TRỜI HAI MẶT</span>
           <h1 class="section-title">Choose Your Faction</h1>
         </div>
         <button type="button" class="btn btn-ghost" data-action="open-reader" data-chapter="${state.chapterId}">
@@ -400,7 +404,7 @@ function renderFactionsScene() {
           <p>${active.summary}</p>
           <div class="briefing-meta-grid">
             <div>
-              <span class="briefing-metric-label">Sector</span>
+              <span class="briefing-metric-label">Territory</span>
               <span class="briefing-metric-val">${active.sectorLabel}</span>
             </div>
             <div>
@@ -554,13 +558,14 @@ function renderTacticalMapView() {
   const sector = TACTICAL_SECTORS.find((s) => s.id === state.selectedSectorId) || TACTICAL_SECTORS[0];
   const layerData = sector[state.mapLayer];
   const controllerFaction = getFactionById(sector.controller);
+  const activeFaction = getFactionById(state.factionId);
 
   return `
     <div class="tactical-layout">
       <div class="map-frame">
         <div class="map-toolbar">
           <div>
-            <span class="telemetry-kicker">EARTH TACTICAL THEATER // THE TWO FACES SKY</span>
+            <span class="telemetry-kicker">EARTH GEOPOLITICAL MAP // THE TWO FACES SKY</span>
           </div>
           <div class="layer-toggle-group" role="group" aria-label="Sky Layer Toggle">
             <button
@@ -586,11 +591,64 @@ function renderTacticalMapView() {
           <img
             class="map-plate"
             src="./assets/earth-tactical-map.jpg"
-            alt="Monochrome analog-radar tactical world map of far-future Earth"
+            alt="Geopolitical world map showing N.A.T.I.O.N, ORGANIZATION, and UNITED territories"
           />
-          <svg class="map-orbital-overlay" viewBox="0 0 1600 900" fill="none" aria-hidden="true">
-            <line x1="0" y1="450" x2="1600" y2="450" stroke="${state.mapLayer === 'upperSky' ? 'rgba(92,180,217,0.65)' : 'rgba(236,238,240,0.22)'}" stroke-width="${state.mapLayer === 'upperSky' ? '3' : '1.2'}" stroke-dasharray="12 6" />
-            <circle cx="864" cy="450" r="90" stroke="rgba(236,238,240,0.18)" stroke-width="1" />
+
+          <!-- Precision SVG Geopolitical Territory Zones & Ural / Mid-India Partition Borders -->
+          <svg class="map-orbital-overlay map-territory-layer" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
+            <!-- UNITED (Amber-Gold): Full Americas (North, Central, South America + Greenland) -->
+            <path
+              class="territory-zone ${activeFaction.id === 'united' ? 'is-highlighted' : ''}"
+              d="M0,45 L712,45 L712,185 L680,260 L680,460 L655,785 L380,785 L220,560 L0,330 Z"
+              fill="#e5ad45"
+              fill-opacity="${activeFaction.id === 'united' ? '0.38' : '0.20'}"
+              stroke="#e5ad45"
+              stroke-opacity="0.45"
+              stroke-width="1.5"
+            />
+
+            <!-- ORGANIZATION (Indigo-Violet): Full Europe + European Russia (West of Urals) + Middle East + West 1/2 India + Full Africa -->
+            <path
+              class="territory-zone ${activeFaction.id === 'organization' ? 'is-highlighted' : ''}"
+              d="M720,65 L976,65 L968,262 L1038,312 L1096,338 L1098,448 L1035,458 L975,730 L692,730 L692,265 L720,185 Z"
+              fill="#7366ff"
+              fill-opacity="${activeFaction.id === 'organization' ? '0.42' : '0.22'}"
+              stroke="#7366ff"
+              stroke-opacity="0.55"
+              stroke-width="1.5"
+            />
+
+            <!-- N.A.T.I.O.N (Crimson Red): Asian Russia (East of Urals) + Asia + East 1/2 India + Australia -->
+            <path
+              class="territory-zone ${activeFaction.id === 'nation' ? 'is-highlighted' : ''}"
+              d="M976,65 L1600,65 L1600,795 L1245,795 L1215,540 L1098,448 L1096,338 L1038,312 L968,262 Z"
+              fill="#e03a3e"
+              fill-opacity="${activeFaction.id === 'nation' ? '0.42' : '0.22'}"
+              stroke="#e03a3e"
+              stroke-opacity="0.55"
+              stroke-width="1.5"
+            />
+
+            <!-- Ural Mountains & Mid-India Partition Demarcation Line (ORGANIZATION vs N.A.T.I.O.N) -->
+            <polyline
+              class="territory-frontline"
+              points="976,68 968,262 1038,312 1096,338 1098,448"
+              fill="none"
+              stroke="#eceef0"
+              stroke-width="3"
+              stroke-dasharray="9 6"
+            />
+
+            <!-- Upper Sky-Ring Equatorial Band -->
+            <line
+              x1="0"
+              y1="450"
+              x2="1600"
+              y2="450"
+              stroke="${state.mapLayer === 'upperSky' ? 'rgba(115,102,255,0.75)' : 'rgba(236,238,240,0.22)'}"
+              stroke-width="${state.mapLayer === 'upperSky' ? '3' : '1.2'}"
+              stroke-dasharray="12 6"
+            />
           </svg>
 
           ${TACTICAL_SECTORS.map((sec) => {
@@ -606,10 +664,30 @@ function renderTacticalMapView() {
                 aria-label="Inspect ${sec.name}"
               >
                 <span class="map-pin-core"></span>
-                <span class="map-pin-tag ${sec.y > 70 ? 'map-pin-tag--above' : ''}">${sec.name}</span>
+                <span class="map-pin-tag ${sec.y > 66 ? 'map-pin-tag--above' : ''}">${sec.name}</span>
               </button>
             `;
           }).join('')}
+        </div>
+
+        <div class="map-legend" role="group" aria-label="Faction Territory Legend">
+          ${FACTIONS.map((f) => `
+            <button
+              type="button"
+              class="legend-chip ${activeFaction.id === f.id ? 'is-active' : ''}"
+              style="--chip-color: ${f.color}"
+              data-action="focus-faction-territory"
+              data-faction="${f.id}"
+            >
+              <span class="legend-chip-icon" style="color: ${f.color}">
+                ${renderEmblem(f.id)}
+              </span>
+              <span class="legend-chip-text">
+                <span class="legend-chip-title" style="color: ${f.color}">${f.name}</span>
+                <span class="legend-chip-desc">${f.sectorLabel}</span>
+              </span>
+            </button>
+          `).join('')}
         </div>
       </div>
 
@@ -637,11 +715,14 @@ function renderTacticalMapView() {
           </div>
         </dl>
         <p class="card-copy">${layerData.brief}</p>
+        <p class="telemetry-kicker" style="color: ${controllerFaction.color}">
+          BLOC TERRITORY: ${controllerFaction.territorySummary}
+        </p>
         <div class="card-actions">
           <button type="button" class="btn btn-accent" data-action="switch-tab" data-tab="missions">
             VIEW FACTION MISSIONS
           </button>
-          <button type="button" class="btn btn-novel" data-action="open-reader" data-chapter="${sector.id === 'old-frost-strata' ? 'prologue' : 'ch-01'}">
+          <button type="button" class="btn btn-novel" data-action="open-reader" data-chapter="${sector.id === 'india-partition' ? 'ch-01' : 'prologue'}">
             READ LINKED STORY
           </button>
         </div>
@@ -812,7 +893,7 @@ mainEl.addEventListener('click', (e) => {
     const f = getFactionById(fId);
     const readout = document.getElementById('entry-signal-readout');
     if (readout) {
-      readout.textContent = `LOCKED SIGNAL: ${f.name.toUpperCase()} (${f.frequency})`;
+      readout.textContent = `LOCKED SIGNAL: ${f.name} (${f.frequency})`;
     }
     document.querySelectorAll('.triangle-vertex-btn').forEach((el) => {
       el.classList.toggle('is-active', el.dataset.faction === fId);
@@ -852,6 +933,11 @@ mainEl.addEventListener('click', (e) => {
   } else if (action === 'select-sector') {
     state.selectedSectorId = btn.dataset.sector;
     render();
+  } else if (action === 'focus-faction-territory') {
+    const fId = btn.dataset.faction;
+    const primarySector = TACTICAL_SECTORS.find((s) => s.controller === fId);
+    if (primarySector) state.selectedSectorId = primarySector.id;
+    navigate({ scene: 'command', factionId: fId, commandTab: 'map' });
   } else if (action === 'inspect-sector-from-mission') {
     state.selectedSectorId = btn.dataset.sector;
     navigate({ scene: 'command', factionId: state.factionId, commandTab: 'map' });

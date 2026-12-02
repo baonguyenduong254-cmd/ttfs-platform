@@ -14,17 +14,17 @@
   --line-subtle: rgba(236, 238, 240, 0.14);
   --line-strong: rgba(236, 238, 240, 0.34);
 
-  /* Faction Phosphor Accents */
-  --meridian: #e05643;
-  --meridian-dim: rgba(224, 86, 67, 0.18);
-  --aegis: #5cb4d9;
-  --aegis-dim: rgba(92, 180, 217, 0.18);
-  --solaris: #e6ae52;
-  --solaris-dim: rgba(230, 174, 82, 0.18);
+  /* Canonical Faction Accents (Bầu Trời Hai Mặt — Dokutah W.S) */
+  --nation: #e03a3e;
+  --nation-dim: rgba(224, 58, 62, 0.24);
+  --organization: #7366ff;
+  --organization-dim: rgba(115, 102, 255, 0.24);
+  --united: #e5ad45;
+  --united-dim: rgba(229, 173, 69, 0.24);
 
   /* Active Faction Accent (overridden dynamically on #app) */
-  --faction-accent: #eceef0;
-  --faction-dim: rgba(236, 238, 240, 0.12);
+  --faction-accent: #e03a3e;
+  --faction-dim: rgba(224, 58, 62, 0.24);
 
   /* Strictly 2 Font Families */
   --font-display: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;

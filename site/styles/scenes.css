@@ -182,22 +182,22 @@
   height: 44px;
 }
 
-.triangle-vertex-btn[data-faction="aegis"] {
+.triangle-vertex-btn[data-faction="united"] {
   left: 50%;
   top: 15%;
-  --vertex-color: var(--aegis);
+  --vertex-color: var(--united);
 }
 
-.triangle-vertex-btn[data-faction="meridian"] {
+.triangle-vertex-btn[data-faction="nation"] {
   left: 16%;
   top: 81%;
-  --vertex-color: var(--meridian);
+  --vertex-color: var(--nation);
 }
 
-.triangle-vertex-btn[data-faction="solaris"] {
+.triangle-vertex-btn[data-faction="organization"] {
   left: 84%;
   top: 81%;
-  --vertex-color: var(--solaris);
+  --vertex-color: var(--organization);
 }
 
 .triangle-vertex-btn:hover,
@@ -750,6 +750,76 @@
   pointer-events: none;
 }
 
+.territory-zone {
+  transition: opacity 180ms ease-out, fill-opacity 180ms ease-out;
+  mix-blend-mode: screen;
+}
+
+.territory-zone.is-highlighted {
+  fill-opacity: 0.42;
+}
+
+.territory-frontline {
+  filter: drop-shadow(0 0 4px rgba(17, 18, 20, 0.9));
+}
+
+.map-legend {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line-subtle);
+  background: var(--bg-panel);
+}
+
+.legend-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap-min);
+  padding: 8px 10px;
+  border: 1px solid var(--line-subtle);
+  background: var(--bg-static);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 140ms ease-out, background-color 140ms ease-out;
+}
+
+.legend-chip:hover,
+.legend-chip.is-active {
+  border-color: var(--chip-color, var(--ink-primary));
+  background: var(--bg-elevated);
+}
+
+.legend-chip-icon {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+}
+
+.legend-chip-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.legend-chip-title {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-primary);
+}
+
+.legend-chip-desc {
+  font-size: 0.74rem;
+  line-height: 1.25;
+  color: var(--ink-secondary);
+}
+
 .map-pin {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -1020,6 +1090,10 @@
 }
 
 @media (max-width: 700px) {
+  .map-legend {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .scene-entry,
   .scene-factions,
   .scene-trailer,

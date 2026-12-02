@@ -12,11 +12,15 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const siteRoot = path.resolve(__dirname, '..');
 const repoRoot = path.resolve(siteRoot, '..');
 
-test('Three factions exist with emblems, CRT accents, and exact 30s trailer timelines', () => {
-  assert.equal(FACTIONS.length, 3);
+test('Canonical factions (nation, organization, united) exist with emblems, colors, and 30s trailer timelines', () => {
+  assert.deepEqual(
+    FACTIONS.map((f) => f.id),
+    ['nation', 'organization', 'united']
+  );
   for (const faction of FACTIONS) {
     assert.ok(FACTION_EMBLEMS[faction.id], `Missing SVG emblem for ${faction.id}`);
     assert.match(faction.color, /^#[0-9a-f]{6}$/i);
+    assert.ok(faction.territorySummary && faction.territorySummary.length > 10);
     assert.ok(faction.trailerBeats.length >= 4);
     assert.equal(faction.trailerBeats[0].startSec, 0);
     assert.equal(faction.trailerBeats[faction.trailerBeats.length - 1].endSec, 30);
@@ -30,8 +34,8 @@ test('Three factions exist with emblems, CRT accents, and exact 30s trailer time
   }
 });
 
-test('All tactical sectors carry both Surface and Upper Sky-Ring telemetry and valid coordinates', () => {
-  assert.ok(TACTICAL_SECTORS.length >= 6);
+test('All 7+ tactical sectors carry Surface/Upper Sky-Ring telemetry and >= 46px mobile pin separation', () => {
+  assert.ok(TACTICAL_SECTORS.length >= 7);
   const factionIds = new Set(FACTIONS.map((f) => f.id));
   for (const sector of TACTICAL_SECTORS) {
     assert.ok(factionIds.has(sector.controller), `Invalid controller on ${sector.id}`);
@@ -40,7 +44,6 @@ test('All tactical sectors carry both Surface and Upper Sky-Ring telemetry and v
     assert.ok(sector.surface?.status && sector.surface?.brief);
     assert.ok(sector.upperSky?.status && sector.upperSky?.brief);
   }
-  // Ensure no two sector pins overlap on a 390px mobile map (~347x195px -> >= 44px center distance)
   for (let i = 0; i < TACTICAL_SECTORS.length; i++) {
     for (let j = i + 1; j < TACTICAL_SECTORS.length; j++) {
       const a = TACTICAL_SECTORS[i];
