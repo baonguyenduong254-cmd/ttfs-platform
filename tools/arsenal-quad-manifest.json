@@ -1,0 +1,794 @@
+{
+  "totalRemaining": 105,
+  "grids": {
+    "A01": [
+      {
+        "id": "nat-inf-02",
+        "target": "site/assets/arsenal/nat-inf-02.jpg",
+        "name": "White Crane Myomer Harness",
+        "faction": "nation",
+        "category": "infantry"
+      },
+      {
+        "id": "nat-inf-03",
+        "target": "site/assets/arsenal/nat-inf-03.jpg",
+        "name": "Taiga Wolf Exo-Shell",
+        "faction": "nation",
+        "category": "infantry"
+      },
+      {
+        "id": "nat-inf-04",
+        "target": "site/assets/arsenal/nat-inf-04.jpg",
+        "name": "Jade Cicada Bio-Frame",
+        "faction": "nation",
+        "category": "infantry"
+      },
+      {
+        "id": "nat-inf-05",
+        "target": "site/assets/arsenal/nat-inf-05.jpg",
+        "name": "Amur Ironback Exo-Frame",
+        "faction": "nation",
+        "category": "infantry"
+      }
+    ],
+    "A02": [
+      {
+        "id": "nat-inf-06",
+        "target": "site/assets/arsenal/nat-inf-06.jpg",
+        "name": "Delta Eel Symbiont Suit",
+        "faction": "nation",
+        "category": "infantry"
+      },
+      {
+        "id": "nat-inf-07",
+        "target": "site/assets/arsenal/nat-inf-07.jpg",
+        "name": "Snow Leopard Reflex Frame",
+        "faction": "nation",
+        "category": "infantry"
+      },
+      {
+        "id": "org-inf-02",
+        "target": "site/assets/arsenal/org-inf-02.jpg",
+        "name": "Alpine Harrier Frame",
+        "faction": "organization",
+        "category": "infantry"
+      },
+      {
+        "id": "org-inf-03",
+        "target": "site/assets/arsenal/org-inf-03.jpg",
+        "name": "Rhine Ward Frame",
+        "faction": "organization",
+        "category": "infantry"
+      }
+    ],
+    "A03": [
+      {
+        "id": "org-inf-04",
+        "target": "site/assets/arsenal/org-inf-04.jpg",
+        "name": "Fallow Needle Frame",
+        "faction": "organization",
+        "category": "infantry"
+      },
+      {
+        "id": "org-inf-05",
+        "target": "site/assets/arsenal/org-inf-05.jpg",
+        "name": "Danube Mender Frame",
+        "faction": "organization",
+        "category": "infantry"
+      },
+      {
+        "id": "org-inf-06",
+        "target": "site/assets/arsenal/org-inf-06.jpg",
+        "name": "Baltic Wraith Frame",
+        "faction": "organization",
+        "category": "infantry"
+      },
+      {
+        "id": "org-inf-07",
+        "target": "site/assets/arsenal/org-inf-07.jpg",
+        "name": "Meridian Knell Frame",
+        "faction": "organization",
+        "category": "infantry"
+      }
+    ],
+    "A04": [
+      {
+        "id": "uni-inf-02",
+        "target": "site/assets/arsenal/uni-inf-02.jpg",
+        "name": "Hummingbird Exo",
+        "faction": "united",
+        "category": "infantry"
+      },
+      {
+        "id": "uni-inf-03",
+        "target": "site/assets/arsenal/uni-inf-03.jpg",
+        "name": "Ironwood Exo",
+        "faction": "united",
+        "category": "infantry"
+      },
+      {
+        "id": "uni-inf-04",
+        "target": "site/assets/arsenal/uni-inf-04.jpg",
+        "name": "Panther Exo",
+        "faction": "united",
+        "category": "infantry"
+      },
+      {
+        "id": "uni-inf-05",
+        "target": "site/assets/arsenal/uni-inf-05.jpg",
+        "name": "Copperback Exo",
+        "faction": "united",
+        "category": "infantry"
+      }
+    ],
+    "A05": [
+      {
+        "id": "uni-inf-06",
+        "target": "site/assets/arsenal/uni-inf-06.jpg",
+        "name": "Firefly Exo",
+        "faction": "united",
+        "category": "infantry"
+      },
+      {
+        "id": "uni-inf-07",
+        "target": "site/assets/arsenal/uni-inf-07.jpg",
+        "name": "Stormglass Exo",
+        "faction": "united",
+        "category": "infantry"
+      },
+      {
+        "id": "nat-art-01",
+        "target": "site/assets/arsenal/nat-art-01.jpg",
+        "name": "Floodplain Heron Walker",
+        "faction": "nation",
+        "category": "artillery"
+      },
+      {
+        "id": "nat-art-02",
+        "target": "site/assets/arsenal/nat-art-02.jpg",
+        "name": "Snowbell Sonic Crawler",
+        "faction": "nation",
+        "category": "artillery"
+      }
+    ],
+    "A06": [
+      {
+        "id": "nat-art-03",
+        "target": "site/assets/arsenal/nat-art-03.jpg",
+        "name": "Iron Terrace Rail Carriage",
+        "faction": "nation",
+        "category": "artillery"
+      },
+      {
+        "id": "nat-art-04",
+        "target": "site/assets/arsenal/nat-art-04.jpg",
+        "name": "Amur Spider Rail Walker",
+        "faction": "nation",
+        "category": "artillery"
+      },
+      {
+        "id": "nat-art-05",
+        "target": "site/assets/arsenal/nat-art-05.jpg",
+        "name": "Bronze Tortoise Resonance Crawler",
+        "faction": "nation",
+        "category": "artillery"
+      },
+      {
+        "id": "nat-art-06",
+        "target": "site/assets/arsenal/nat-art-06.jpg",
+        "name": "Boreal Strider Rail Array",
+        "faction": "nation",
+        "category": "artillery"
+      }
+    ],
+    "A07": [
+      {
+        "id": "org-art-01",
+        "target": "site/assets/arsenal/org-art-01.jpg",
+        "name": "Basalt Ram Strider",
+        "faction": "organization",
+        "category": "artillery"
+      },
+      {
+        "id": "org-art-02",
+        "target": "site/assets/arsenal/org-art-02.jpg",
+        "name": "Aachen Prism Howitzer",
+        "faction": "organization",
+        "category": "artillery"
+      },
+      {
+        "id": "org-art-03",
+        "target": "site/assets/arsenal/org-art-03.jpg",
+        "name": "Rhine Lodestone Walker",
+        "faction": "organization",
+        "category": "artillery"
+      },
+      {
+        "id": "org-art-04",
+        "target": "site/assets/arsenal/org-art-04.jpg",
+        "name": "Bastion Bell Strider",
+        "faction": "organization",
+        "category": "artillery"
+      }
+    ],
+    "A08": [
+      {
+        "id": "org-art-05",
+        "target": "site/assets/arsenal/org-art-05.jpg",
+        "name": "Helvetic Glassback",
+        "faction": "organization",
+        "category": "artillery"
+      },
+      {
+        "id": "org-art-06",
+        "target": "site/assets/arsenal/org-art-06.jpg",
+        "name": "Carpathian Storm Relay",
+        "faction": "organization",
+        "category": "artillery"
+      },
+      {
+        "id": "uni-art-01",
+        "target": "site/assets/arsenal/uni-art-01.jpg",
+        "name": "Andean Switchback Walker",
+        "faction": "united",
+        "category": "artillery"
+      },
+      {
+        "id": "uni-art-02",
+        "target": "site/assets/arsenal/uni-art-02.jpg",
+        "name": "Andean Ridgeline Walker",
+        "faction": "united",
+        "category": "artillery"
+      }
+    ],
+    "A09": [
+      {
+        "id": "uni-art-03",
+        "target": "site/assets/arsenal/uni-art-03.jpg",
+        "name": "Echo Basin Sonic Rig",
+        "faction": "united",
+        "category": "artillery"
+      },
+      {
+        "id": "uni-art-04",
+        "target": "site/assets/arsenal/uni-art-04.jpg",
+        "name": "Skyhook Mass-Driver Crawler",
+        "faction": "united",
+        "category": "artillery"
+      },
+      {
+        "id": "uni-art-05",
+        "target": "site/assets/arsenal/uni-art-05.jpg",
+        "name": "Andean Caldera Walker",
+        "faction": "united",
+        "category": "artillery"
+      },
+      {
+        "id": "uni-art-06",
+        "target": "site/assets/arsenal/uni-art-06.jpg",
+        "name": "Meridian Mass-Driver Crawler",
+        "faction": "united",
+        "category": "artillery"
+      }
+    ],
+    "A10": [
+      {
+        "id": "nat-air-01",
+        "target": "site/assets/arsenal/nat-air-01.jpg",
+        "name": "Red River Kestrel VTOL",
+        "faction": "nation",
+        "category": "aircraft"
+      },
+      {
+        "id": "nat-air-02",
+        "target": "site/assets/arsenal/nat-air-02.jpg",
+        "name": "Sable Lantern VTOL Gunship",
+        "faction": "nation",
+        "category": "aircraft"
+      },
+      {
+        "id": "nat-air-03",
+        "target": "site/assets/arsenal/nat-air-03.jpg",
+        "name": "Jade Swallow Interceptor",
+        "faction": "nation",
+        "category": "aircraft"
+      },
+      {
+        "id": "nat-air-04",
+        "target": "site/assets/arsenal/nat-air-04.jpg",
+        "name": "Permafrost Manta",
+        "faction": "nation",
+        "category": "aircraft"
+      }
+    ],
+    "A11": [
+      {
+        "id": "nat-air-05",
+        "target": "site/assets/arsenal/nat-air-05.jpg",
+        "name": "White Steppe Kite",
+        "faction": "nation",
+        "category": "aircraft"
+      },
+      {
+        "id": "nat-air-06",
+        "target": "site/assets/arsenal/nat-air-06.jpg",
+        "name": "Vesper Snow Owl Interceptor",
+        "faction": "nation",
+        "category": "aircraft"
+      },
+      {
+        "id": "nat-air-07",
+        "target": "site/assets/arsenal/nat-air-07.jpg",
+        "name": "Baikal Dawn Orbital Skiff",
+        "faction": "nation",
+        "category": "aircraft"
+      },
+      {
+        "id": "nat-air-08",
+        "target": "site/assets/arsenal/nat-air-08.jpg",
+        "name": "Celadon Horizon Orbital Skiff",
+        "faction": "nation",
+        "category": "aircraft"
+      }
+    ],
+    "A12": [
+      {
+        "id": "org-air-01",
+        "target": "site/assets/arsenal/org-air-01.jpg",
+        "name": "Nocturne Interceptor",
+        "faction": "organization",
+        "category": "aircraft"
+      },
+      {
+        "id": "org-air-02",
+        "target": "site/assets/arsenal/org-air-02.jpg",
+        "name": "Eisengeist Stealth Drone",
+        "faction": "organization",
+        "category": "aircraft"
+      },
+      {
+        "id": "org-air-03",
+        "target": "site/assets/arsenal/org-air-03.jpg",
+        "name": "Prism Kestrel Gunship",
+        "faction": "organization",
+        "category": "aircraft"
+      },
+      {
+        "id": "org-air-04",
+        "target": "site/assets/arsenal/org-air-04.jpg",
+        "name": "Boreal Vesper Wing",
+        "faction": "organization",
+        "category": "aircraft"
+      }
+    ],
+    "A13": [
+      {
+        "id": "org-air-05",
+        "target": "site/assets/arsenal/org-air-05.jpg",
+        "name": "Nocturne Crown Interceptor",
+        "faction": "organization",
+        "category": "aircraft"
+      },
+      {
+        "id": "org-air-06",
+        "target": "site/assets/arsenal/org-air-06.jpg",
+        "name": "Eisengeist Loom Drone",
+        "faction": "organization",
+        "category": "aircraft"
+      },
+      {
+        "id": "org-air-07",
+        "target": "site/assets/arsenal/org-air-07.jpg",
+        "name": "Auroral Anvil Wing",
+        "faction": "organization",
+        "category": "aircraft"
+      },
+      {
+        "id": "uni-air-01",
+        "target": "site/assets/arsenal/uni-air-01.jpg",
+        "name": "Specter Scout Wing",
+        "faction": "united",
+        "category": "aircraft"
+      }
+    ],
+    "B01": [
+      {
+        "id": "uni-air-02",
+        "target": "site/assets/arsenal/uni-air-02.jpg",
+        "name": "Comet Twin-Tail",
+        "faction": "united",
+        "category": "aircraft"
+      },
+      {
+        "id": "uni-air-03",
+        "target": "site/assets/arsenal/uni-air-03.jpg",
+        "name": "Specter Strike Wing",
+        "faction": "united",
+        "category": "aircraft"
+      },
+      {
+        "id": "uni-air-04",
+        "target": "site/assets/arsenal/uni-air-04.jpg",
+        "name": "Kestrel Twin-Tail",
+        "faction": "united",
+        "category": "aircraft"
+      },
+      {
+        "id": "uni-air-05",
+        "target": "site/assets/arsenal/uni-air-05.jpg",
+        "name": "Pacific Gate Drop-Shuttle",
+        "faction": "united",
+        "category": "aircraft"
+      }
+    ],
+    "B02": [
+      {
+        "id": "uni-air-06",
+        "target": "site/assets/arsenal/uni-air-06.jpg",
+        "name": "Cloudline Stratobomber",
+        "faction": "united",
+        "category": "aircraft"
+      },
+      {
+        "id": "uni-air-07",
+        "target": "site/assets/arsenal/uni-air-07.jpg",
+        "name": "Horizon Heavy Stratobomber",
+        "faction": "united",
+        "category": "aircraft"
+      },
+      {
+        "id": "uni-air-08",
+        "target": "site/assets/arsenal/uni-air-08.jpg",
+        "name": "Northstar Orbital Shuttle",
+        "faction": "united",
+        "category": "aircraft"
+      },
+      {
+        "id": "nat-nav-01",
+        "target": "site/assets/arsenal/nat-nav-01.jpg",
+        "name": "Pearl Delta Hydro-Monitor",
+        "faction": "nation",
+        "category": "naval"
+      }
+    ],
+    "B03": [
+      {
+        "id": "nat-nav-02",
+        "target": "site/assets/arsenal/nat-nav-02.jpg",
+        "name": "Amur Gate Hydro-Monitor",
+        "faction": "nation",
+        "category": "naval"
+      },
+      {
+        "id": "nat-nav-03",
+        "target": "site/assets/arsenal/nat-nav-03.jpg",
+        "name": "Vermilion Coral Rail Cruiser",
+        "faction": "nation",
+        "category": "naval"
+      },
+      {
+        "id": "nat-nav-04",
+        "target": "site/assets/arsenal/nat-nav-04.jpg",
+        "name": "Jade Coral Rail Cruiser",
+        "faction": "nation",
+        "category": "naval"
+      },
+      {
+        "id": "nat-nav-05",
+        "target": "site/assets/arsenal/nat-nav-05.jpg",
+        "name": "Lantern Ray Submersible",
+        "faction": "nation",
+        "category": "naval"
+      }
+    ],
+    "B04": [
+      {
+        "id": "nat-nav-06",
+        "target": "site/assets/arsenal/nat-nav-06.jpg",
+        "name": "Polar Needle Strike Submersible",
+        "faction": "nation",
+        "category": "naval"
+      },
+      {
+        "id": "org-nav-01",
+        "target": "site/assets/arsenal/org-nav-01.jpg",
+        "name": "Vistula Glasscutter",
+        "faction": "organization",
+        "category": "naval"
+      },
+      {
+        "id": "org-nav-02",
+        "target": "site/assets/arsenal/org-nav-02.jpg",
+        "name": "Levantine Brood Carrier",
+        "faction": "organization",
+        "category": "naval"
+      },
+      {
+        "id": "org-nav-03",
+        "target": "site/assets/arsenal/org-nav-03.jpg",
+        "name": "Adriatic Prism Cruiser",
+        "faction": "organization",
+        "category": "naval"
+      }
+    ],
+    "B05": [
+      {
+        "id": "org-nav-04",
+        "target": "site/assets/arsenal/org-nav-04.jpg",
+        "name": "North Sea Shade Sub-Corvette",
+        "faction": "organization",
+        "category": "naval"
+      },
+      {
+        "id": "org-nav-05",
+        "target": "site/assets/arsenal/org-nav-05.jpg",
+        "name": "Dardanelles Mirror Tender",
+        "faction": "organization",
+        "category": "naval"
+      },
+      {
+        "id": "org-nav-06",
+        "target": "site/assets/arsenal/org-nav-06.jpg",
+        "name": "Levantine Lantern Carrier",
+        "faction": "organization",
+        "category": "naval"
+      },
+      {
+        "id": "org-nav-07",
+        "target": "site/assets/arsenal/org-nav-07.jpg",
+        "name": "Europa Mirrorwake Cruiser",
+        "faction": "organization",
+        "category": "naval"
+      }
+    ],
+    "B06": [
+      {
+        "id": "uni-nav-01",
+        "target": "site/assets/arsenal/uni-nav-01.jpg",
+        "name": "Aegis Shoal Escort",
+        "faction": "united",
+        "category": "naval"
+      },
+      {
+        "id": "uni-nav-02",
+        "target": "site/assets/arsenal/uni-nav-02.jpg",
+        "name": "Aegis Breakwater Escort",
+        "faction": "united",
+        "category": "naval"
+      },
+      {
+        "id": "uni-nav-03",
+        "target": "site/assets/arsenal/uni-nav-03.jpg",
+        "name": "Great Lakes Rail Destroyer",
+        "faction": "united",
+        "category": "naval"
+      },
+      {
+        "id": "uni-nav-04",
+        "target": "site/assets/arsenal/uni-nav-04.jpg",
+        "name": "Blue Trench Tender",
+        "faction": "united",
+        "category": "naval"
+      }
+    ],
+    "B07": [
+      {
+        "id": "uni-nav-05",
+        "target": "site/assets/arsenal/uni-nav-05.jpg",
+        "name": "Cape Horn Rail Destroyer",
+        "faction": "united",
+        "category": "naval"
+      },
+      {
+        "id": "uni-nav-06",
+        "target": "site/assets/arsenal/uni-nav-06.jpg",
+        "name": "Deep Current Tender",
+        "faction": "united",
+        "category": "naval"
+      },
+      {
+        "id": "nat-str-01",
+        "target": "site/assets/arsenal/nat-str-01.jpg",
+        "name": "Red River Cascade Reactor",
+        "faction": "nation",
+        "category": "constructions"
+      },
+      {
+        "id": "nat-str-02",
+        "target": "site/assets/arsenal/nat-str-02.jpg",
+        "name": "White Birch Geothermal Reactor",
+        "faction": "nation",
+        "category": "constructions"
+      }
+    ],
+    "B08": [
+      {
+        "id": "nat-str-03",
+        "target": "site/assets/arsenal/nat-str-03.jpg",
+        "name": "Lotus Frame Barracks",
+        "faction": "nation",
+        "category": "constructions"
+      },
+      {
+        "id": "nat-str-04",
+        "target": "site/assets/arsenal/nat-str-04.jpg",
+        "name": "Jade Rampart Bastion",
+        "faction": "nation",
+        "category": "constructions"
+      },
+      {
+        "id": "nat-str-05",
+        "target": "site/assets/arsenal/nat-str-05.jpg",
+        "name": "Taiga Assembly Foundry",
+        "faction": "nation",
+        "category": "constructions"
+      },
+      {
+        "id": "nat-str-06",
+        "target": "site/assets/arsenal/nat-str-06.jpg",
+        "name": "Pearl Estuary Drydock",
+        "faction": "nation",
+        "category": "constructions"
+      }
+    ],
+    "B09": [
+      {
+        "id": "nat-str-07",
+        "target": "site/assets/arsenal/nat-str-07.jpg",
+        "name": "Amur Frostwatch Turret",
+        "faction": "nation",
+        "category": "constructions"
+      },
+      {
+        "id": "nat-str-08",
+        "target": "site/assets/arsenal/nat-str-08.jpg",
+        "name": "Celadon Orbital Uplink",
+        "faction": "nation",
+        "category": "constructions"
+      },
+      {
+        "id": "nat-str-09",
+        "target": "site/assets/arsenal/nat-str-09.jpg",
+        "name": "Northern Terrace Bastion",
+        "faction": "nation",
+        "category": "constructions"
+      },
+      {
+        "id": "org-str-01",
+        "target": "site/assets/arsenal/org-str-01.jpg",
+        "name": "Hollow Core Void Reactor",
+        "faction": "organization",
+        "category": "constructions"
+      }
+    ],
+    "B10": [
+      {
+        "id": "org-str-02",
+        "target": "site/assets/arsenal/org-str-02.jpg",
+        "name": "Meridian Spire Relay",
+        "faction": "organization",
+        "category": "constructions"
+      },
+      {
+        "id": "org-str-03",
+        "target": "site/assets/arsenal/org-str-03.jpg",
+        "name": "Aachen Nano-Lathe",
+        "faction": "organization",
+        "category": "constructions"
+      },
+      {
+        "id": "org-str-04",
+        "target": "site/assets/arsenal/org-str-04.jpg",
+        "name": "Bastion Hard-Light Pylon",
+        "faction": "organization",
+        "category": "constructions"
+      },
+      {
+        "id": "org-str-05",
+        "target": "site/assets/arsenal/org-str-05.jpg",
+        "name": "Watchglass Prism Turret",
+        "faction": "organization",
+        "category": "constructions"
+      }
+    ],
+    "B11": [
+      {
+        "id": "org-str-06",
+        "target": "site/assets/arsenal/org-str-06.jpg",
+        "name": "Rhenish Strider Foundry",
+        "faction": "organization",
+        "category": "constructions"
+      },
+      {
+        "id": "org-str-07",
+        "target": "site/assets/arsenal/org-str-07.jpg",
+        "name": "Ecliptic Flight Cradle",
+        "faction": "organization",
+        "category": "constructions"
+      },
+      {
+        "id": "org-str-08",
+        "target": "site/assets/arsenal/org-str-08.jpg",
+        "name": "Levantine Mirror Dock",
+        "faction": "organization",
+        "category": "constructions"
+      },
+      {
+        "id": "org-str-09",
+        "target": "site/assets/arsenal/org-str-09.jpg",
+        "name": "Black Forest Void Annex",
+        "faction": "organization",
+        "category": "constructions"
+      }
+    ],
+    "B12": [
+      {
+        "id": "uni-str-01",
+        "target": "site/assets/arsenal/uni-str-01.jpg",
+        "name": "Federal Arc Reactor",
+        "faction": "united",
+        "category": "constructions"
+      },
+      {
+        "id": "uni-str-02",
+        "target": "site/assets/arsenal/uni-str-02.jpg",
+        "name": "Union Exo Barracks",
+        "faction": "united",
+        "category": "constructions"
+      },
+      {
+        "id": "uni-str-03",
+        "target": "site/assets/arsenal/uni-str-03.jpg",
+        "name": "Continental Aerospace Bay",
+        "faction": "united",
+        "category": "constructions"
+      },
+      {
+        "id": "uni-str-04",
+        "target": "site/assets/arsenal/uni-str-04.jpg",
+        "name": "Frontier Listening Array",
+        "faction": "united",
+        "category": "constructions"
+      }
+    ],
+    "B13": [
+      {
+        "id": "uni-str-05",
+        "target": "site/assets/arsenal/uni-str-05.jpg",
+        "name": "Pacific Rail Turret",
+        "faction": "united",
+        "category": "constructions"
+      },
+      {
+        "id": "uni-str-06",
+        "target": "site/assets/arsenal/uni-str-06.jpg",
+        "name": "Andean Walker Foundry",
+        "faction": "united",
+        "category": "constructions"
+      },
+      {
+        "id": "uni-str-07",
+        "target": "site/assets/arsenal/uni-str-07.jpg",
+        "name": "Seaboard Foil Docks",
+        "faction": "united",
+        "category": "constructions"
+      },
+      {
+        "id": "uni-str-08",
+        "target": "site/assets/arsenal/uni-str-08.jpg",
+        "name": "High Plateau Arc Reactor",
+        "faction": "united",
+        "category": "constructions"
+      }
+    ],
+    "B14": [
+      {
+        "id": "uni-str-09",
+        "target": "site/assets/arsenal/uni-str-09.jpg",
+        "name": "Equatorial Relay Mast",
+        "faction": "united",
+        "category": "constructions"
+      }
+    ]
+  }
+}

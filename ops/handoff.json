@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-03T03:30:00+07:00",
+  "updatedAt": "2026-12-03T06:46:00+07:00",
   "activeVersion": "0.2.0",
-  "lastActor": "antigravity-codex-b2-orchestrator",
-  "summary": "Completed TTFS V0.2 overhaul: viewport-fitted Terran Theater (18 cities + hovercards, removed bottom faction legend), 3D Three.js Solar Dominion (8 planets + 3 faction space fleets), 48-tech x 3-branch Tech Trees with V-Source economy, Special Units & Special Constructions showcase, dedicated Missions header tab, 5-category non-tank Arsenal (126 assets), and Markdown (.md) novel chapter importer.",
+  "lastActor": "antigravity-home-pc-handoff",
+  "summary": "TTFS V0.2 is live on main (45d0e3a). All 18 cities, 8 planets, 3 space fleets, 9 missions, 18 special units/constructions, and 3 base exo-infantry use genuine AI art. Remaining 105 standard Arsenal items are split into dual-account cloud art batches (docs/ARSENAL-ART-BATCH-A.md = 52 items, docs/ARSENAL-ART-BATCH-B.md = 53 items) with an automatic slicer/importer (tools/apply-arsenal-quads.ps1).",
   "nextSteps": [
-    "Review and finalize Mission Operations campaign scripts & author character rosters",
-    "Supply official UNITED emblem SVG when ready (currently provisional shield in site/data/emblems.js)",
-    "Import canonical manuscript chapters via the Reader IMPORT .MD tool and export site/data/chapters.js",
-    "Decide V0.3 cloud hosting target (Cloudflare Workers / Vinext + R2)"
+    "Pull latest main on Company PC",
+    "Download finished Batch A (A01..A13) and Batch B (B01..B14) images from ChatGPT Cloud/Work into a local folder",
+    "Run: powershell -ExecutionPolicy Bypass -File tools/apply-arsenal-quads.ps1 -InputDir <downloaded_folder>",
+    "Verify node --test site/tests/ttfs.test.mjs passes 16/16, then commit and push updated site/assets/arsenal/*.jpg to main"
   ]
 }
