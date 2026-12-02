@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-02T09:26:00+07:00",
+  "activeVersion": "0.1.0",
+  "lastActor": "baonguyenduong254-orchestrator",
+  "summary": "Created baonguyenduong254-cmd/ttfs-platform, imported TFAM web-design/UI/agent-orchestration skills, and verified V0.1 5-stage CRT Static Gray site on Desktop (1280x800) and Mobile (390x844).",
+  "nextSteps": [
+    "Review provisional faction names, sector lore, and chapters in site/data/world-data.js and site/data/chapters.js",
+    "Replace 30s storyboard trailers with rendered .mp4 trailers when ready via data-video-src",
+    "Decide V0.2 hosting target (Cloudflare Workers / Vinext + R2)"
+  ]
+}

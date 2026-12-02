@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-02",
+  "importedFrom": "baonguyenduong254-cmd/tfam-platform",
+  "skills": [
+    {
+      "name": "design-taste-frontend",
+      "path": ".agents/skills/design-taste-frontend",
+      "purpose": "frontend design",
+      "origin": "vendored",
+      "lock": "references/toolchain-210.lock.json"
+    },
+    {
+      "name": "impeccable",
+      "path": ".agents/skills/impeccable",
+      "purpose": "UX/UI, responsive, animation",
+      "origin": "vendored",
+      "lock": "references/toolchain-210.lock.json"
+    },
+    {
+      "name": "vercel-react-best-practices",
+      "path": ".agents/skills/vercel-react-best-practices",
+      "purpose": "React and performance (V0.2+ Vinext migration)",
+      "origin": "vendored",
+      "lock": "references/toolchain-210.lock.json"
+    },
+    {
+      "name": "web-design-guidelines",
+      "path": ".agents/skills/web-design-guidelines",
+      "purpose": "interface review",
+      "origin": "vendored",
+      "lock": "references/toolchain-210.lock.json"
+    },
+    {
+      "name": "webapp-testing",
+      "path": ".agents/skills/webapp-testing",
+      "purpose": "browser testing guidance",
+      "origin": "vendored",
+      "lock": "references/skills-intake.lock.json"
+    },
+    {
+      "name": "ttfs-web-design",
+      "path": ".agents/skills/ttfs-web-design",
+      "purpose": "TTFS v0.1+ Analog CRT Static Gray visual system, 390px responsive discipline, and 5-stage contracts",
+      "origin": "project-authored",
+      "lock": null
+    },
+    {
+      "name": "ttfs-3role-workflow",
+      "path": ".agents/skills/ttfs-3role-workflow",
+      "purpose": "Multi-tool orchestration across Remote Orchestrator (baonguyenduong254), Workers (leonardoravennax, Zed Student), and Codex Business",
+      "origin": "project-authored",
+      "lock": null
+    },
+    {
+      "name": "ttfs-update-workflow",
+      "path": ".agents/skills/ttfs-update-workflow",
+      "purpose": "TTFS update coordination from brief through verification and release records",
+      "origin": "project-authored",
+      "lock": null
+    },
+    {
+      "name": "ttfs-github-management",
+      "path": ".agents/skills/ttfs-github-management",
+      "purpose": "Branch/PR sync, provenance tracking, and doc hygiene for baonguyenduong254-cmd/ttfs-platform",
+      "origin": "project-authored",
+      "lock": null
+    },
+    {
+      "name": "ttfs-web-research",
+      "path": ".agents/skills/ttfs-web-research",
+      "purpose": "Web research and browser inspection routing",
+      "origin": "project-authored",
+      "lock": null
+    },
+    {
+      "name": "ttfs-media-production",
+      "path": ".agents/skills/ttfs-media-production",
+      "purpose": "TTFS image, emblem, tactical map, and 30s trailer media routing",
+      "origin": "project-authored",
+      "lock": null
+    }
+  ]
+}
