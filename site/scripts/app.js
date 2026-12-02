@@ -291,12 +291,12 @@ function parseHash() {
 }
 
 /* ============================================================
-   STAGE 1: STARTING SCENE (Equilateral Triangle + Glitch Wallpaper + Dive CTA)
+   STAGE 1: STARTING SCENE (Asymmetric AAA Title Screen + 3D Triangle)
    ============================================================ */
 function renderEntryScene() {
   mainEl.innerHTML = `
     <section class="scene-entry" aria-label="The Two Faces Sky Opening">
-      <!-- Continuously Glitching Future-Tech Dominion Spire Wallpaper -->
+      <!-- Vivid True-Color Glitching Future-Tech Dominion Spire Wallpaper -->
       <div class="entry-wallpaper-stage" aria-hidden="true">
         <div class="entry-wallpaper-base"></div>
         <div class="entry-wallpaper-glitch entry-wallpaper-glitch--a"></div>
@@ -313,42 +313,45 @@ function renderEntryScene() {
         </span>
       </header>
 
-      <div class="entry-stage-center">
-        <div class="triangle-stage" role="group" aria-label="Three Faction Emblems Triangle">
-          <svg class="triangle-svg" viewBox="0 0 420 364" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <polygon points="210,55 67,303 353,303" stroke="rgba(236,238,240,0.48)" stroke-width="1.5" fill="rgba(17,18,20,0.42)" />
-            <polygon points="210,104 114,270 306,270" stroke="rgba(236,238,240,0.18)" stroke-width="1" stroke-dasharray="4 4" fill="none" />
-            <line x1="210" y1="55" x2="210" y2="210" stroke="rgba(236,238,240,0.22)" stroke-width="1" />
-            <line x1="67" y1="303" x2="210" y2="210" stroke="rgba(236,238,240,0.22)" stroke-width="1" />
-            <line x1="353" y1="303" x2="210" y2="210" stroke="rgba(236,238,240,0.22)" stroke-width="1" />
-            <circle cx="210" cy="210" r="18" stroke="rgba(236,238,240,0.38)" stroke-width="1.2" />
-            <line x1="186" y1="210" x2="234" y2="210" stroke="rgba(236,238,240,0.48)" stroke-width="1" />
-          </svg>
-
-          ${FACTIONS.map((f) => `
-            <button
-              type="button"
-              class="triangle-vertex-btn ${state.hoveredFactionId === f.id ? 'is-active' : ''}"
-              data-faction="${f.id}"
-              data-action="inspect-vertex"
-              aria-label="${f.name}"
-              style="color: ${f.color}"
-            >
-              ${renderEmblem(f.id)}
-              <span class="triangle-vertex-label">${f.shortName}</span>
-            </button>
-          `).join('')}
+      <div class="entry-main-grid">
+        <div class="entry-hero-column">
+          <div class="entry-hero-card">
+            <h1 class="entry-title">The Two Faces Sky</h1>
+            <p class="entry-tagline">From the frost of myths, that war begins once more.</p>
+            <div class="entry-cta-row">
+              <button type="button" class="btn btn-primary btn-dive" data-action="enter-factions">
+                DIVE INTO THE NEW WORLD ORDER
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div class="entry-lockup">
-          <h1 class="entry-title">The Two Faces Sky</h1>
-          <p class="entry-tagline">From the frost of myths, that war begins once more.</p>
-        </div>
+        <div class="entry-triangle-column">
+          <div class="triangle-stage" role="group" aria-label="Three Faction 3D Emblems Triangle">
+            <svg class="triangle-svg" viewBox="0 0 420 364" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <polygon points="210,55 67,303 353,303" stroke="rgba(236,238,240,0.62)" stroke-width="1.6" fill="rgba(14,16,20,0.44)" />
+              <polygon points="210,104 114,270 306,270" stroke="rgba(236,238,240,0.22)" stroke-width="1" stroke-dasharray="4 4" fill="none" />
+              <line x1="210" y1="55" x2="210" y2="210" stroke="rgba(236,238,240,0.28)" stroke-width="1" />
+              <line x1="67" y1="303" x2="210" y2="210" stroke="rgba(236,238,240,0.28)" stroke-width="1" />
+              <line x1="353" y1="303" x2="210" y2="210" stroke="rgba(236,238,240,0.28)" stroke-width="1" />
+              <circle cx="210" cy="210" r="18" stroke="rgba(236,238,240,0.46)" stroke-width="1.2" />
+              <line x1="186" y1="210" x2="234" y2="210" stroke="rgba(236,238,240,0.54)" stroke-width="1" />
+            </svg>
 
-        <div class="entry-cta-row">
-          <button type="button" class="btn btn-primary btn-dive" data-action="enter-factions">
-            DIVE INTO THE NEW WORLD ORDER
-          </button>
+            ${FACTIONS.map((f) => `
+              <button
+                type="button"
+                class="triangle-vertex-btn ${state.hoveredFactionId === f.id ? 'is-active' : ''}"
+                data-faction="${f.id}"
+                data-action="inspect-vertex"
+                aria-label="${f.name}"
+                style="color: ${f.color}"
+              >
+                ${renderEmblem(f.id)}
+                <span class="triangle-vertex-label">${f.shortName}</span>
+              </button>
+            `).join('')}
+          </div>
         </div>
       </div>
     </section>

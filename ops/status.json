@@ -1,15 +1,15 @@
 {
   "project": "The Two Faces Sky (ttfs-platform)",
   "repository": "baonguyenduong254-cmd/ttfs-platform",
-  "siteVersion": "0.1.6",
-  "stage": "v0.1-cover-wallpaper",
+  "siteVersion": "0.1.7",
+  "stage": "v0.1-cover-relayout",
   "liveUrl": "local-preview-only",
-  "updatedAt": "2026-12-02T13:48:00+07:00",
+  "updatedAt": "2026-12-02T14:06:00+07:00",
   "githubBranch": "main",
   "verification": {
     "domainAndAssetTests": "8/8 PASS (node --test site/tests/ttfs.test.mjs)",
-    "desktop1280": "PASS (entry-wallpaper.jpg HTTP 200, 4 continuous glitch layers, clean tagline, above-the-fold fit)",
-    "mobile390": "PASS (0 horizontal overflow, 75.6px primary CTA above fold, 0 console/network errors)"
+    "desktop1280": "PASS (crisp SVG crests restored, vivid Dominion Spire glitching wallpaper, asymmetric 2-column cover layout)",
+    "mobile390": "PASS (0 horizontal overflow, 68x68px SVG vertex medallions, 75.6px CTA, 0 console/network errors)"
   },
-  "notes": "Upgraded cover (#entry) with continuously glitching future-tech Dominion Spire assault wallpaper and concise opening tagline."
+  "notes": "Kept vivid true-color glitching Dominion Spire wallpaper and asymmetric AAA main page re-layout with crisp original SVG faction crests."
 }
