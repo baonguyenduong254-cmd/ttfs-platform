@@ -389,6 +389,41 @@ function renderEntryScene() {
 /* ============================================================
    STAGE 2: CHOOSE YOUR FACTION (Red Alert 3 Vertical Frames)
    ============================================================ */
+function renderFactionPillarHud(factionId) {
+  if (factionId === 'nation') {
+    return `
+      <svg class="faction-pillar-hud" viewBox="0 0 300 400" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        <path d="M12 34V12H36M288 34V12H264M12 366V388H36M288 366V388H264" stroke="currentColor" stroke-width="2" />
+        <path d="M22 22H44V44M278 22H256V44" stroke="currentColor" stroke-width="1" stroke-opacity="0.7" />
+        <path d="M96 14L150 28L204 14" stroke="currentColor" stroke-width="2" />
+        <path d="M120 22H180" stroke="currentColor" stroke-width="1" stroke-dasharray="6 4" stroke-opacity="0.75" />
+      </svg>
+    `;
+  }
+  if (factionId === 'organization') {
+    return `
+      <svg class="faction-pillar-hud" viewBox="0 0 300 400" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        <path d="M10 38V18L18 10H42M290 38V18L282 10H258M10 362V382L18 390H42M290 362V382L282 390H258" stroke="currentColor" stroke-width="2.2" />
+        <line x1="18" y1="68" x2="18" y2="332" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.55" />
+        <line x1="282" y1="68" x2="282" y2="332" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.55" />
+        <path d="M116 12H184M132 18H168" stroke="currentColor" stroke-width="2" />
+      </svg>
+    `;
+  }
+  return `
+    <svg class="faction-pillar-hud" viewBox="0 0 300 400" preserveAspectRatio="none" fill="none" aria-hidden="true">
+      <path d="M12 32V12H42M288 32V12H258M12 368V388H42M288 368V388H258" stroke="currentColor" stroke-width="2" />
+      <path d="M56 14H244" stroke="currentColor" stroke-width="1.6" stroke-dasharray="10 6" />
+      <path d="M72 22L82 14M92 22L102 14M228 22L218 14M208 22L198 14" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.85" />
+      <!-- Subtle B-2 Spirit flying-wing radar silhouette & Aegis lock telemetry -->
+      <path d="M150 56L218 82L186 88L168 81L150 90L132 81L114 88L82 82Z" stroke="currentColor" stroke-width="1.35" stroke-opacity="0.68" fill="currentColor" fill-opacity="0.06" />
+      <path d="M150 42V50M150 96V104M126 72H134M166 72H174" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.72" />
+      <path d="M22 190H34M266 190H278" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.8" />
+      <circle cx="150" cy="24" r="2.8" fill="currentColor" />
+    </svg>
+  `;
+}
+
 function renderFactionsScene() {
   const active = getFactionById(state.factionId);
 
@@ -421,6 +456,7 @@ function renderFactionsScene() {
                 loading="eager"
               />
               <div class="faction-pillar-scrim" aria-hidden="true"></div>
+              ${renderFactionPillarHud(f.id)}
               <div class="faction-pillar-content">
                 <div class="faction-pillar-emblem" style="color: ${f.color}">
                   ${renderEmblem(f.id)}

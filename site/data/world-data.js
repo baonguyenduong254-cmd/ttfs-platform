@@ -13,7 +13,7 @@ export const FACTIONS = [
     strength: 'Pan-Asian Rail Grid · Australis Arc Fleets',
     frequency: '41.80 MHz // EASTERN-CREST',
     portrait: './assets/faction-meridian.jpg',
-    portraitAlt: 'Brutalist continental fortress of N.A.T.I.O.N beneath an overcast static sky',
+    portraitAlt: 'Crimson-lit Sino-Vietnamese supertall bamboo-core citadel, curved-eave steel towers, railgun terraces, and stealth interceptors of N.A.T.I.O.N',
     summary:
       'An industrial eastern colossus anchored across Asia, Oceania, eastern India, and Asian Russia east of the Urals, projecting heavy rail-bastion power toward the central divide.',
     trailerVideoSrc: '',
@@ -64,7 +64,7 @@ export const FACTIONS = [
     strength: 'Euro-African Axis · Western Ural Shield',
     frequency: '118.40 MHz // NEEDLE-SPIRE',
     portrait: './assets/faction-aegis.jpg',
-    portraitAlt: 'Towering stratospheric spire monolith of O.R.G.A.N.I.Z.A.T.I.O.N ascending into the split gray sky',
+    portraitAlt: 'Neo-brutalist obsidian-concrete domed citadel, lightning-charged superconducting spire, flying-wing bomber, and armored walkers of O.R.G.A.N.I.Z.A.T.I.O.N',
     summary:
       'A disciplined central-hemisphere union spanning Europe, European Russia, the Middle East, western India, and all of Africa beneath a network of stratospheric spire relays.',
     trailerVideoSrc: '',
@@ -115,7 +115,7 @@ export const FACTIONS = [
     strength: 'Pan-American Aerospace Wing · Atlantic-Pacific Bastions',
     frequency: '76.25 MHz // WESTERN-HEM',
     portrait: './assets/faction-solaris.jpg',
-    portraitAlt: 'Pan-American oceanic megastructures and horizon arrays of U.N.I.T.E.D under twilight static',
+    portraitAlt: 'Pan-American oceanic defense bastions and horizon arrays of U.N.I.T.E.D beneath golden twilight clouds',
     summary:
       'Guardian of the entire Western Hemisphere across North, Central, and South America, bracing behind dual oceanic horizons while Eurasia and Africa ignite.',
     trailerVideoSrc: '',

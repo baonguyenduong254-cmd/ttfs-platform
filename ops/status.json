@@ -1,15 +1,15 @@
 {
   "project": "The Two Faces Sky (ttfs-platform)",
   "repository": "baonguyenduong254-cmd/ttfs-platform",
-  "siteVersion": "0.1.13",
-  "stage": "v0.1-clean-cover-cursor-fx",
+  "siteVersion": "0.1.14",
+  "stage": "v0.1-faction-visual-identity-upgrade",
   "liveUrl": "local-preview-only",
-  "updatedAt": "2026-12-02T15:38:00+07:00",
+  "updatedAt": "2026-12-02T17:05:00+07:00",
   "githubBranch": "main",
   "verification": {
     "domainAndAssetTests": "9/9 PASS (node --test site/tests/ttfs.test.mjs)",
-    "desktop1280": "PASS (Three.js 0.187.0 GLSL glitch cover, Motion 12.23.24, Tactical HUD reticle custom cursor, YouTube soundtrack deck removed)",
-    "mobile390": "PASS (0 horizontal overflow, clean responsive layout, 0 console/network errors)"
+    "desktop1280": "PASS (Upgraded Sino-Viet N.A.T.I.O.N and neo-brutalist Wunderwaffe O.R.G.A.N.I.Z.A.T.I.O.N plates + bespoke vector HUD framing across all 3 pillars; U.N.I.T.E.D awaits image-gen quota reset for supercarrier art)",
+    "mobile390": "PASS (0 horizontal overflow, crisp illuminated pillar carousel, 0 console/network errors)"
   },
-  "notes": "Removed the YouTube soundtrack deck cleanly to avoid ad/third-party stream dependency while keeping WebGL cover, Motion animations, SVG faction emblems, and tactical HUD reticle cursor."
+  "notes": "Regenerated N.A.T.I.O.N (Sino-Viet tech) and O.R.G.A.N.I.Z.A.T.I.O.N (German brutalist Wunderwaffe tech) plates and added bespoke vector HUD framing + vivid illumination for all 3 pillars; U.N.I.T.E.D keeps oceanic bastion art with US B-2 aerospace HUD overlay pending image-gen quota reset."
 }
