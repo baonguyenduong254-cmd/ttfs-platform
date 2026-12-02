@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { FACTIONS, TACTICAL_SECTORS, MISSIONS, CHARACTERS } from '../data/world-data.js';
+import { FACTIONS, TACTICAL_SECTORS, MISSIONS, CHARACTERS, ARSENAL } from '../data/world-data.js';
 import { CHAPTERS } from '../data/chapters.js';
 import { FACTION_EMBLEMS } from '../data/emblems.js';
 import { WORLD_MAP_FEATURES } from '../data/world-map-paths.js';
@@ -99,6 +99,21 @@ test('Every faction has >= 3 missions and >= 3 characters with valid chapter/sec
     for (const m of missions) {
       assert.ok(sectorIds.has(m.sectorId), `Unknown sectorId ${m.sectorId} on ${m.id}`);
       assert.ok(chapterIds.has(m.chapterId), `Unknown chapterId ${m.chapterId} on ${m.id}`);
+    }
+  }
+});
+
+test('Every faction has >= 6 Arsenal assets covering Ground, Air & Naval, and Structures', () => {
+  for (const faction of FACTIONS) {
+    const items = ARSENAL[faction.id] || [];
+    assert.ok(items.length >= 6, `Expected >= 6 arsenal items for ${faction.id}`);
+    const cats = new Set(items.map((i) => i.category));
+    assert.ok(cats.has('ground') && cats.has('air-naval') && cats.has('structures'));
+    for (const item of items) {
+      assert.equal(item.stats.length, 3);
+      for (const st of item.stats) {
+        assert.ok(st.value >= 0 && st.value <= 100, `Stat out of bounds on ${item.id}`);
+      }
     }
   }
 });

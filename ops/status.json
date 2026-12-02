@@ -1,15 +1,15 @@
 {
   "project": "The Two Faces Sky (ttfs-platform)",
   "repository": "baonguyenduong254-cmd/ttfs-platform",
-  "siteVersion": "0.1.4",
-  "stage": "v0.1-war-room-hud",
+  "siteVersion": "0.1.5",
+  "stage": "v0.1-arsenal-streamlined-hud",
   "liveUrl": "local-preview-only",
-  "updatedAt": "2026-12-02T10:17:00+07:00",
+  "updatedAt": "2026-12-02T10:25:00+07:00",
   "githubBranch": "main",
   "verification": {
-    "domainAndAssetTests": "6/6 PASS (node --test site/tests/ttfs.test.mjs)",
-    "desktop1280": "PASS (1225px full-width map, unified bottom Mission + Telemetry deck, OP-N02 reticle lock, animated HUD)",
-    "mobile390": "PASS (0 horizontal overflow, pinOverlaps: [], stacked Mission deck >= 44px targets, 0 console/network errors)"
+    "domainAndAssetTests": "7/7 PASS (node --test site/tests/ttfs.test.mjs)",
+    "desktop1280": "PASS (streamlined header, click-emblem faction cycle, Arsenal 6 assets + category filters)",
+    "mobile390": "PASS (0 horizontal overflow, >= 44px touch targets across Arsenal and Map, 0 console/network errors)"
   },
-  "notes": "Upgraded Tactical Map to full horizontal width with unified bottom Mission & Telemetry Command Deck and Red Alert 3 Uprising / Call of Duty animated HUD effects."
+  "notes": "Streamlined Command Hub header (removed MISSIONS, SWITCH FACTION, 30S TRAILER), added click-emblem faction cycling, and added ARSENAL module (ground, air & naval, structures)."
 }

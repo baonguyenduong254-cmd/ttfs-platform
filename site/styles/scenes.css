@@ -677,18 +677,39 @@
   border-radius: var(--radius-sm);
 }
 
-.command-faction-id {
-  display: flex;
+.command-faction-switch {
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  min-height: var(--tap-min);
+  padding: 6px 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
   min-width: 0;
+  transition: border-color 140ms ease-out, background-color 140ms ease-out, transform 140ms ease-out;
+}
+
+.command-faction-switch:hover {
+  border-color: var(--faction-accent);
+  background: var(--bg-elevated);
+}
+
+.command-faction-switch:active {
+  transform: scale(0.97);
 }
 
 .command-faction-name {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.05rem;
-  letter-spacing: 0.06em;
+  font-size: 1.02rem;
+  letter-spacing: 0.05em;
+}
+
+.command-cycle-hint {
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
 }
 
 .command-faction-emblem {
@@ -1366,6 +1387,138 @@
   font-style: italic;
   color: var(--ink-primary);
   font-size: 0.92rem;
+}
+
+/* Arsenal (Units & Structures) View */
+.arsenal-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.arsenal-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--bg-static);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+}
+
+.arsenal-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.arsenal-card {
+  gap: 14px;
+}
+
+.arsenal-card-top {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.arsenal-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.arsenal-header-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.arsenal-glyph {
+  width: 56px;
+  height: 40px;
+  flex: 0 0 56px;
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-static);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.arsenal-glyph svg {
+  width: 100%;
+  height: 100%;
+}
+
+.arsenal-role {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+
+.arsenal-card-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.arsenal-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--line-subtle);
+  padding-top: 10px;
+}
+
+.arsenal-stat-row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 8px;
+}
+
+.arsenal-stat-label {
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+
+.stat-bar-track {
+  height: 6px;
+  background: rgba(236, 238, 240, 0.12);
+  overflow: hidden;
+  border-radius: 1px;
+}
+
+.stat-bar-fill {
+  height: 100%;
+}
+
+.arsenal-stat-val {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: right;
+  color: var(--ink-primary);
+}
+
+.arsenal-ability {
+  padding: 9px 11px;
+  background: var(--bg-static);
+  border-left: 3px solid var(--faction-accent);
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: var(--ink-primary);
 }
 
 /* ============================================================

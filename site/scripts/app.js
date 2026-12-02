@@ -1,4 +1,4 @@
-import { FACTIONS, TACTICAL_SECTORS, MISSIONS, CHARACTERS, getFactionById } from '../data/world-data.js';
+import { FACTIONS, TACTICAL_SECTORS, MISSIONS, CHARACTERS, ARSENAL, getFactionById } from '../data/world-data.js';
 import { CHAPTERS, getChapterById } from '../data/chapters.js';
 import { renderEmblem } from '../data/emblems.js';
 import { MAP_VIEWBOX, SPLIT_CUTS, WORLD_MAP_FEATURES, projectLonLat } from '../data/world-map-paths.js';
@@ -15,7 +15,8 @@ const state = {
   scene: 'entry', // entry | factions | trailer | command | reader
   factionId: 'nation',
   hoveredFactionId: null,
-  commandTab: 'map', // map | missions | characters
+  commandTab: 'map', // map | arsenal | characters
+  arsenalFilter: 'all', // all | ground | air-naval | structures
   mapLayer: 'surface', // surface | upperSky
   selectedSectorId: 'india-partition',
   selectedMissionId: MISSIONS.nation[0].id,
@@ -279,7 +280,7 @@ function parseHash() {
   }
   if (parts[0] === 'command') {
     const f = getFactionById(parts[1]).id;
-    const tab = ['map', 'missions', 'characters'].includes(parts[2]) ? parts[2] : 'map';
+    const tab = ['map', 'arsenal', 'characters'].includes(parts[2]) ? parts[2] : 'map';
     return { scene: 'command', factionId: f, commandTab: tab };
   }
   if (parts[0] === 'read') {
@@ -513,19 +514,26 @@ function renderCommandScene() {
   mainEl.innerHTML = `
     <section class="scene-command" aria-label="${faction.name} Command Hub">
       <header class="command-header">
-        <div class="command-faction-id">
-          <div class="command-faction-emblem" style="color: ${faction.color}">
+        <button
+          type="button"
+          class="command-faction-switch"
+          data-action="cycle-faction"
+          title="Click emblem to switch faction"
+          aria-label="Switch faction. Current: ${faction.name}"
+        >
+          <span class="command-faction-emblem" style="color: ${faction.color}">
             ${renderEmblem(faction.id)}
-          </div>
-          <div class="command-faction-name">${faction.name}</div>
-        </div>
+          </span>
+          <span class="command-faction-name" style="color: ${faction.color}">${faction.name}</span>
+          <span class="command-cycle-hint" aria-hidden="true">⇄</span>
+        </button>
 
         <nav class="command-tabs" aria-label="Command Modules">
           <button type="button" class="command-tab ${state.commandTab === 'map' ? 'is-active' : ''}" data-action="switch-tab" data-tab="map">
             Tactical Map
           </button>
-          <button type="button" class="command-tab ${state.commandTab === 'missions' ? 'is-active' : ''}" data-action="switch-tab" data-tab="missions">
-            Missions
+          <button type="button" class="command-tab ${state.commandTab === 'arsenal' ? 'is-active' : ''}" data-action="switch-tab" data-tab="arsenal">
+            Arsenal
           </button>
           <button type="button" class="command-tab ${state.commandTab === 'characters' ? 'is-active' : ''}" data-action="switch-tab" data-tab="characters">
             Characters
@@ -533,12 +541,6 @@ function renderCommandScene() {
         </nav>
 
         <div class="command-actions">
-          <button type="button" class="btn btn-ghost" data-action="enter-factions">
-            SWITCH FACTION
-          </button>
-          <button type="button" class="btn btn-ghost" data-action="launch-trailer">
-            30S TRAILER
-          </button>
           <button type="button" class="btn btn-novel" data-action="open-reader" data-chapter="${state.chapterId}">
             READ NOVEL
           </button>
@@ -546,7 +548,7 @@ function renderCommandScene() {
       </header>
 
       ${state.commandTab === 'map' ? renderTacticalMapView() : ''}
-      ${state.commandTab === 'missions' ? renderMissionsView(faction) : ''}
+      ${state.commandTab === 'arsenal' ? renderArsenalView(faction) : ''}
       ${state.commandTab === 'characters' ? renderCharactersView(faction) : ''}
     </section>
   `;
@@ -830,9 +832,7 @@ function renderTacticalMapView() {
               <span class="hud-led hud-led--blink" style="--led-color: ${activeFaction.color}" aria-hidden="true"></span>
               CAMPAIGN MISSIONS // ${activeFaction.name}
             </span>
-            <button type="button" class="btn btn-ghost btn-compact" data-action="switch-tab" data-tab="missions">
-              ALL MISSIONS →
-            </button>
+            <span class="telemetry-kicker tabular">${factionMissions.length} ACTIVE FILES</span>
           </div>
 
           <div class="mission-selector-list" role="radiogroup" aria-label="${activeFaction.name} Operations">
@@ -885,40 +885,116 @@ function renderTacticalMapView() {
   `;
 }
 
-function renderMissionsView(faction) {
-  const list = MISSIONS[faction.id] || [];
+function renderArsenalGlyph(glyph) {
+  if (glyph === 'armor') {
+    return `<svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="16" width="36" height="10" rx="3"/><path d="M12 16 L16 9 H30 L34 16 M30 12 H46"/></svg>`;
+  }
+  if (glyph === 'infantry') {
+    return `<svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="24" cy="8" r="4"/><path d="M14 28 L18 15 H30 L34 28 M24 15 V28 M18 20 L38 14"/></svg>`;
+  }
+  if (glyph === 'air') {
+    return `<svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M24 4 L42 22 L28 19 L24 28 L20 19 L6 22 Z"/></svg>`;
+  }
+  if (glyph === 'naval') {
+    return `<svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20 H44 L38 28 H10 Z M16 20 V11 H32 V20 M24 11 V5"/></svg>`;
+  }
+  return `<svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 28 V14 L16 8 H32 L40 14 V28 H8 Z M18 28 V18 H30 V28 M24 8 V3"/></svg>`;
+}
+
+const ARSENAL_FILTERS = [
+  { id: 'all', label: 'All Assets' },
+  { id: 'ground', label: 'Ground Units' },
+  { id: 'air-naval', label: 'Air & Naval' },
+  { id: 'structures', label: 'Structures' },
+];
+
+const ARSENAL_CATEGORY_LABEL = {
+  ground: 'GROUND UNIT',
+  'air-naval': 'AIR & NAVAL',
+  structures: 'STRUCTURE',
+};
+
+function renderArsenalView(faction) {
+  const allItems = ARSENAL[faction.id] || [];
+  const filtered =
+    state.arsenalFilter === 'all'
+      ? allItems
+      : allItems.filter((item) => item.category === state.arsenalFilter);
+
   return `
-    <div class="cards-grid-3">
-      ${list
-        .map((m) => {
-          const sec = TACTICAL_SECTORS.find((s) => s.id === m.sectorId);
-          return `
-            <article class="tactical-card">
-              <div>
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
-                  <span class="telemetry-kicker tabular">${m.code}</span>
-                  <span class="status-pill">${m.status}</span>
+    <div class="arsenal-shell">
+      <div class="arsenal-toolbar" role="group" aria-label="Arsenal Category Filter">
+        <div class="arsenal-filter-row">
+          ${ARSENAL_FILTERS.map((flt) => {
+            const count =
+              flt.id === 'all'
+                ? allItems.length
+                : allItems.filter((i) => i.category === flt.id).length;
+            const active = state.arsenalFilter === flt.id;
+            return `
+              <button
+                type="button"
+                class="btn ${active ? 'btn-primary' : 'btn-ghost'}"
+                data-action="filter-arsenal"
+                data-filter="${flt.id}"
+              >
+                ${flt.label} <span class="tabular">(${count})</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+        <span class="telemetry-kicker" style="color: ${faction.color}">
+          FORCE DOSSIER // ${faction.name}
+        </span>
+      </div>
+
+      <div class="cards-grid-3">
+        ${filtered
+          .map(
+            (item) => `
+              <article class="tactical-card arsenal-card">
+                <div class="arsenal-card-top">
+                  <div class="arsenal-card-meta">
+                    <span class="telemetry-kicker tabular">${item.code}</span>
+                    <span class="status-pill">${ARSENAL_CATEGORY_LABEL[item.category] || 'ASSET'}</span>
+                  </div>
+                  <div class="arsenal-header-row">
+                    <div class="arsenal-glyph" style="color: ${faction.color}">
+                      ${renderArsenalGlyph(item.glyph)}
+                    </div>
+                    <div>
+                      <h2 class="card-title">${item.name}</h2>
+                      <p class="arsenal-role">${item.role}</p>
+                    </div>
+                  </div>
+                  <p class="card-copy">${item.summary}</p>
                 </div>
-                <h2 class="card-title">${m.title}</h2>
-                <p class="card-copy" style="margin-top:8px;"><strong>Objective:</strong> ${m.objective}</p>
-                <p class="card-copy" style="margin-top:8px;">${m.brief}</p>
-              </div>
-              <div class="card-actions">
-                ${
-                  sec
-                    ? `<button type="button" class="btn btn-ghost" data-action="inspect-sector-from-mission" data-sector="${sec.id}" data-mission="${m.id}">
-                        MAP: ${sec.name}
-                      </button>`
-                    : ''
-                }
-                <button type="button" class="btn btn-accent" data-action="open-reader" data-chapter="${m.chapterId}">
-                  READ CHAPTER
-                </button>
-              </div>
-            </article>
-          `;
-        })
-        .join('')}
+
+                <div class="arsenal-card-bottom">
+                  <div class="arsenal-stats" aria-label="Combat Specifications">
+                    ${item.stats
+                      .map(
+                        (st) => `
+                          <div class="arsenal-stat-row">
+                            <span class="arsenal-stat-label">${st.label}</span>
+                            <div class="stat-bar-track" aria-hidden="true">
+                              <div class="stat-bar-fill" style="width: ${st.value}%; background: ${faction.color}"></div>
+                            </div>
+                            <span class="arsenal-stat-val tabular">${st.value}</span>
+                          </div>
+                        `
+                      )
+                      .join('')}
+                  </div>
+                  <div class="arsenal-ability">
+                    ${item.ability}
+                  </div>
+                </div>
+              </article>
+            `
+          )
+          .join('')}
+      </div>
     </div>
   `;
 }
@@ -1081,6 +1157,15 @@ mainEl.addEventListener('click', (e) => {
     toggleTrailerAudio();
   } else if (action === 'switch-tab') {
     navigate({ scene: 'command', factionId: state.factionId, commandTab: btn.dataset.tab });
+  } else if (action === 'cycle-faction') {
+    const order = FACTIONS.map((f) => f.id);
+    const nextId = order[(order.indexOf(state.factionId) + 1) % order.length];
+    syncFactionSelections(nextId, true);
+    navigate({ scene: 'command', factionId: nextId, commandTab: state.commandTab });
+    triggerSyncTear();
+  } else if (action === 'filter-arsenal') {
+    state.arsenalFilter = btn.dataset.filter;
+    render();
   } else if (action === 'set-map-layer') {
     state.mapLayer = btn.dataset.layer;
     render();
