@@ -1,15 +1,15 @@
 {
   "project": "The Two Faces Sky (ttfs-platform)",
   "repository": "baonguyenduong254-cmd/ttfs-platform",
-  "siteVersion": "0.1.8",
-  "stage": "v0.1-threejs-motion-integration",
+  "siteVersion": "0.1.9",
+  "stage": "v0.1-tactical-cursor-clean-hero",
   "liveUrl": "local-preview-only",
-  "updatedAt": "2026-12-02T14:16:00+07:00",
+  "updatedAt": "2026-12-02T14:28:00+07:00",
   "githubBranch": "main",
   "verification": {
     "domainAndAssetTests": "9/9 PASS (node --test site/tests/ttfs.test.mjs)",
-    "desktop1280": "PASS (Three.js 0.187.0 GLSL glitch shader + 3D orbital halo on #entry, Motion 12.23.24 spring choreography across scenes, clean WebGL disposal on scene navigation)",
-    "mobile390": "PASS (0 horizontal overflow, WebGL shader + Motion springs verified, 0 console/network errors)"
+    "desktop1280": "PASS (Three.js 0.187.0 GLSL glitch shader + floating sparks without halo rings, Tactical HUD reticle custom cursor active, Motion 12.23.24 verified)",
+    "mobile390": "PASS (0 horizontal overflow, touch device omits custom cursor cleanly, 0 console/network errors)"
   },
-  "notes": "Integrated offline Three.js (0.187.0) WebGL depth/glitch shader cover stage and Motion (12.23.24) choreography across Entry, Factions, Trailer, Command Map/Arsenal/Characters, and Novel Reader while keeping crisp SVG crests."
+  "notes": "Removed 3D torus halo rings from Three.js entry backdrop and added faction-reactive Tactical HUD Reticle custom cursor for fine-pointer desktop."
 }

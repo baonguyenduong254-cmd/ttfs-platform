@@ -139,6 +139,7 @@ test('Offline Three.js WebGL & Motion.dev bundles and FX modules are wired', asy
     { rel: 'vendor/motion/motion.js', minBytes: 50 * 1024 },
     { rel: 'scripts/three-hero.js', minBytes: 1024 },
     { rel: 'scripts/motion-fx.js', minBytes: 1024 },
+    { rel: 'scripts/cursor-fx.js', minBytes: 1024 },
   ];
   for (const mod of vendorModules) {
     const stat = await fs.stat(path.join(siteRoot, mod.rel));
@@ -148,6 +149,7 @@ test('Offline Three.js WebGL & Motion.dev bundles and FX modules are wired', asy
   assert.match(indexHtml, /<script src="\.\/vendor\/motion\/motion\.js"><\/script>/);
   const threeHero = await fs.readFile(path.join(siteRoot, 'scripts/three-hero.js'), 'utf8');
   assert.match(threeHero, /from '\.\.\/vendor\/three\/three\.module\.js'/);
+  assert.doesNotMatch(threeHero, /TorusGeometry/);
 });
 
 test('All skills listed in references/skills-capabilities.json exist with valid SKILL.md frontmatter', async () => {

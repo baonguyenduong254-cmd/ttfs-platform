@@ -186,34 +186,9 @@ export function mountThreeHero(containerEl, { textureUrl = './assets/entry-wallp
   bgMesh.scale.set(initialScale.w, initialScale.h, 1);
   scene.add(bgMesh);
 
-  // 3D Orbital Sky-Ring / Resonance Halo framing the upper Spire horizon
-  const haloGroup = new THREE.Group();
-  haloGroup.position.set(0.15, 0.45, -1.2);
-  haloGroup.rotation.set(0.92, -0.24, 0.14);
-
-  const outerRingGeo = new THREE.TorusGeometry(2.15, 0.012, 12, 96);
-  const outerRingMat = new THREE.MeshBasicMaterial({
-    color: currentAccent,
-    transparent: true,
-    opacity: 0.34,
-    blending: THREE.AdditiveBlending,
-  });
-  const outerRing = new THREE.Mesh(outerRingGeo, outerRingMat);
-
-  const innerRingGeo = new THREE.TorusGeometry(1.62, 0.008, 10, 84);
-  const innerRingMat = new THREE.MeshBasicMaterial({
-    color: 0xeceef0,
-    transparent: true,
-    opacity: 0.22,
-    blending: THREE.AdditiveBlending,
-  });
-  const innerRing = new THREE.Mesh(innerRingGeo, innerRingMat);
-  innerRing.rotation.x = 0.28;
-
-  haloGroup.add(outerRing, innerRing);
-  scene.add(haloGroup);
-
   // 3D Frost Shards & Ember Sparks floating in shallow camera space
+  const baseSparkColor = new THREE.Color(0xeceef0);
+  const blendedSparkColor = baseSparkColor.clone().lerp(currentAccent, 0.28);
   const particleCount = 160;
   const positions = new Float32Array(particleCount * 3);
   const speeds = new Float32Array(particleCount);
@@ -314,12 +289,10 @@ export function mountThreeHero(containerEl, { textureUrl = './assets/entry-wallp
     uniforms.uTime.value = elapsed;
     uniforms.uPointer.value.copy(currentPointer);
     uniforms.uAccent.value.copy(currentAccent);
-    outerRingMat.color.copy(currentAccent);
 
-    // Subtle 3D halo resonance rotation + pointer parallax
-    haloGroup.rotation.z = 0.14 + elapsed * 0.09 + currentPointer.x * 0.08;
-    haloGroup.rotation.x = 0.92 + Math.sin(elapsed * 0.45) * 0.05 - currentPointer.y * 0.06;
-    innerRing.rotation.z = -elapsed * 0.16;
+    // Subtle faction accent tint on floating cryo/ember sparks
+    blendedSparkColor.copy(baseSparkColor).lerp(currentAccent, 0.28);
+    particlesMat.color.copy(blendedSparkColor);
 
     // Gentle camera depth shift for 3D foreground elements
     sparkCloud.position.x = currentPointer.x * 0.16;
@@ -352,10 +325,6 @@ export function mountThreeHero(containerEl, { textureUrl = './assets/entry-wallp
     }
     planeGeo.dispose();
     planeMat.dispose();
-    outerRingGeo.dispose();
-    outerRingMat.dispose();
-    innerRingGeo.dispose();
-    innerRingMat.dispose();
     particlesGeo.dispose();
     particlesMat.dispose();
     if (loadedTexture) {

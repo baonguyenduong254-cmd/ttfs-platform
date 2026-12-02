@@ -1915,3 +1915,168 @@
     justify-content: space-between;
   }
 }
+
+/* ============================================================
+   TACTICAL HUD RETICLE CUSTOM CURSOR (Fine-pointer Desktop only)
+   ============================================================ */
+.ttfs-cursor-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 140ms ease-out;
+}
+
+.ttfs-cursor-layer.is-visible {
+  opacity: 1;
+}
+
+.ttfs-cursor-reticle,
+.ttfs-cursor-core,
+.ttfs-cursor-ping {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.ttfs-cursor-reticle svg {
+  position: absolute;
+  left: -17px;
+  top: -17px;
+  width: 34px;
+  height: 34px;
+  color: rgba(236, 238, 240, 0.72);
+  filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.75));
+  transition:
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 140ms ease-out,
+    opacity 140ms ease-out,
+    filter 140ms ease-out;
+}
+
+.ttfs-cursor-layer.is-interactive .ttfs-cursor-reticle svg {
+  transform: rotate(45deg) scale(0.76);
+  color: var(--faction-accent);
+  filter: drop-shadow(0 0 8px var(--faction-dim));
+}
+
+.ttfs-cursor-layer.is-pressed .ttfs-cursor-reticle svg {
+  transform: scale(0.66);
+}
+
+.ttfs-cursor-layer.is-interactive.is-pressed .ttfs-cursor-reticle svg {
+  transform: rotate(45deg) scale(0.62);
+}
+
+.ttfs-cursor-layer.is-reading .ttfs-cursor-reticle svg {
+  opacity: 0.28;
+  transform: scale(0.84);
+}
+
+.ttfs-cursor-pip {
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 1px;
+  background: #eceef0;
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.92);
+  transition: background 120ms ease-out, transform 120ms ease-out;
+}
+
+.ttfs-cursor-layer.is-interactive .ttfs-cursor-pip {
+  background: var(--faction-accent);
+  transform: scale(1.2);
+}
+
+.ttfs-cursor-tick {
+  position: absolute;
+  background: rgba(236, 238, 240, 0.85);
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.85);
+  transition: transform 140ms ease-out, opacity 140ms ease-out, background 140ms ease-out;
+}
+
+.ttfs-cursor-tick--n,
+.ttfs-cursor-tick--s {
+  left: -0.6px;
+  width: 1.2px;
+  height: 4px;
+}
+
+.ttfs-cursor-tick--n {
+  top: -9px;
+}
+
+.ttfs-cursor-tick--s {
+  top: 5px;
+}
+
+.ttfs-cursor-tick--e,
+.ttfs-cursor-tick--w {
+  top: -0.6px;
+  width: 4px;
+  height: 1.2px;
+}
+
+.ttfs-cursor-tick--w {
+  left: -9px;
+}
+
+.ttfs-cursor-tick--e {
+  left: 5px;
+}
+
+.ttfs-cursor-layer.is-interactive .ttfs-cursor-tick {
+  background: var(--faction-accent);
+}
+
+.ttfs-cursor-layer.is-reading .ttfs-cursor-tick--e,
+.ttfs-cursor-layer.is-reading .ttfs-cursor-tick--w {
+  opacity: 0.18;
+}
+
+.ttfs-cursor-ping::after {
+  content: '';
+  position: absolute;
+  left: -17px;
+  top: -17px;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid var(--faction-accent);
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.ttfs-cursor-ping.is-firing::after {
+  animation: ttfs-cursor-lock-ping 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes ttfs-cursor-lock-ping {
+  0% {
+    opacity: 0.92;
+    transform: rotate(0deg) scale(0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(45deg) scale(1.45);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.has-custom-cursor,
+  body.has-custom-cursor * {
+    cursor: none !important;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .ttfs-cursor-layer {
+    display: none !important;
+  }
+}

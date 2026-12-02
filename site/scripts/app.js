@@ -3,6 +3,7 @@ import { CHAPTERS, getChapterById } from '../data/chapters.js';
 import { renderEmblem } from '../data/emblems.js';
 import { MAP_VIEWBOX, SPLIT_CUTS, WORLD_MAP_FEATURES, projectLonLat } from '../data/world-map-paths.js';
 import { mountThreeHero } from './three-hero.js';
+import { initTacticalCursor } from './cursor-fx.js';
 import {
   animateEntryScene,
   animateFactionsScene,
@@ -115,6 +116,8 @@ function loadReadingProgress() {
 
 function applyFactionTheme(factionId) {
   const faction = getFactionById(factionId);
+  document.documentElement.style.setProperty('--faction-accent', faction.color);
+  document.documentElement.style.setProperty('--faction-dim', `${faction.color}36`);
   appEl.style.setProperty('--faction-accent', faction.color);
   appEl.style.setProperty('--faction-dim', `${faction.color}36`);
 }
@@ -1288,5 +1291,6 @@ window.addEventListener('hashchange', () => {
 });
 
 // Boot
+initTacticalCursor();
 const initial = parseHash();
 navigate(initial, false);
