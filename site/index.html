@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Two Faces Sky — Terran Broadcast Archive</title>
+  <meta name="description" content="The Two Faces Sky — Far-future Earth interactive faction portal, 30-second tactical briefings, split-sky Earth atlas, and novel reader.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles/tokens.css">
+  <link rel="stylesheet" href="./styles/crt-effects.css">
+  <link rel="stylesheet" href="./styles/scenes.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Lightweight SVG Static Noise Filter (used by CSS .crt-grain, zero JS loop) -->
+  <svg class="sr-only" aria-hidden="true" width="0" height="0" focusable="false">
+    <defs>
+      <filter id="ttfs-static-noise" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" stitchTiles="stitch" result="noise" />
+        <feColorMatrix type="saturate" values="0" in="noise" result="mono" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Persistent CRT Analog Static Overlay -->
+  <div class="crt-overlay" aria-hidden="true">
+    <div class="crt-grain"></div>
+    <div class="crt-scanlines"></div>
+    <div class="crt-sweep"></div>
+    <div class="crt-vignette"></div>
+  </div>
+
+  <div id="app" class="app-shell">
+    <main id="main-content" class="scene-host" tabindex="-1"></main>
+    <div id="scene-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <script type="module" src="./scripts/app.js"></script>
+</body>
+</html>

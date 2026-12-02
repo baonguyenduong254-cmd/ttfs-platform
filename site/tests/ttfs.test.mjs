@@ -1,0 +1,94 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { FACTIONS, TACTICAL_SECTORS, MISSIONS, CHARACTERS } from '../data/world-data.js';
+import { CHAPTERS } from '../data/chapters.js';
+import { FACTION_EMBLEMS } from '../data/emblems.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const siteRoot = path.resolve(__dirname, '..');
+const repoRoot = path.resolve(siteRoot, '..');
+
+test('Three factions exist with emblems, CRT accents, and exact 30s trailer timelines', () => {
+  assert.equal(FACTIONS.length, 3);
+  for (const faction of FACTIONS) {
+    assert.ok(FACTION_EMBLEMS[faction.id], `Missing SVG emblem for ${faction.id}`);
+    assert.match(faction.color, /^#[0-9a-f]{6}$/i);
+    assert.ok(faction.trailerBeats.length >= 4);
+    assert.equal(faction.trailerBeats[0].startSec, 0);
+    assert.equal(faction.trailerBeats[faction.trailerBeats.length - 1].endSec, 30);
+    for (let i = 1; i < faction.trailerBeats.length; i++) {
+      assert.equal(
+        faction.trailerBeats[i].startSec,
+        faction.trailerBeats[i - 1].endSec,
+        `Trailer beat gap in ${faction.id}`
+      );
+    }
+  }
+});
+
+test('All tactical sectors carry both Surface and Upper Sky-Ring telemetry and valid coordinates', () => {
+  assert.ok(TACTICAL_SECTORS.length >= 6);
+  const factionIds = new Set(FACTIONS.map((f) => f.id));
+  for (const sector of TACTICAL_SECTORS) {
+    assert.ok(factionIds.has(sector.controller), `Invalid controller on ${sector.id}`);
+    assert.ok(sector.x >= 5 && sector.x <= 95, `x out of bounds on ${sector.id}`);
+    assert.ok(sector.y >= 5 && sector.y <= 95, `y out of bounds on ${sector.id}`);
+    assert.ok(sector.surface?.status && sector.surface?.brief);
+    assert.ok(sector.upperSky?.status && sector.upperSky?.brief);
+  }
+  // Ensure no two sector pins overlap on a 390px mobile map (~347x195px -> >= 44px center distance)
+  for (let i = 0; i < TACTICAL_SECTORS.length; i++) {
+    for (let j = i + 1; j < TACTICAL_SECTORS.length; j++) {
+      const a = TACTICAL_SECTORS[i];
+      const b = TACTICAL_SECTORS[j];
+      const dx = (a.x - b.x) * 3.47;
+      const dy = (a.y - b.y) * 1.95;
+      const dist = Math.hypot(dx, dy);
+      assert.ok(dist >= 46, `Sector pins ${a.id} and ${b.id} too close on 390px mobile (${dist.toFixed(1)}px)`);
+    }
+  }
+});
+
+test('Every faction has >= 3 missions and >= 3 characters with valid chapter/sector links', () => {
+  const sectorIds = new Set(TACTICAL_SECTORS.map((s) => s.id));
+  const chapterIds = new Set(CHAPTERS.map((c) => c.id));
+
+  for (const faction of FACTIONS) {
+    const missions = MISSIONS[faction.id] || [];
+    const chars = CHARACTERS[faction.id] || [];
+    assert.ok(missions.length >= 3, `Expected >= 3 missions for ${faction.id}`);
+    assert.ok(chars.length >= 3, `Expected >= 3 characters for ${faction.id}`);
+    for (const m of missions) {
+      assert.ok(sectorIds.has(m.sectorId), `Unknown sectorId ${m.sectorId} on ${m.id}`);
+      assert.ok(chapterIds.has(m.chapterId), `Unknown chapterId ${m.chapterId} on ${m.id}`);
+    }
+  }
+});
+
+test('Generated key art and Earth tactical map files exist on disk (> 10KB each)', async () => {
+  const requiredAssets = [
+    'assets/faction-meridian.jpg',
+    'assets/faction-aegis.jpg',
+    'assets/faction-solaris.jpg',
+    'assets/earth-tactical-map.jpg',
+  ];
+  for (const rel of requiredAssets) {
+    const stat = await fs.stat(path.join(siteRoot, rel));
+    assert.ok(stat.size > 10 * 1024, `Asset ${rel} unexpectedly small: ${stat.size}`);
+  }
+});
+
+test('All skills listed in references/skills-capabilities.json exist with valid SKILL.md frontmatter', async () => {
+  const raw = await fs.readFile(path.join(repoRoot, 'references/skills-capabilities.json'), 'utf8');
+  const registry = JSON.parse(raw);
+  assert.ok(Array.isArray(registry.skills) && registry.skills.length >= 10);
+  for (const skill of registry.skills) {
+    const skillMdPath = path.join(repoRoot, skill.path, 'SKILL.md');
+    const content = await fs.readFile(skillMdPath, 'utf8');
+    assert.match(content, /^---\r?\n[\s\S]*?name:\s*\S+[\s\S]*?---/, `Missing frontmatter in ${skill.path}/SKILL.md`);
+  }
+});

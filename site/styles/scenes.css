@@ -1,0 +1,1079 @@
+/* TTFS 5-Stage Scene Styles — Desktop & 390px Mobile Discipline */
+
+.app-shell {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 50% 24%, rgba(62, 67, 75, 0.22) 0%, transparent 58%),
+    linear-gradient(180deg, #16181b 0%, #111214 100%);
+}
+
+.scene-host {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  position: relative;
+  z-index: 10;
+}
+
+/* Shared Tactical Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap-min);
+  min-width: var(--tap-min);
+  padding: 10px 18px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-panel);
+  color: var(--ink-primary);
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: background-color 140ms ease-out, border-color 140ms ease-out, transform 140ms ease-out;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--bg-elevated);
+  border-color: var(--ink-primary);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--ink-primary);
+  color: #111214;
+  border-color: var(--ink-primary);
+  font-weight: 700;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+.btn-accent {
+  background: var(--faction-dim);
+  border-color: var(--faction-accent);
+  color: var(--ink-primary);
+}
+
+.btn-accent:hover:not(:disabled) {
+  background: rgba(236, 238, 240, 0.16);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--line-subtle);
+  color: var(--ink-secondary);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  color: var(--ink-primary);
+  background: rgba(236, 238, 240, 0.07);
+}
+
+.btn-novel {
+  background: #eceef0;
+  color: #111214;
+  border-color: #eceef0;
+  font-weight: 700;
+}
+
+.btn-novel:hover:not(:disabled) {
+  background: #ffffff;
+}
+
+.telemetry-kicker {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+/* ============================================================
+   STAGE 1: STARTING SCENE (Equilateral Triangle + Dive CTA)
+   ============================================================ */
+.scene-entry {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(18px, var(--safe-top)) 20px max(24px, var(--safe-bottom));
+  text-align: center;
+  gap: 12px;
+}
+
+.entry-topbar {
+  width: 100%;
+  max-width: 1180px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--line-subtle);
+  padding-bottom: 10px;
+}
+
+.entry-stage-center {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 720px;
+  min-width: 0;
+}
+
+.triangle-stage {
+  position: relative;
+  width: min(390px, 84vw);
+  aspect-ratio: 420 / 364;
+  margin: 0 auto;
+}
+
+.triangle-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.triangle-vertex-btn {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 84px;
+  height: 84px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: radial-gradient(circle, #24272c 0%, #15171a 100%);
+  color: var(--ink-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  cursor: pointer;
+  transition: border-color 140ms ease-out, transform 150ms ease-out, box-shadow 150ms ease-out;
+}
+
+.triangle-vertex-btn svg {
+  width: 44px;
+  height: 44px;
+}
+
+.triangle-vertex-btn[data-faction="aegis"] {
+  left: 50%;
+  top: 15%;
+  --vertex-color: var(--aegis);
+}
+
+.triangle-vertex-btn[data-faction="meridian"] {
+  left: 16%;
+  top: 81%;
+  --vertex-color: var(--meridian);
+}
+
+.triangle-vertex-btn[data-faction="solaris"] {
+  left: 84%;
+  top: 81%;
+  --vertex-color: var(--solaris);
+}
+
+.triangle-vertex-btn:hover,
+.triangle-vertex-btn.is-active {
+  border-color: var(--vertex-color);
+  box-shadow: 0 0 0 4px rgba(236, 238, 240, 0.08);
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.triangle-vertex-label {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+  background: rgba(17, 18, 20, 0.88);
+  padding: 2px 6px;
+  border: 1px solid var(--line-subtle);
+}
+
+.entry-lockup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.entry-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 4.4vw, 3.1rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.08;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.entry-subtitle {
+  margin: 0;
+  max-width: 54ch;
+  color: var(--ink-secondary);
+  font-size: 0.96rem;
+}
+
+.entry-signal-readout {
+  min-height: 24px;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+
+.entry-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.btn-dive {
+  padding: 14px 28px;
+  font-size: 0.95rem;
+  letter-spacing: 0.12em;
+}
+
+/* ============================================================
+   STAGE 2: CHOOSE YOUR FACTION (Red Alert 3 Vertical Frames)
+   ============================================================ */
+.scene-factions {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  max-width: 1260px;
+  width: 100%;
+  margin: 0 auto;
+  padding: max(16px, var(--safe-top)) 20px max(20px, var(--safe-bottom));
+  gap: 16px;
+}
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--line-subtle);
+  padding-bottom: 12px;
+}
+
+.section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.8vw, 2.1rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.faction-columns {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  min-height: 380px;
+}
+
+.faction-pillar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  min-height: 360px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-static);
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  transition: border-color 150ms ease-out, transform 150ms ease-out;
+}
+
+.faction-pillar-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.85) contrast(1.12) brightness(0.55);
+  transition: filter 180ms ease-out, transform 240ms ease-out;
+}
+
+.faction-pillar.is-selected .faction-pillar-art,
+.faction-pillar:hover .faction-pillar-art {
+  filter: grayscale(0.28) contrast(1.15) brightness(0.76);
+  transform: scale(1.03);
+}
+
+.faction-pillar-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(17, 18, 20, 0.35) 0%,
+    rgba(17, 18, 20, 0.25) 35%,
+    rgba(17, 18, 20, 0.92) 100%
+  );
+}
+
+.faction-pillar-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 20px 16px;
+  gap: 10px;
+}
+
+.faction-pillar-emblem {
+  width: 78px;
+  height: 78px;
+  padding: 12px;
+  border-radius: 50%;
+  background: rgba(17, 18, 20, 0.82);
+  border: 1px solid var(--line-strong);
+}
+
+.faction-pillar.is-selected {
+  border-width: 2px;
+  border-color: var(--pillar-color, var(--ink-primary));
+  box-shadow: inset 0 0 0 1px var(--pillar-color, var(--ink-primary));
+}
+
+.faction-pillar.is-selected .faction-pillar-emblem {
+  border-color: var(--pillar-color, var(--ink-primary));
+}
+
+.faction-pillar-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.faction-pillar-tag {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+
+.faction-briefing-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  background: var(--bg-panel);
+  border: 1px solid var(--line-strong);
+  padding: 16px 18px;
+  border-radius: var(--radius-sm);
+}
+
+.briefing-copy h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.briefing-copy p {
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: 0.94rem;
+}
+
+.briefing-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+  border-top: 1px solid var(--line-subtle);
+  padding-top: 10px;
+}
+
+.briefing-metric-label {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+
+.briefing-metric-val {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--ink-primary);
+}
+
+.briefing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+/* ============================================================
+   STAGE 3: 30-SECOND FACTION TRAILER
+   ============================================================ */
+.scene-trailer {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding: max(16px, var(--safe-top)) 20px max(20px, var(--safe-bottom));
+  gap: 14px;
+}
+
+.trailer-viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 360px;
+  border: 1px solid var(--line-strong);
+  background: #0d0e10;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px;
+  border-radius: var(--radius-sm);
+}
+
+.trailer-bg-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.6) contrast(1.15) brightness(0.45);
+  transform: scale(1.06);
+  transition: transform 6000ms linear;
+}
+
+.trailer-viewport.is-playing .trailer-bg-art {
+  transform: scale(1.14);
+}
+
+.trailer-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(13, 14, 16, 0.78) 0%,
+    rgba(13, 14, 16, 0.38) 45%,
+    rgba(13, 14, 16, 0.94) 100%
+  );
+}
+
+.trailer-hud-top,
+.trailer-beat-center,
+.trailer-hud-bottom {
+  position: relative;
+  z-index: 2;
+}
+
+.trailer-hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.trailer-rec-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border: 1px solid var(--line-strong);
+  background: rgba(17, 18, 20, 0.8);
+}
+
+.trailer-rec-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--faction-accent);
+}
+
+.trailer-beat-center {
+  margin: auto 0;
+  max-width: 68ch;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 0;
+}
+
+.trailer-beat-emblem {
+  width: 64px;
+  height: 64px;
+}
+
+.trailer-beat-kicker {
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--faction-accent);
+}
+
+.trailer-beat-headline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 3.2vw, 2.3rem);
+  font-weight: 700;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.trailer-beat-caption {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--ink-primary);
+  background: rgba(17, 18, 20, 0.72);
+  border-left: 3px solid var(--faction-accent);
+  padding: 10px 14px;
+}
+
+.trailer-progress-track {
+  width: 100%;
+  height: 6px;
+  background: rgba(236, 238, 240, 0.14);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.trailer-progress-fill {
+  height: 100%;
+  background: var(--faction-accent);
+  width: 0%;
+  transition: width 100ms linear;
+}
+
+.trailer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.trailer-controls-left {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ============================================================
+   STAGE 4: COMMAND HUB (Tactical Map, Missions, Characters)
+   ============================================================ */
+.scene-command {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  max-width: 1320px;
+  width: 100%;
+  margin: 0 auto;
+  padding: max(12px, var(--safe-top)) 20px max(24px, var(--safe-bottom));
+  gap: 16px;
+}
+
+.command-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--bg-static);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+}
+
+.command-faction-id {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.command-faction-emblem {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+}
+
+.command-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.command-tab {
+  min-height: var(--tap-min);
+  padding: 8px 14px;
+  border: 1px solid var(--line-subtle);
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+
+.command-tab.is-active {
+  background: var(--bg-elevated);
+  color: var(--ink-primary);
+  border-color: var(--faction-accent);
+}
+
+.command-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Tactical Map Layout */
+.tactical-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.map-frame {
+  border: 1px solid var(--line-strong);
+  background: var(--bg-static);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.map-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line-subtle);
+  background: var(--bg-panel);
+}
+
+.layer-toggle-group {
+  display: flex;
+  gap: 8px;
+}
+
+.map-canvas {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #141619;
+  overflow: hidden;
+}
+
+.map-plate {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: filter 220ms ease-out;
+}
+
+.map-canvas[data-layer="upperSky"] .map-plate {
+  filter: contrast(1.25) brightness(0.68);
+}
+
+.map-orbital-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.map-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.map-pin-core {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--pin-color, var(--ink-primary));
+  border: 2px solid #111214;
+  box-shadow: 0 0 0 2px rgba(236, 238, 240, 0.55);
+  transition: transform 140ms ease-out;
+}
+
+.map-pin.is-selected .map-pin-core,
+.map-pin:hover .map-pin-core {
+  transform: scale(1.38);
+  box-shadow: 0 0 0 4px rgba(236, 238, 240, 0.9);
+}
+
+.map-pin-tag {
+  position: absolute;
+  top: calc(100% - 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: rgba(17, 18, 20, 0.92);
+  border: 1px solid var(--line-subtle);
+  padding: 2px 6px;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-primary);
+  pointer-events: none;
+}
+
+.map-pin-tag--above {
+  top: auto;
+  bottom: calc(100% - 6px);
+}
+
+.sector-dossier {
+  background: var(--bg-panel);
+  border: 1px solid var(--line-strong);
+  padding: 18px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sector-dossier h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.dossier-kv {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  border-top: 1px solid var(--line-subtle);
+  border-bottom: 1px solid var(--line-subtle);
+  padding: 10px 0;
+}
+
+.dossier-kv dt {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+
+.dossier-kv dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* Missions & Characters Grids */
+.cards-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.tactical-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--line-strong);
+  padding: 18px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tactical-card.is-selected {
+  border-color: var(--faction-accent);
+  box-shadow: inset 0 0 0 1px var(--faction-accent);
+}
+
+.status-pill {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-static);
+}
+
+.card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.card-copy {
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: 0.94rem;
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.character-quote {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 2px solid var(--faction-accent);
+  background: var(--bg-static);
+  font-style: italic;
+  color: var(--ink-primary);
+  font-size: 0.92rem;
+}
+
+/* ============================================================
+   STAGE 5: READING ROOM (Novel Reader)
+   ============================================================ */
+.scene-reader {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  max-width: 960px;
+  width: 100%;
+  margin: 0 auto;
+  padding: max(14px, var(--safe-top)) 20px max(40px, var(--safe-bottom));
+  gap: 20px;
+}
+
+.reader-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--bg-static);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+}
+
+.reader-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.reader-select {
+  min-height: var(--tap-min);
+  padding: 8px 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--line-strong);
+  color: var(--ink-primary);
+  border-radius: var(--radius-sm);
+}
+
+.reader-article {
+  background: #17191c;
+  border: 1px solid var(--line-subtle);
+  padding: clamp(22px, 4vw, 48px);
+  border-radius: var(--radius-sm);
+}
+
+.reader-article-inner {
+  max-width: 65ch;
+  margin: 0 auto;
+}
+
+.reader-chapter-title {
+  margin: 6px 0 8px;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.reader-chapter-meta {
+  margin: 0 0 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line-subtle);
+  color: var(--ink-secondary);
+  font-size: 0.875rem;
+}
+
+.reader-prose {
+  font-size: var(--reader-font-size, 17px);
+  line-height: 1.78;
+  color: #e9ecee;
+}
+
+.reader-prose p {
+  margin: 0 0 1.25em;
+}
+
+.reader-colophon {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-subtle);
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+}
+
+.reader-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* ============================================================
+   RESPONSIVE BREAKPOINTS (Tablet 900px & Mobile 390px)
+   ============================================================ */
+@media (max-width: 960px) {
+  .faction-briefing-bar,
+  .tactical-layout,
+  .cards-grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .briefing-actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 700px) {
+  .scene-entry,
+  .scene-factions,
+  .scene-trailer,
+  .scene-command,
+  .scene-reader {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .triangle-stage {
+    width: min(320px, 86vw);
+  }
+
+  .triangle-vertex-btn {
+    width: 66px;
+    height: 66px;
+    padding: 8px;
+  }
+
+  .triangle-vertex-btn svg {
+    width: 34px;
+    height: 34px;
+  }
+
+  /* Preserve Red Alert 3 tall vertical-banner silhouette on 390px via snap carousel */
+  .faction-columns {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 12px;
+    padding-bottom: 6px;
+    min-height: 330px;
+  }
+
+  .faction-pillar {
+    flex: 0 0 78%;
+    min-height: 320px;
+    scroll-snap-align: center;
+  }
+
+  .briefing-meta-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .map-pin-tag {
+    display: none;
+  }
+
+  .command-header {
+    padding: 10px;
+  }
+
+  .command-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
