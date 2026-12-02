@@ -132,6 +132,24 @@ test('Cover wallpaper and key art assets exist on disk (> 20KB each)', async () 
   }
 });
 
+test('Offline Three.js WebGL & Motion.dev bundles and FX modules are wired', async () => {
+  const vendorModules = [
+    { rel: 'vendor/three/three.module.js', minBytes: 400 * 1024 },
+    { rel: 'vendor/three/three.core.js', minBytes: 900 * 1024 },
+    { rel: 'vendor/motion/motion.js', minBytes: 50 * 1024 },
+    { rel: 'scripts/three-hero.js', minBytes: 1024 },
+    { rel: 'scripts/motion-fx.js', minBytes: 1024 },
+  ];
+  for (const mod of vendorModules) {
+    const stat = await fs.stat(path.join(siteRoot, mod.rel));
+    assert.ok(stat.size >= mod.minBytes, `${mod.rel} unexpectedly small: ${stat.size}`);
+  }
+  const indexHtml = await fs.readFile(path.join(siteRoot, 'index.html'), 'utf8');
+  assert.match(indexHtml, /<script src="\.\/vendor\/motion\/motion\.js"><\/script>/);
+  const threeHero = await fs.readFile(path.join(siteRoot, 'scripts/three-hero.js'), 'utf8');
+  assert.match(threeHero, /from '\.\.\/vendor\/three\/three\.module\.js'/);
+});
+
 test('All skills listed in references/skills-capabilities.json exist with valid SKILL.md frontmatter', async () => {
   const raw = await fs.readFile(path.join(repoRoot, 'references/skills-capabilities.json'), 'utf8');
   const registry = JSON.parse(raw);

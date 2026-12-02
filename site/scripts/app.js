@@ -2,6 +2,31 @@ import { FACTIONS, TACTICAL_SECTORS, MISSIONS, CHARACTERS, ARSENAL, getFactionBy
 import { CHAPTERS, getChapterById } from '../data/chapters.js';
 import { renderEmblem } from '../data/emblems.js';
 import { MAP_VIEWBOX, SPLIT_CUTS, WORLD_MAP_FEATURES, projectLonLat } from '../data/world-map-paths.js';
+import { mountThreeHero } from './three-hero.js';
+import {
+  animateEntryScene,
+  animateFactionsScene,
+  animateFactionSelectPulse,
+  animateTrailerBeat,
+  animateCommandScene,
+  animateReaderScene,
+} from './motion-fx.js';
+
+let cleanupThreeHero = null;
+const lastMotionView = {
+  scene: null,
+  factionId: null,
+  commandTab: null,
+  arsenalFilter: null,
+  chapterId: null,
+};
+
+function unmountThreeHero() {
+  if (cleanupThreeHero) {
+    cleanupThreeHero();
+    cleanupThreeHero = null;
+  }
+}
 
 const STORAGE_PROGRESS_KEY = 'ttfs-reading-progress-v1';
 const STORAGE_STATIC_KEY = 'ttfs-crt-static-mode';
@@ -203,13 +228,15 @@ function updateTrailerDomInPlace() {
   const vpEl = document.getElementById('trailer-viewport');
   const playBtn = document.getElementById('trailer-play-btn');
 
+  const headChanged = Boolean(headEl && headEl.textContent !== beat.headline);
   if (tcEl) tcEl.textContent = `${formatTimecode(state.trailer.elapsedMs)} / 00:30.0`;
   if (fillEl) fillEl.style.width = `${(state.trailer.elapsedMs / TRAILER_DURATION_MS) * 100}%`;
   if (kickerEl && kickerEl.textContent !== beat.kicker) kickerEl.textContent = beat.kicker;
-  if (headEl && headEl.textContent !== beat.headline) headEl.textContent = beat.headline;
+  if (headChanged) headEl.textContent = beat.headline;
   if (capEl && capEl.textContent !== beat.caption) capEl.textContent = beat.caption;
   if (vpEl) vpEl.classList.toggle('is-playing', state.trailer.playing);
   if (playBtn) playBtn.textContent = state.trailer.playing ? 'PAUSE' : state.trailer.elapsedMs >= TRAILER_DURATION_MS ? 'PLAY AGAIN' : 'PLAY';
+  if (headChanged) animateTrailerBeat(mainEl);
 }
 
 function syncFactionSelections(factionId, forceSector = false) {
@@ -302,6 +329,7 @@ function renderEntryScene() {
         <div class="entry-wallpaper-glitch entry-wallpaper-glitch--a"></div>
         <div class="entry-wallpaper-glitch entry-wallpaper-glitch--b"></div>
         <div class="entry-wallpaper-band"></div>
+        <div id="entry-three-host" class="entry-three-host"></div>
         <div class="entry-wallpaper-scrim"></div>
       </div>
 
@@ -1098,11 +1126,58 @@ function renderReaderScene() {
 }
 
 function render() {
-  if (state.scene === 'entry') renderEntryScene();
-  else if (state.scene === 'factions') renderFactionsScene();
-  else if (state.scene === 'trailer') renderTrailerScene();
-  else if (state.scene === 'command') renderCommandScene();
-  else if (state.scene === 'reader') renderReaderScene();
+  unmountThreeHero();
+
+  const sceneChanged = lastMotionView.scene !== state.scene;
+  const factionChanged = lastMotionView.factionId !== state.factionId;
+  const tabChanged = lastMotionView.commandTab !== state.commandTab;
+  const filterChanged = lastMotionView.arsenalFilter !== state.arsenalFilter;
+  const chapterChanged = lastMotionView.chapterId !== state.chapterId;
+
+  if (state.scene === 'entry') {
+    renderEntryScene();
+    const threeHost = document.getElementById('entry-three-host');
+    const activeFaction = getFactionById(state.hoveredFactionId || state.factionId);
+    if (threeHost) {
+      cleanupThreeHero = mountThreeHero(threeHost, {
+        textureUrl: './assets/entry-wallpaper.jpg',
+        accentHex: activeFaction.color,
+      });
+    }
+    if (sceneChanged) {
+      animateEntryScene(mainEl);
+    }
+  } else if (state.scene === 'factions') {
+    renderFactionsScene();
+    if (sceneChanged) {
+      animateFactionsScene(mainEl);
+    } else if (factionChanged) {
+      animateFactionSelectPulse(mainEl);
+    }
+  } else if (state.scene === 'trailer') {
+    renderTrailerScene();
+    if (sceneChanged || factionChanged) {
+      animateTrailerBeat(mainEl);
+    }
+  } else if (state.scene === 'command') {
+    renderCommandScene();
+    if (sceneChanged || tabChanged || factionChanged) {
+      animateCommandScene(mainEl, state.commandTab);
+    } else if (state.commandTab === 'arsenal' && filterChanged) {
+      animateCommandScene(mainEl, 'arsenal', { filterOnly: true });
+    }
+  } else if (state.scene === 'reader') {
+    renderReaderScene();
+    if (sceneChanged || chapterChanged) {
+      animateReaderScene(mainEl);
+    }
+  }
+
+  lastMotionView.scene = state.scene;
+  lastMotionView.factionId = state.factionId;
+  lastMotionView.commandTab = state.commandTab;
+  lastMotionView.arsenalFilter = state.arsenalFilter;
+  lastMotionView.chapterId = state.chapterId;
 }
 
 /* ============================================================
@@ -1118,6 +1193,7 @@ mainEl.addEventListener('click', (e) => {
     state.hoveredFactionId = fId;
     state.factionId = fId;
     applyFactionTheme(fId);
+    cleanupThreeHero?.setAccent?.(getFactionById(fId).color);
     document.querySelectorAll('.triangle-vertex-btn').forEach((el) => {
       el.classList.toggle('is-active', el.dataset.faction === fId);
     });

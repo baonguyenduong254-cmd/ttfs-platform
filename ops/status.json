@@ -1,15 +1,15 @@
 {
   "project": "The Two Faces Sky (ttfs-platform)",
   "repository": "baonguyenduong254-cmd/ttfs-platform",
-  "siteVersion": "0.1.7",
-  "stage": "v0.1-cover-relayout",
+  "siteVersion": "0.1.8",
+  "stage": "v0.1-threejs-motion-integration",
   "liveUrl": "local-preview-only",
-  "updatedAt": "2026-12-02T14:06:00+07:00",
+  "updatedAt": "2026-12-02T14:16:00+07:00",
   "githubBranch": "main",
   "verification": {
-    "domainAndAssetTests": "8/8 PASS (node --test site/tests/ttfs.test.mjs)",
-    "desktop1280": "PASS (crisp SVG crests restored, vivid Dominion Spire glitching wallpaper, asymmetric 2-column cover layout)",
-    "mobile390": "PASS (0 horizontal overflow, 68x68px SVG vertex medallions, 75.6px CTA, 0 console/network errors)"
+    "domainAndAssetTests": "9/9 PASS (node --test site/tests/ttfs.test.mjs)",
+    "desktop1280": "PASS (Three.js 0.187.0 GLSL glitch shader + 3D orbital halo on #entry, Motion 12.23.24 spring choreography across scenes, clean WebGL disposal on scene navigation)",
+    "mobile390": "PASS (0 horizontal overflow, WebGL shader + Motion springs verified, 0 console/network errors)"
   },
-  "notes": "Kept vivid true-color glitching Dominion Spire wallpaper and asymmetric AAA main page re-layout with crisp original SVG faction crests."
+  "notes": "Integrated offline Three.js (0.187.0) WebGL depth/glitch shader cover stage and Motion (12.23.24) choreography across Entry, Factions, Trailer, Command Map/Arsenal/Characters, and Novel Reader while keeping crisp SVG crests."
 }
