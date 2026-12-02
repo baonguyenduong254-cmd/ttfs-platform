@@ -340,10 +340,6 @@ function renderEntryScene() {
 
       <header class="entry-topbar">
         <span class="telemetry-kicker">THE TWO FACES SKY · BY DOKUTAH W.S</span>
-        <span class="entry-live-indicator telemetry-kicker tabular">
-          <span class="hud-led hud-led--blink" aria-hidden="true"></span>
-          CH-03 // LIVE INTERFERENCE
-        </span>
       </header>
 
       <div class="entry-main-grid">

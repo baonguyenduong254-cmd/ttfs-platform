@@ -164,11 +164,19 @@ test('All skills listed in references/skills-capabilities.json exist with valid 
   }
 });
 
-test('Broadcast Soundtrack Deck includes Bewitched and Red Alert 3 Uprising themes', async () => {
-  assert.equal(SOUNDTRACK_TRACKS.length, 2);
+test('Broadcast Soundtrack Deck includes Bewitched and 9 Mental Omega + RA3 Uprising themes', async () => {
+  assert.equal(SOUNDTRACK_TRACKS.length, 10);
   const byId = new Map(SOUNDTRACK_TRACKS.map((t) => [t.id, t]));
   assert.equal(byId.get('bewitched')?.youtubeId, 'WaG-3w3ZkrU');
   assert.equal(byId.get('ra3-uprising')?.youtubeId, 'l_rbFhbcbT8');
+  assert.equal(byId.get('stormbringer')?.youtubeId, '6MzXNTP5SS8');
+  assert.equal(byId.get('hell-march-3')?.youtubeId, '7CQbtzINjeQ');
+  assert.equal(byId.get('grinder-2')?.youtubeId, 'gPSvD3n0CmQ');
+  assert.equal(byId.get('yuriko-theme')?.youtubeId, 'XytTi97JXG4');
+  assert.ok(SOUNDTRACK_TRACKS.filter((t) => t.series === 'mental-omega').length === 6);
+  assert.ok(SOUNDTRACK_TRACKS.filter((t) => t.series === 'ra3-uprising').length === 4);
   const deckStat = await fs.stat(path.join(siteRoot, 'scripts/soundtrack.js'));
   assert.ok(deckStat.size >= 1024, `soundtrack.js unexpectedly small: ${deckStat.size}`);
+  const appSource = await fs.readFile(path.join(siteRoot, 'scripts/app.js'), 'utf8');
+  assert.doesNotMatch(appSource, /CH-03 \/\/ LIVE INTERFERENCE/);
 });

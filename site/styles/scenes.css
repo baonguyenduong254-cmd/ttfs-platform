@@ -272,12 +272,13 @@
   z-index: 2;
   width: 100%;
   max-width: 1360px;
+  min-height: 52px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 12px;
   border-bottom: 1px solid rgba(236, 238, 240, 0.24);
-  padding: 6px 12px 10px;
+  padding: 8px 340px 10px 14px;
   background: rgba(14, 15, 18, 0.42);
   border-radius: var(--radius-sm);
 }
@@ -319,7 +320,7 @@
   border-left: 4px solid var(--faction-accent);
   border-radius: var(--radius-sm);
   box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65);
-  max-width: 440px;
+  max-width: 540px;
 }
 
 .entry-triangle-column {
@@ -2082,23 +2083,25 @@
 }
 
 /* ============================================================
-   BROADCAST SOUNDTRACK DECK (Persistent Bottom Tactical Player)
+   BROADCAST SOUNDTRACK DECK (Persistent Top-Right Tactical Player)
    ============================================================ */
 .scene-factions,
+.scene-trailer,
 .scene-command,
 .scene-reader {
-  padding-bottom: max(76px, calc(var(--safe-bottom) + 64px));
+  padding-top: max(76px, calc(var(--safe-top) + 64px));
 }
 
 .ttfs-audio-deck {
   position: fixed;
-  left: 50%;
-  bottom: max(12px, var(--safe-bottom));
-  transform: translateX(-50%);
-  z-index: 65;
+  top: max(12px, var(--safe-top));
+  right: max(24px, var(--safe-right));
+  left: auto;
+  bottom: auto;
+  z-index: 75;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-end;
   gap: 8px;
   pointer-events: none;
 }
@@ -2155,6 +2158,7 @@
 
 .audio-pill-btn:focus-visible,
 .audio-readout-btn:focus-visible,
+.audio-filter-btn:focus-visible,
 .audio-track-btn:focus-visible,
 .audio-icon-btn:focus-visible,
 .audio-mute-btn:focus-visible,
@@ -2174,7 +2178,7 @@
 }
 
 .audio-readout-text {
-  max-width: 156px;
+  max-width: 170px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -2228,7 +2232,7 @@
 
 .audio-drawer {
   pointer-events: auto;
-  width: min(370px, calc(100vw - 24px));
+  width: min(396px, calc(100vw - 24px));
   background: rgba(16, 18, 22, 0.96);
   border: 1px solid var(--line-strong);
   border-left: 3px solid var(--faction-accent);
@@ -2288,10 +2292,46 @@
   cursor: pointer;
 }
 
+.audio-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.audio-filter-btn {
+  flex: 1 1 auto;
+  min-height: 32px;
+  padding: 4px 8px;
+  background: rgba(24, 26, 31, 0.88);
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--ink-secondary);
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 140ms ease-out, color 140ms ease-out, background 140ms ease-out;
+}
+
+.audio-filter-btn:hover {
+  border-color: var(--line-strong);
+  color: var(--ink-primary);
+}
+
+.audio-filter-btn.is-active {
+  border-color: var(--faction-accent);
+  color: var(--ink-primary);
+  background: var(--faction-dim);
+}
+
 .audio-track-list {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  max-height: min(296px, 44vh);
+  overflow-y: auto;
+  padding-right: 2px;
 }
 
 .audio-track-row {
@@ -2303,14 +2343,14 @@
 .audio-track-btn {
   flex: 1 1 auto;
   min-height: 46px;
-  padding: 8px 10px;
+  padding: 7px 10px;
   background: rgba(27, 29, 34, 0.86);
   border: 1px solid var(--line-subtle);
   border-radius: var(--radius-sm);
   color: var(--ink-primary);
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   text-align: left;
   cursor: pointer;
   min-width: 0;
@@ -2330,9 +2370,20 @@
 
 .audio-track-ch {
   font-family: var(--font-display);
-  font-size: 0.7rem;
-  letter-spacing: 0.1em;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
   color: var(--faction-accent);
+  flex: 0 0 auto;
+}
+
+.audio-series-tag {
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  padding: 1px 5px;
+  border: 1px solid var(--line-strong);
+  color: var(--ink-secondary);
+  background: rgba(255, 255, 255, 0.04);
   flex: 0 0 auto;
 }
 
@@ -2346,7 +2397,7 @@
 
 .audio-track-title {
   font-family: var(--font-display);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.06em;
   white-space: nowrap;
@@ -2355,7 +2406,7 @@
 }
 
 .audio-track-sub {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: var(--ink-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -2467,17 +2518,23 @@
 
 @media (max-width: 760px) {
   .scene-entry {
-    padding-bottom: max(84px, calc(var(--safe-bottom) + 72px));
+    padding-top: max(68px, calc(var(--safe-top) + 58px));
+  }
+
+  .entry-topbar {
+    padding: 6px 12px 10px;
   }
 
   .ttfs-audio-deck {
-    left: auto;
+    top: max(10px, var(--safe-top));
     right: 12px;
+    left: auto;
+    bottom: auto;
     transform: none;
     align-items: flex-end;
   }
 
   .audio-readout-text {
-    max-width: 122px;
+    max-width: 132px;
   }
 }

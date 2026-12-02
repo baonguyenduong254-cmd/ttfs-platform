@@ -1,4 +1,4 @@
-import { SOUNDTRACK_TRACKS, getTrackById } from '../data/soundtrack.js';
+import { SOUNDTRACK_SERIES, SOUNDTRACK_TRACKS, getTrackById } from '../data/soundtrack.js';
 
 const STORAGE_KEY = 'ttfs-soundtrack-v1';
 
@@ -45,6 +45,7 @@ export function initSoundtrackDeck() {
     trackId: saved.trackId,
     volume: saved.volume,
     muted: saved.muted,
+    filter: 'all', // all | mental-omega | ra3-uprising
     playing: false,
     drawerOpen: false,
     status: 'STANDBY', // STANDBY | BUFFERING | LIVE STREAM | LOCAL AUDIO | STREAM BLOCKED
@@ -60,49 +61,113 @@ export function initSoundtrackDeck() {
   deck.setAttribute('role', 'region');
   deck.setAttribute('aria-label', 'Broadcast Soundtrack Deck');
 
-  const trackRowsHtml = () =>
-    SOUNDTRACK_TRACKS.map((t) => {
-      const isSelected = t.id === state.trackId;
-      const localInfo = state.localUrls[t.id];
-      const sourceLabel = localInfo ? `LOCAL: ${localInfo.fileName}` : t.album;
+  const getFilteredTracks = () =>
+    state.filter === 'all'
+      ? SOUNDTRACK_TRACKS
+      : SOUNDTRACK_TRACKS.filter((t) => t.series === state.filter);
+
+  const filterRowHtml = () =>
+    SOUNDTRACK_SERIES.map((s) => {
+      const count =
+        s.id === 'all'
+          ? SOUNDTRACK_TRACKS.length
+          : SOUNDTRACK_TRACKS.filter((t) => t.series === s.id).length;
+      const active = state.filter === s.id;
       return `
-        <div class="audio-track-row ${isSelected ? 'is-active' : ''}" data-track-row="${t.id}">
-          <button
-            type="button"
-            class="audio-track-btn ${isSelected ? 'is-active' : ''}"
-            data-audio-action="select-track"
-            data-track="${t.id}"
-            aria-pressed="${isSelected}"
-          >
-            <span class="audio-track-ch tabular">${t.channel}</span>
-            <span class="audio-track-meta">
-              <span class="audio-track-title">${t.title}</span>
-              <span class="audio-track-sub">${t.artist} · ${sourceLabel}</span>
-            </span>
-            <span class="audio-track-led ${isSelected && state.playing ? 'is-live' : ''}" aria-hidden="true"></span>
-          </button>
-          <a
-            class="audio-yt-link"
-            href="${t.youtubeUrl}"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="Open official track on YouTube"
-            aria-label="Open ${t.title} on YouTube"
-          >
-            ↗ YT
-          </a>
-        </div>
+        <button
+          type="button"
+          class="audio-filter-btn ${active ? 'is-active' : ''}"
+          data-audio-action="filter-series"
+          data-series="${s.id}"
+          aria-pressed="${active}"
+        >
+          ${s.label} <span class="tabular">(${count})</span>
+        </button>
       `;
     }).join('');
+
+  const trackRowsHtml = () =>
+    getFilteredTracks()
+      .map((t) => {
+        const isSelected = t.id === state.trackId;
+        const localInfo = state.localUrls[t.id];
+        const sourceLabel = localInfo ? `LOCAL: ${localInfo.fileName}` : t.album;
+        return `
+          <div class="audio-track-row ${isSelected ? 'is-active' : ''}" data-track-row="${t.id}">
+            <button
+              type="button"
+              class="audio-track-btn ${isSelected ? 'is-active' : ''}"
+              data-audio-action="select-track"
+              data-track="${t.id}"
+              aria-pressed="${isSelected}"
+            >
+              <span class="audio-track-ch tabular">${t.channel}</span>
+              <span class="audio-series-tag">${t.seriesTag}</span>
+              <span class="audio-track-meta">
+                <span class="audio-track-title">${t.title}</span>
+                <span class="audio-track-sub">${t.artist} · ${sourceLabel}</span>
+              </span>
+              <span class="audio-track-led ${isSelected && state.playing ? 'is-live' : ''}" aria-hidden="true"></span>
+            </button>
+            <a
+              class="audio-yt-link"
+              href="${t.youtubeUrl}"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Open official track on YouTube"
+              aria-label="Open ${t.title} on YouTube"
+            >
+              ↗ YT
+            </a>
+          </div>
+        `;
+      })
+      .join('');
 
   deck.innerHTML = `
     <div id="ttfs-yt-mount" class="audio-yt-hidden" aria-hidden="true"></div>
     <audio id="ttfs-local-audio" preload="none" hidden></audio>
     <input id="ttfs-local-file-input" type="file" accept="audio/*" hidden />
 
+    <div class="audio-pill">
+      <button
+        type="button"
+        class="audio-pill-btn audio-play-btn"
+        data-audio-action="toggle-play"
+        aria-label="Play or pause theme soundtrack"
+        aria-pressed="false"
+      >
+        <span class="audio-play-glyph" data-audio-play-glyph aria-hidden="true">▶</span>
+      </button>
+
+      <button
+        type="button"
+        class="audio-readout-btn"
+        data-audio-action="toggle-drawer"
+        aria-expanded="false"
+        aria-label="Open soundtrack selector"
+      >
+        <span class="audio-eq" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </span>
+        <span class="audio-readout-text" data-audio-readout></span>
+        <span class="audio-chevron" aria-hidden="true">▼</span>
+      </button>
+
+      <button
+        type="button"
+        class="audio-pill-btn audio-next-btn"
+        data-audio-action="next-track"
+        aria-label="Next theme track"
+        title="Next theme track"
+      >
+        ⏭
+      </button>
+    </div>
+
     <div class="audio-drawer" hidden>
       <div class="audio-drawer-head">
-        <span class="audio-drawer-kicker">BROADCAST AUDIO // THEME DECK</span>
+        <span class="audio-drawer-kicker">BROADCAST AUDIO // MO &amp; RA3</span>
         <div class="audio-drawer-head-right">
           <span class="audio-status-badge" data-audio-status>${state.status}</span>
           <button
@@ -114,6 +179,10 @@ export function initSoundtrackDeck() {
             ×
           </button>
         </div>
+      </div>
+
+      <div class="audio-filter-row" role="group" aria-label="Filter Soundtrack Series">
+        ${filterRowHtml()}
       </div>
 
       <div class="audio-track-list" role="group" aria-label="Theme Tracks">
@@ -148,47 +217,12 @@ export function initSoundtrackDeck() {
         <span class="audio-local-hint">Stream or override active channel locally</span>
       </div>
     </div>
-
-    <div class="audio-pill">
-      <button
-        type="button"
-        class="audio-pill-btn audio-play-btn"
-        data-audio-action="toggle-play"
-        aria-label="Play or pause theme soundtrack"
-        aria-pressed="false"
-      >
-        <span class="audio-play-glyph" data-audio-play-glyph aria-hidden="true">▶</span>
-      </button>
-
-      <button
-        type="button"
-        class="audio-readout-btn"
-        data-audio-action="toggle-drawer"
-        aria-expanded="false"
-        aria-label="Open soundtrack selector"
-      >
-        <span class="audio-eq" aria-hidden="true">
-          <span></span><span></span><span></span><span></span>
-        </span>
-        <span class="audio-readout-text" data-audio-readout></span>
-        <span class="audio-chevron" aria-hidden="true">▲</span>
-      </button>
-
-      <button
-        type="button"
-        class="audio-pill-btn audio-next-btn"
-        data-audio-action="next-track"
-        aria-label="Next theme track"
-        title="Next theme track"
-      >
-        ⏭
-      </button>
-    </div>
   `;
 
   document.body.appendChild(deck);
 
   const drawerEl = deck.querySelector('.audio-drawer');
+  const filterRowEl = deck.querySelector('.audio-filter-row');
   const trackListEl = deck.querySelector('.audio-track-list');
   const statusEl = deck.querySelector('[data-audio-status]');
   const readoutEl = deck.querySelector('[data-audio-readout]');
@@ -224,6 +258,7 @@ export function initSoundtrackDeck() {
     }
     if (sliderEl) sliderEl.value = String(state.volume);
     if (volPctEl) volPctEl.textContent = `${state.muted ? 0 : state.volume}%`;
+    if (filterRowEl) filterRowEl.innerHTML = filterRowHtml();
     if (trackListEl) trackListEl.innerHTML = trackRowsHtml();
   };
 
@@ -430,8 +465,10 @@ export function initSoundtrackDeck() {
   };
 
   const cycleNextTrack = (forcePlay = state.playing) => {
-    const idx = SOUNDTRACK_TRACKS.findIndex((t) => t.id === state.trackId);
-    const next = SOUNDTRACK_TRACKS[(idx + 1) % SOUNDTRACK_TRACKS.length];
+    const list = getFilteredTracks();
+    const pool = list.length ? list : SOUNDTRACK_TRACKS;
+    const idx = pool.findIndex((t) => t.id === state.trackId);
+    const next = pool[(idx + 1) % pool.length];
     selectTrack(next.id, forcePlay);
   };
 
@@ -467,6 +504,12 @@ export function initSoundtrackDeck() {
     } else if (action === 'toggle-drawer') {
       state.drawerOpen = !state.drawerOpen;
       updateUi();
+    } else if (action === 'filter-series') {
+      const series = btn.dataset.series;
+      if (SOUNDTRACK_SERIES.some((s) => s.id === series)) {
+        state.filter = series;
+        updateUi();
+      }
     } else if (action === 'select-track') {
       selectTrack(btn.dataset.track, state.playing);
     } else if (action === 'next-track') {
