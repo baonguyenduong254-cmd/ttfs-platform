@@ -13,10 +13,14 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const siteRoot = path.resolve(__dirname, '..');
 const repoRoot = path.resolve(siteRoot, '..');
 
-test('Canonical factions (nation, organization, united) exist with emblems, colors, and 30s trailer timelines', () => {
+test('Canonical factions (nation, organization, united) exist with emblems, colors, dotted names, and 30s trailer timelines', () => {
   assert.deepEqual(
     FACTIONS.map((f) => f.id),
     ['nation', 'organization', 'united']
+  );
+  assert.deepEqual(
+    FACTIONS.map((f) => f.name),
+    ['N.A.T.I.O.N', 'O.R.G.A.N.I.Z.A.T.I.O.N', 'U.N.I.T.E.D']
   );
   for (const faction of FACTIONS) {
     assert.ok(FACTION_EMBLEMS[faction.id], `Missing SVG emblem for ${faction.id}`);
@@ -70,13 +74,16 @@ test('All 7+ tactical sectors carry Surface/Upper Sky-Ring telemetry and >= 46px
   }
 });
 
-test('Site UI and content modules are 100% English with zero Vietnamese diacritics', async () => {
+test('Site UI and content modules are 100% English with zero Vietnamese diacritics or mojibake', async () => {
   const viPattern = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+  const mojibakePattern = /Â·|Â°|â€|â€“/;
   const filesToCheck = ['index.html', 'scripts/app.js', 'data/world-data.js', 'data/chapters.js', 'data/emblems.js'];
   for (const rel of filesToCheck) {
     const content = await fs.readFile(path.join(siteRoot, rel), 'utf8');
     const match = content.match(viPattern);
     assert.equal(match, null, `Found non-English Vietnamese character "${match?.[0]}" in ${rel}`);
+    const bad = content.match(mojibakePattern);
+    assert.equal(bad, null, `Found UTF-8 mojibake "${bad?.[0]}" in ${rel}`);
   }
 });
 

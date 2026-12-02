@@ -57,14 +57,14 @@ export const FACTIONS = [
   },
   {
     id: 'organization',
-    name: 'ORGANIZATION',
-    shortName: 'Organization',
+    name: 'O.R.G.A.N.I.Z.A.T.I.O.N',
+    shortName: 'O.R.G.A.N.I.Z.A.T.I.O.N',
     color: '#7366ff',
     doctrine: 'Central-Hemisphere Enclosure & Stratospheric Needle Doctrine',
     strength: 'Euro-African Axis · Western Ural Shield',
     frequency: '118.40 MHz // NEEDLE-SPIRE',
     portrait: './assets/faction-aegis.jpg',
-    portraitAlt: 'Towering stratospheric spire monolith of ORGANIZATION ascending into the split gray sky',
+    portraitAlt: 'Towering stratospheric spire monolith of O.R.G.A.N.I.Z.A.T.I.O.N ascending into the split gray sky',
     summary:
       'A disciplined central-hemisphere union spanning Europe, European Russia, the Middle East, western India, and all of Africa beneath a network of stratospheric spire relays.',
     trailerVideoSrc: '',
@@ -74,7 +74,7 @@ export const FACTIONS = [
         endSec: 6,
         kicker: 'TELEMETRY 01 // 00:00 — 00:06',
         headline: 'The central hemisphere answers to one winged spire.',
-        caption: 'From Europe and European Russia through the Middle East, West India, and all of Africa—Organization holds the axis.',
+        caption: 'From Europe and European Russia through the Middle East, West India, and all of Africa—O.R.G.A.N.I.Z.A.T.I.O.N holds the axis.',
       },
       {
         startSec: 6,
@@ -88,7 +88,7 @@ export const FACTIONS = [
         endSec: 18,
         kicker: 'TELEMETRY 03 // 00:12 — 00:18',
         headline: 'Every fracture in the lower sky is recorded.',
-        caption: 'N.A.T.I.O.N surges along the eastern border while United fleets watch across the Atlantic.',
+        caption: 'N.A.T.I.O.N surges along the eastern border while U.N.I.T.E.D fleets watch across the Atlantic.',
       },
       {
         startSec: 18,
@@ -101,21 +101,21 @@ export const FACTIONS = [
         startSec: 24,
         endSec: 30,
         kicker: 'TELEMETRY 05 // 00:24 — 00:30',
-        headline: 'ORGANIZATION — SOVEREIGN OF THE CENTRAL AXIS.',
-        caption: 'Telemetry lock complete. Entering Organization Tactical Command.',
+        headline: 'O.R.G.A.N.I.Z.A.T.I.O.N — SOVEREIGN OF THE CENTRAL AXIS.',
+        caption: 'Telemetry lock complete. Entering O.R.G.A.N.I.Z.A.T.I.O.N Tactical Command.',
       },
     ],
   },
   {
     id: 'united',
-    name: 'UNITED',
-    shortName: 'United',
+    name: 'U.N.I.T.E.D',
+    shortName: 'U.N.I.T.E.D',
     color: '#e5ad45',
     doctrine: 'Bi-Oceanic Hemispheric Defense & Long-Range Horizon Projection',
     strength: 'Pan-American Aerospace Wing · Atlantic-Pacific Bastions',
     frequency: '76.25 MHz // WESTERN-HEM',
     portrait: './assets/faction-solaris.jpg',
-    portraitAlt: 'Pan-American oceanic megastructures and horizon arrays of UNITED under twilight static',
+    portraitAlt: 'Pan-American oceanic megastructures and horizon arrays of U.N.I.T.E.D under twilight static',
     summary:
       'Guardian of the entire Western Hemisphere across North, Central, and South America, bracing behind dual oceanic horizons while Eurasia and Africa ignite.',
     trailerVideoSrc: '',
@@ -125,14 +125,14 @@ export const FACTIONS = [
         endSec: 6,
         kicker: 'WAVEFRONT 01 // 00:00 — 00:06',
         headline: 'Two oceans guard the Western Hemisphere.',
-        caption: 'From the Arctic shelf of North America to the southern tip of Patagonia, United commands the Americas.',
+        caption: 'From the Arctic shelf of North America to the southern tip of Patagonia, U.N.I.T.E.D commands the Americas.',
       },
       {
         startSec: 6,
         endSec: 12,
         kicker: 'WAVEFRONT 02 // 00:06 — 00:12',
         headline: 'While the Old World splits India and Russia in two...',
-        caption: 'United fortifies the Atlantic and Pacific sky-corridors behind unbroken horizon grids.',
+        caption: 'U.N.I.T.E.D fortifies the Atlantic and Pacific sky-corridors behind unbroken horizon grids.',
       },
       {
         startSec: 12,
@@ -152,8 +152,8 @@ export const FACTIONS = [
         startSec: 24,
         endSec: 30,
         kicker: 'WAVEFRONT 05 // 00:24 — 00:30',
-        headline: 'UNITED — ONE CONTINENT. UNBROKEN HORIZON.',
-        caption: 'Signal synchronized. Entering United Tactical Command.',
+        headline: 'U.N.I.T.E.D — ONE CONTINENT. UNBROKEN HORIZON.',
+        caption: 'Signal synchronized. Entering U.N.I.T.E.D Tactical Command.',
       },
     ],
   },
@@ -177,7 +177,7 @@ const RAW_SECTORS = [
     upperSky: {
       status: 'SHIELDED // WESTERN HORIZON DOME',
       altitude: '86 km — High-Altitude Relay',
-      brief: 'United interceptor satellites patrol both Atlantic and Pacific approaches.',
+      brief: 'U.N.I.T.E.D interceptor satellites patrol both Atlantic and Pacific approaches.',
     },
   },
   {
@@ -196,7 +196,7 @@ const RAW_SECTORS = [
     upperSky: {
       status: 'CLEAR // EQUATORIAL WATCH',
       altitude: '94 km — Southern Orbital Track',
-      brief: 'Long-range optical scopes monitor Organization convoys across the South Atlantic.',
+      brief: 'Long-range optical scopes monitor O.R.G.A.N.I.Z.A.T.I.O.N convoys across the South Atlantic.',
     },
   },
   {
@@ -210,7 +210,7 @@ const RAW_SECTORS = [
     surface: {
       status: 'HIGH ALERT // URAL PARTITION BORDER',
       altitude: '0.5 km — Volga–Ural Line',
-      brief: 'Organization’s northeastern shield holding Europe and European Russia right up to the 60°E Ural mountain divide.',
+      brief: 'O.R.G.A.N.I.Z.A.T.I.O.N’s northeastern shield holding Europe and European Russia right up to the 60°E Ural mountain divide.',
     },
     upperSky: {
       status: 'INTERDICTED // HEAVY JAMMING',
@@ -229,12 +229,12 @@ const RAW_SECTORS = [
     surface: {
       status: 'SOVEREIGN // CENTRAL CITADEL',
       altitude: '0.4 km — Rift & Levant Spine',
-      brief: 'Unbroken Organization stronghold uniting the Middle East and Africa under one command grid.',
+      brief: 'Unbroken O.R.G.A.N.I.Z.A.T.I.O.N stronghold uniting the Middle East and Africa under one command grid.',
     },
     upperSky: {
       status: 'DOMINANT // SPIRE ANCHOR ZONE',
       altitude: '108 km — Equatorial Spire',
-      brief: 'Primary stratospheric spire station projecting Organization telemetry over the central globe.',
+      brief: 'Primary stratospheric spire station projecting O.R.G.A.N.I.Z.A.T.I.O.N telemetry over the central globe.',
     },
   },
   {
@@ -253,7 +253,7 @@ const RAW_SECTORS = [
     upperSky: {
       status: 'CONTESTED // RAIL-ARTILLERY AIRSPACE',
       altitude: '88 km — Eastern Arc',
-      brief: 'Upward thermal plumes and heavy radar-chaff disrupt Organization reconnaissance east of the Urals.',
+      brief: 'Upward thermal plumes and heavy radar-chaff disrupt O.R.G.A.N.I.Z.A.T.I.O.N reconnaissance east of the Urals.',
     },
   },
   {
@@ -267,7 +267,7 @@ const RAW_SECTORS = [
     surface: {
       status: 'FLASHPOINT // 50/50 SUBCONTINENT SPLIT',
       altitude: '0.2 km — Central Deccan Meridian',
-      brief: 'Razor-thin fortified frontier splitting India in half along 78.5°E: West India held by Organization, East India held by N.A.T.I.O.N.',
+      brief: 'Razor-thin fortified frontier splitting India in half along 78.5°E: West India held by O.R.G.A.N.I.Z.A.T.I.O.N, East India held by N.A.T.I.O.N.',
     },
     upperSky: {
       status: 'BLACKOUT // DUAL-SIGNAL CROSSFIRE',
@@ -286,7 +286,7 @@ const RAW_SECTORS = [
     surface: {
       status: 'FORTIFIED // SOUTHERN BASTION',
       altitude: '0.1 km — Outback & Coral Arc',
-      brief: 'Deep-southern anchor of N.A.T.I.O.N across Australia and the Western Pacific, facing United fleets across the ocean.',
+      brief: 'Deep-southern anchor of N.A.T.I.O.N across Australia and the Western Pacific, facing U.N.I.T.E.D fleets across the ocean.',
     },
     upperSky: {
       status: 'ACTIVE // LONG-RANGE RELAY',
@@ -310,7 +310,7 @@ export const MISSIONS = {
       status: 'ACTIVE',
       sectorId: 'siberian-east',
       chapterId: 'ch-01',
-      objective: 'Sync Asian-Russian rail batteries along the eastern Ural slope to breach Organization radar.',
+      objective: 'Sync Asian-Russian rail batteries along the eastern Ural slope to breach O.R.G.A.N.I.Z.A.T.I.O.N radar.',
       brief: 'Under heavy CRT snow, N.A.T.I.O.N armor columns advance from Siberia toward the European frontier.',
     },
     {
@@ -320,7 +320,7 @@ export const MISSIONS = {
       status: 'DECLASSIFIED',
       sectorId: 'india-partition',
       chapterId: 'prologue',
-      objective: 'Defend the Eastern Indian railhead against an Organization night incursion across the partition line.',
+      objective: 'Defend the Eastern Indian railhead against an O.R.G.A.N.I.Z.A.T.I.O.N night incursion across the partition line.',
       brief: 'Half a subcontinent hangs on a single armored trench cutting straight from north to south India.',
     },
     {
@@ -331,7 +331,7 @@ export const MISSIONS = {
       sectorId: 'australis-rim',
       chapterId: 'ch-02',
       objective: 'Establish long-range oceanic telemetry from Australia toward the Western Hemisphere.',
-      brief: 'Confirm whether United’s Pacific fleets intend to stay neutral during the Old World escalation.',
+      brief: 'Confirm whether U.N.I.T.E.D’s Pacific fleets intend to stay neutral during the Old World escalation.',
     },
   ],
   organization: [
@@ -353,7 +353,7 @@ export const MISSIONS = {
       sectorId: 'mena-africa',
       chapterId: 'prologue',
       objective: 'Link Middle Eastern sky-towers with the Pan-African spine during atmospheric shift.',
-      brief: 'Uninterrupted logistics from the Mediterranean through Africa keep Organization’s central needle powered.',
+      brief: 'Uninterrupted logistics from the Mediterranean through Africa keep O.R.G.A.N.I.Z.A.T.I.O.N’s central needle powered.',
     },
     {
       id: 'op-org-03',
@@ -362,7 +362,7 @@ export const MISSIONS = {
       status: 'STANDBY',
       sectorId: 'india-partition',
       chapterId: 'ch-02',
-      objective: 'Push across the Mid-India Partition Line from Organization’s western half of the subcontinent.',
+      objective: 'Push across the Mid-India Partition Line from O.R.G.A.N.I.Z.A.T.I.O.N’s western half of the subcontinent.',
       brief: 'A decisive strike across central India would sever N.A.T.I.O.N’s southern supply corridor.',
     },
   ],
@@ -375,7 +375,7 @@ export const MISSIONS = {
       sectorId: 'americas-north',
       chapterId: 'ch-01',
       objective: 'Maintain zero-breach radar coverage across North America, Greenland, and both ocean approaches.',
-      brief: 'As N.A.T.I.O.N and Organization clash across Eurasia, United secures the entire Western Hemisphere.',
+      brief: 'As N.A.T.I.O.N and O.R.G.A.N.I.Z.A.T.I.O.N clash across Eurasia, U.N.I.T.E.D secures the entire Western Hemisphere.',
     },
     {
       id: 'op-united-02',
@@ -385,7 +385,7 @@ export const MISSIONS = {
       sectorId: 'americas-south',
       chapterId: 'ch-02',
       objective: 'Calibrate South American orbital trackers monitoring the Atlantic-African horizon.',
-      brief: 'Every spire pulse from Organization’s African axis echoes faintly off the Andean dishes.',
+      brief: 'Every spire pulse from O.R.G.A.N.I.Z.A.T.I.O.N’s African axis echoes faintly off the Andean dishes.',
     },
     {
       id: 'op-united-03',
@@ -455,7 +455,7 @@ export const CHARACTERS = {
       name: 'Tariq Al-Mansoor',
       role: 'Levant & West India Liaison',
       clearance: 'WEST INDIA FRONT',
-      bio: 'Links Organization’s Middle Eastern command directly to the fortified Western Indian frontline.',
+      bio: 'Links O.R.G.A.N.I.Z.A.T.I.O.N’s Middle Eastern command directly to the fortified Western Indian frontline.',
       quote: 'Between Cairo, Tehran, and Mumbai runs a single unbroken shadow.',
     },
   ],
@@ -484,7 +484,7 @@ export const CHARACTERS = {
       name: 'Devon Brooks',
       role: 'Bi-Oceanic Recon Wing Commander',
       clearance: 'OCEANIC PATROL',
-      bio: 'Patrols the oceanic divide separating United from both N.A.T.I.O.N and Organization.',
+      bio: 'Patrols the oceanic divide separating U.N.I.T.E.D from both N.A.T.I.O.N and O.R.G.A.N.I.Z.A.T.I.O.N.',
       quote: 'Two oceans wide, one continent tall.',
     },
   ],

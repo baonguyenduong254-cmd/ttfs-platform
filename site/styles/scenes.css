@@ -214,13 +214,24 @@
   transform: translateX(-50%);
   white-space: nowrap;
   font-family: var(--font-display);
-  font-size: 0.75rem;
-  letter-spacing: 0.12em;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-secondary);
-  background: rgba(17, 18, 20, 0.88);
+  background: rgba(17, 18, 20, 0.9);
   padding: 2px 6px;
   border: 1px solid var(--line-subtle);
+}
+
+.triangle-vertex-btn[data-faction="organization"] .triangle-vertex-label {
+  left: auto;
+  right: -12px;
+  transform: none;
+}
+
+.triangle-vertex-btn[data-faction="nation"] .triangle-vertex-label {
+  left: -8px;
+  transform: none;
 }
 
 .entry-lockup {
@@ -336,13 +347,17 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: grayscale(0.85) contrast(1.12) brightness(0.55);
+  filter: grayscale(0.65) contrast(1.06) brightness(0.82);
   transition: filter 180ms ease-out, transform 240ms ease-out;
 }
 
-.faction-pillar.is-selected .faction-pillar-art,
 .faction-pillar:hover .faction-pillar-art {
-  filter: grayscale(0.28) contrast(1.15) brightness(0.76);
+  filter: grayscale(0.15) contrast(1.08) brightness(1.04) saturate(1.1);
+  transform: scale(1.025);
+}
+
+.faction-pillar.is-selected .faction-pillar-art {
+  filter: grayscale(0.02) contrast(1.08) brightness(1.22) saturate(1.16);
   transform: scale(1.03);
 }
 
@@ -351,9 +366,19 @@
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(17, 18, 20, 0.35) 0%,
-    rgba(17, 18, 20, 0.25) 35%,
-    rgba(17, 18, 20, 0.92) 100%
+    rgba(17, 18, 20, 0.14) 0%,
+    rgba(17, 18, 20, 0.16) 48%,
+    rgba(17, 18, 20, 0.86) 100%
+  );
+  transition: background 180ms ease-out;
+}
+
+.faction-pillar.is-selected .faction-pillar-scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(17, 18, 20, 0.02) 0%,
+    rgba(17, 18, 20, 0.06) 58%,
+    rgba(17, 18, 20, 0.84) 100%
   );
 }
 
@@ -380,7 +405,9 @@
 .faction-pillar.is-selected {
   border-width: 2px;
   border-color: var(--pillar-color, var(--ink-primary));
-  box-shadow: inset 0 0 0 1px var(--pillar-color, var(--ink-primary));
+  box-shadow:
+    inset 0 0 0 1px var(--pillar-color, var(--ink-primary)),
+    0 0 24px -6px var(--pillar-color, rgba(236, 238, 240, 0.4));
 }
 
 .faction-pillar.is-selected .faction-pillar-emblem {
@@ -390,10 +417,11 @@
 .faction-pillar-name {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.2rem;
+  font-size: clamp(0.95rem, 1.45vw, 1.15rem);
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
 .faction-pillar-tag {
@@ -803,13 +831,13 @@
 }
 
 .legend-chip {
-  flex: 1 1 130px;
+  flex: 1 1 180px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   min-height: var(--tap-min);
-  padding: 8px 12px;
+  padding: 8px 10px;
   border: 1px solid var(--line-subtle);
   background: var(--bg-static);
   border-radius: var(--radius-sm);
@@ -825,16 +853,16 @@
 }
 
 .legend-chip-icon {
-  width: 26px;
-  height: 26px;
-  flex: 0 0 26px;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
 }
 
 .legend-chip-title {
   font-family: var(--font-display);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ink-primary);
 }

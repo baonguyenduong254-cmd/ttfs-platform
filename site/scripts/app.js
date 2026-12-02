@@ -358,12 +358,9 @@ function renderFactionsScene() {
     <section class="scene-factions" aria-label="Choose Your Faction">
       <header class="section-header">
         <div>
-          <span class="telemetry-kicker">BROADCAST SELECTOR // THE TWO FACES SKY</span>
+          <span class="telemetry-kicker">FROM THE GROUND TO THE DIVIDED SKY · FROM HORIZON TO ZENITH</span>
           <h1 class="section-title">Choose Your Faction</h1>
         </div>
-        <button type="button" class="btn btn-ghost" data-action="open-reader" data-chapter="${state.chapterId}">
-          READ NOVEL
-        </button>
       </header>
 
       <div class="faction-columns" role="radiogroup" aria-label="Available Factions">
@@ -418,7 +415,7 @@ function renderFactionsScene() {
             BACK
           </button>
           <button type="button" class="btn btn-primary" data-action="launch-trailer">
-            CONTINUE · 30S TRAILER
+            SELECT FACTION
           </button>
         </div>
       </div>
