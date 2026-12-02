@@ -14,7 +14,7 @@
   --line-subtle: rgba(236, 238, 240, 0.14);
   --line-strong: rgba(236, 238, 240, 0.34);
 
-  /* Canonical Faction Accents (Bầu Trời Hai Mặt — Dokutah W.S) */
+  /* Canonical Faction Accents (The Two Faces Sky — Dokutah W.S) */
   --nation: #e03a3e;
   --nation-dim: rgba(224, 58, 62, 0.24);
   --organization: #7366ff;
@@ -29,6 +29,10 @@
   /* Strictly 2 Font Families */
   --font-display: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;
   --font-body: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+
+  /* Interface motion */
+  --ttfs-quick: 150ms;
+  --ttfs-ease: cubic-bezier(0.2, 0, 0, 1);
 
   /* Spacing & Targets */
   --tap-min: 44px;

@@ -1,15 +1,15 @@
 {
   "project": "The Two Faces Sky (ttfs-platform)",
   "repository": "baonguyenduong254-cmd/ttfs-platform",
-  "siteVersion": "0.1.15",
-  "stage": "v0.1-all-3-factions-art-complete",
+  "siteVersion": "0.2.0",
+  "stage": "v0.2-terran-solar-techtree-arsenal-complete",
   "liveUrl": "local-preview-only",
-  "updatedAt": "2026-12-02T17:20:00+07:00",
+  "updatedAt": "2026-12-03T03:30:00+07:00",
   "githubBranch": "main",
   "verification": {
-    "domainAndAssetTests": "9/9 PASS (node --test site/tests/ttfs.test.mjs)",
-    "desktop1280": "PASS (All 3 superpower faction pillars complete: Sino-Viet N.A.T.I.O.N, neo-brutalist Wunderwaffe O.R.G.A.N.I.Z.A.T.I.O.N, US supercarrier/stealth U.N.I.T.E.D + bespoke HUD framing)",
-    "mobile390": "PASS (0 horizontal overflow, crisp illuminated pillar carousel, 0 console/network errors)"
+    "domainAndAssetTests": "16/16 PASS (node --test site/tests/ttfs.test.mjs)",
+    "desktop1280": "PASS (Terran Theater 18 cities + V-Source hovercards, 3D Solar Dominion with 8 planets & 3 faction flagships, 144-node Tech Tree across 3 factions, Special Forces showcase, Missions Operations tab, 126-item non-tank Arsenal across 5 categories, Markdown .md chapter importer)",
+    "mobile390": "PASS (0 horizontal overflow across Terran/Solar/TechTree, Missions, Arsenal; 0 console/network errors; 0 broken images)"
   },
-  "notes": "Completed all 3 faction visual identities by integrating the user's U.N.I.T.E.D nuclear supercarrier, Aegis pentagonal bastion, and B-2/F-22 stealth aerospace key art alongside clean HUD framing."
+  "notes": "Upgraded TTFS platform to V0.2 with Three.js 3D Solar Dominion, 18 signature cities with V-Source harvesting, 48x3 faction tech trees with custom SVG icons, Warframe-inspired exo-infantry & RA3 non-tank/non-missile/non-nuclear arsenal (30 units + 12 constructions per faction), Missions Command module, and .md Novel Reader importer."
 }

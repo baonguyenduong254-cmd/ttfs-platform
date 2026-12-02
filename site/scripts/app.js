@@ -1,69 +1,108 @@
-import { FACTIONS, TACTICAL_SECTORS, MISSIONS, CHARACTERS, ARSENAL, getFactionById } from '../data/world-data.js';
+import { FACTIONS, CHARACTERS, getFactionById } from '../data/world-data.js';
+import { CITIES, getCityById } from '../data/cities-data.js';
+import { SOLAR_PLANETS, SPACE_FLEETS, getPlanetById, getFleetById } from '../data/solar-data.js';
 import { CHAPTERS, getChapterById } from '../data/chapters.js';
 import { renderEmblem } from '../data/emblems.js';
 import { MAP_VIEWBOX, SPLIT_CUTS, WORLD_MAP_FEATURES, projectLonLat } from '../data/world-map-paths.js';
 import { mountThreeHero } from './three-hero.js';
 import { initTacticalCursor } from './cursor-fx.js';
+import { escapeHTML as escape, loadCustomChapters, renderImportDialog, renderMarkdown, wireImportDialog } from './md-importer.js';
 import {
-  animateEntryScene,
-  animateFactionsScene,
-  animateFactionSelectPulse,
-  animateTrailerBeat,
-  animateCommandScene,
-  animateReaderScene,
+  animateEntryScene, animateFactionsScene, animateFactionSelectPulse, animateTrailerBeat,
+  animateCommandScene, animateReaderScene, animateTechUnlock, transitionCommand, reducedMotion,
 } from './motion-fx.js';
 
-let cleanupThreeHero = null;
-const lastMotionView = {
-  scene: null,
-  factionId: null,
-  commandTab: null,
-  arsenalFilter: null,
-  chapterId: null,
-};
-
-function unmountThreeHero() {
-  if (cleanupThreeHero) {
-    cleanupThreeHero();
-    cleanupThreeHero = null;
-  }
-}
+import { renderTechIcon } from '../data/tech-icons.js';
+import { getTechTreeForFaction } from '../data/tech-tree-data.js';
+import { ARSENAL_CATEGORIES, ARSENAL_DATA, getSpecialUnits, getSpecialConstructions } from '../data/arsenal-data.js';
+import { MISSIONS_DATA } from '../data/missions-data.js';
 
 const STORAGE_PROGRESS_KEY = 'ttfs-reading-progress-v1';
-const STORAGE_STATIC_KEY = 'ttfs-crt-static-mode';
+const STORAGE_STATIC_KEY = 'ttfs-crt-static';
+const STORAGE_COMMAND_KEY = 'ttfs-command-progress-v1';
 const TRAILER_DURATION_MS = 30000;
-
+const STARTING_V_SOURCE = 120;
+const COMMAND_TABS = { map: 'Tactical Map', missions: 'Missions', arsenal: 'Arsenal', characters: 'Characters' };
+const ARSENAL_LABELS = {
+  infantry: 'Exo-Infantry', artillery: 'Artillery & Walkers', aircraft: 'Aircraft & Aerospace',
+  naval: 'Naval Fleet', constructions: 'Constructions',
+};
+const CATEGORY_IDS = Array.isArray(ARSENAL_CATEGORIES)
+  ? ARSENAL_CATEGORIES.map((category) => typeof category === 'string' ? category : category.id)
+  : Object.keys(ARSENAL_CATEGORIES);
 const appEl = document.getElementById('app');
 const mainEl = document.getElementById('main-content');
 const announcerEl = document.getElementById('scene-announcer');
 
+let cleanupThreeHero = null;
+let solar = null;
+let theaterRevision = 0;
+let techObserver = null;
+let frameObserver = null;
+let closeInspectorTimer = 0;
+let suppressInspectorFocus = false;
+let touchInspection = false;
+let inspected = null;
+let currentTransition = null;
+let navigationRevision = 0;
+const lastMotionView = {};
+const savedCommand = readStorage(STORAGE_COMMAND_KEY, {});
+const factionValues = (callback) => Object.fromEntries(FACTIONS.map(({ id }) => [id, callback(id)]));
 const state = {
-  scene: 'entry', // entry | factions | trailer | command | reader
-  factionId: 'nation',
+  scene: 'entry',
+  factionId: FACTIONS.some(({ id }) => savedCommand?.factionId === id) ? savedCommand.factionId : 'nation',
   hoveredFactionId: null,
-  commandTab: 'map', // map | arsenal | characters
-  arsenalFilter: 'all', // all | ground | air-naval | structures
-  mapLayer: 'surface', // surface | upperSky
-  selectedSectorId: 'india-partition',
-  selectedMissionId: MISSIONS.nation[0].id,
-  selectedCharacterId: CHARACTERS.nation[0].id,
+  commandTab: 'map',
+  arsenalFilter: 'infantry',
+  mapLayer: savedCommand?.mapLayer === 'solar' ? 'solar' : 'surface',
+  vSource: factionValues((id) => Number.isFinite(savedCommand?.vSource?.[id]) ? Math.max(0, savedCommand.vSource[id]) : STARTING_V_SOURCE),
+  unlockedTechs: factionValues((id) => new Set(Array.isArray(savedCommand?.unlockedTechs?.[id]) ? savedCommand.unlockedTechs[id] : [])),
+  harvested: factionValues((id) => new Set(Array.isArray(savedCommand?.harvested?.[id]) ? savedCommand.harvested[id] : [])),
   chapterId: CHAPTERS[0].id,
   fontSize: 17,
   crtMode: loadCrtMode(),
   trailer: {
-    playing: false,
-    elapsedMs: 0,
-    timerId: null,
-    lastTick: 0,
-    audioOn: false,
-    audioCtx: null,
-    gainNode: null,
+    playing: false, elapsedMs: 0, timerId: null, lastTick: 0, audioOn: false, audioCtx: null, gainNode: null,
   },
 };
 
+function unmountThreeHero() {
+  cleanupThreeHero?.();
+  cleanupThreeHero = null;
+}
+
+function readStorage(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+  catch { return fallback; }
+}
+
+function saveCommand() {
+  try {
+    localStorage.setItem(STORAGE_COMMAND_KEY, JSON.stringify({
+      factionId: state.factionId,
+      mapLayer: state.mapLayer,
+      vSource: state.vSource,
+      unlockedTechs: factionValues((id) => [...state.unlockedTechs[id]]),
+      harvested: factionValues((id) => [...state.harvested[id]]),
+    }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function chapterLibrary() {
+  const canonicalIds = new Set(CHAPTERS.map((chapter) => chapter.id));
+  return [...CHAPTERS, ...loadCustomChapters().filter((chapter) => !canonicalIds.has(chapter.id))];
+}
+
+function resolveChapter(id) {
+  return chapterLibrary().find((chapter) => chapter.id === id) || getChapterById(id);
+}
+
 function loadCrtMode() {
   try {
-    return localStorage.getItem(STORAGE_STATIC_KEY) || 'normal';
+    return localStorage.getItem(STORAGE_STATIC_KEY) || localStorage.getItem('ttfs-crt-static-mode') || 'normal';
   } catch {
     return 'normal';
   }
@@ -242,81 +281,68 @@ function updateTrailerDomInPlace() {
   if (headChanged) animateTrailerBeat(mainEl);
 }
 
-function syncFactionSelections(factionId, forceSector = false) {
-  const chars = CHARACTERS[factionId] || CHARACTERS.nation;
-  if (!chars.some((c) => c.id === state.selectedCharacterId)) {
-    state.selectedCharacterId = chars[0].id;
-  }
-  const fMissions = MISSIONS[factionId] || MISSIONS.nation;
-  if (!fMissions.some((m) => m.id === state.selectedMissionId)) {
-    state.selectedMissionId = fMissions[0].id;
-  }
-  if (forceSector) {
-    const matchingSector = TACTICAL_SECTORS.find((s) => s.controller === factionId);
-    if (matchingSector) {
-      state.selectedSectorId = matchingSector.id;
+
+function navigate(next, { updateHash = true, focus, after } = {}) {
+  const revision = ++navigationRevision;
+  const sceneChanged = Boolean(next.scene && next.scene !== state.scene);
+  const tabChanged = next.commandTab && next.commandTab !== state.commandTab;
+  const layerChanged = next.mapLayer && next.mapLayer !== state.mapLayer;
+  const sameCommand = state.scene === 'command' && (!next.scene || next.scene === 'command');
+  const layerOnly = sameCommand && layerChanged && !tabChanged && !next.factionId && !after;
+  const transitionType = sameCommand ? (tabChanged ? 'tab' : layerChanged ? 'layer' : null) : null;
+  currentTransition?.skipTransition();
+  currentTransition = null;
+
+  function update() {
+    if (revision !== navigationRevision) return;
+    if (state.scene === 'trailer' && sceneChanged) stopTrailerEngine();
+    Object.assign(state, next);
+    if (next.scene === 'reader') {
+      state.chapterId = resolveChapter(state.chapterId).id;
+      saveReadingProgress(state.chapterId);
     }
-  }
-}
+    if (next.factionId || layerChanged || (sceneChanged && state.scene === 'command')) saveCommand();
+    applyFactionTheme(state.factionId);
+    applyCrtBodyClass();
 
-function navigate(next, updateHash = true) {
-  const prevScene = state.scene;
-  const prevFaction = state.factionId;
-  if (prevScene === 'trailer' && next.scene !== 'trailer') {
-    stopTrailerEngine();
-  }
-  Object.assign(state, next);
-
-  if (next.factionId) {
-    syncFactionSelections(next.factionId, prevScene !== 'command' || prevFaction !== next.factionId);
-  }
-
-  applyFactionTheme(state.factionId);
-  applyCrtBodyClass();
-
-  if (updateHash) {
-    let hash = '#entry';
-    if (state.scene === 'factions') hash = '#factions';
-    else if (state.scene === 'trailer') hash = `#trailer/${state.factionId}`;
-    else if (state.scene === 'command') hash = `#command/${state.factionId}/${state.commandTab}`;
-    else if (state.scene === 'reader') hash = `#read/${state.chapterId}`;
-    if (window.location.hash !== hash) {
-      window.location.hash = hash;
+    if (updateHash) {
+      const hash = {
+        entry: '#entry', factions: '#factions', trailer: `#trailer/${state.factionId}`,
+        command: `#command/${state.factionId}/${state.commandTab}`, reader: `#read/${state.chapterId}`,
+      }[state.scene];
+      if (location.hash !== hash) history.pushState(null, '', hash);
     }
+    if (state.scene === 'trailer' && next.scene === 'trailer') startTrailerEngine(true);
+
+    if (layerOnly) replaceTheater();
+    else render({ deferCommandMotion: Boolean(transitionType) });
+    if (sceneChanged || tabChanged || (state.scene === 'reader' && next.chapterId)) window.scrollTo(0, 0);
+    if (sceneChanged && !reducedMotion()) triggerSyncTear();
   }
 
-  if (state.scene === 'trailer') {
-    startTrailerEngine(true);
-  }
-  if (state.scene === 'reader') {
-    saveReadingProgress(state.chapterId);
+  function finish() {
+    if (revision !== navigationRevision) return;
+    currentTransition = null;
+    if (transitionType) animateCommandScene(mainEl, state.commandTab, { layerOnly });
+    const focusTarget = focus ? mainEl.querySelector(focus) : sceneChanged ? mainEl : null;
+    focusTarget?.focus({ preventScroll: true });
+    after?.();
   }
 
-  render();
-  if (prevScene !== state.scene) {
-    triggerSyncTear();
-    mainEl.focus({ preventScroll: true });
-  }
+  currentTransition = transitionCommand(mainEl, transitionType, update, finish);
 }
 
 function parseHash() {
-  const raw = window.location.hash.replace(/^#/, '');
-  if (!raw || raw === 'entry') return { scene: 'entry' };
-  const parts = raw.split('/');
-  if (parts[0] === 'factions') return { scene: 'factions' };
-  if (parts[0] === 'trailer') {
-    const f = getFactionById(parts[1]).id;
-    return { scene: 'trailer', factionId: f };
+  const [scene, id, tab] = location.hash.slice(1).split('/');
+  if (scene === 'factions') return { scene };
+  if (scene === 'trailer') return { scene, factionId: getFactionById(id).id };
+  if (scene === 'command') {
+    return {
+      scene, factionId: getFactionById(id).id,
+      commandTab: Object.hasOwn(COMMAND_TABS, tab) ? tab : 'map',
+    };
   }
-  if (parts[0] === 'command') {
-    const f = getFactionById(parts[1]).id;
-    const tab = ['map', 'arsenal', 'characters'].includes(parts[2]) ? parts[2] : 'map';
-    return { scene: 'command', factionId: f, commandTab: tab };
-  }
-  if (parts[0] === 'read') {
-    const c = getChapterById(parts[1]).id;
-    return { scene: 'reader', chapterId: c };
-  }
+  if (scene === 'read') return { scene: 'reader', chapterId: resolveChapter(id).id };
   return { scene: 'entry' };
 }
 
@@ -563,763 +589,1134 @@ function renderTrailerScene() {
   announce(`${faction.name} 30 second briefing trailer playing`);
 }
 
-/* ============================================================
-   STAGE 4: COMMAND HUB (Full-Width War Room Map + Bottom Deck)
-   ============================================================ */
+
 function renderCommandScene() {
   const faction = getFactionById(state.factionId);
-
+  const module = {
+    map: renderTacticalMapView,
+    missions: renderMissionsView,
+    arsenal: renderArsenalView,
+    characters: renderCharactersView,
+  };
   mainEl.innerHTML = `
-    <section class="scene-command" aria-label="${faction.name} Command Hub">
+    <section class="scene-command" data-ui aria-label="${escape(faction.name)} Command Hub">
       <header class="command-header">
-        <button
-          type="button"
-          class="command-faction-switch"
-          data-action="cycle-faction"
-          title="Click emblem to switch faction"
-          aria-label="Switch faction. Current: ${faction.name}"
-        >
-          <span class="command-faction-emblem" style="color: ${faction.color}">
-            ${renderEmblem(faction.id)}
-          </span>
-          <span class="command-faction-name" style="color: ${faction.color}">${faction.name}</span>
-          <span class="command-cycle-hint" aria-hidden="true">⇄</span>
-        </button>
-
-        <nav class="command-tabs" aria-label="Command Modules">
-          <button type="button" class="command-tab ${state.commandTab === 'map' ? 'is-active' : ''}" data-action="switch-tab" data-tab="map">
-            Tactical Map
+        <div class="command-faction">
+          <button type="button" class="command-faction-switch" id="faction-switch" popovertarget="faction-options"
+            aria-label="Switch faction. Current faction ${escape(faction.name)}" aria-controls="faction-options">
+            <span class="command-faction-emblem" aria-hidden="true">${renderEmblem(faction.id)}</span>
+            <span class="command-faction-name">${escape(faction.name)}</span>
+            <svg class="command-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
           </button>
-          <button type="button" class="command-tab ${state.commandTab === 'arsenal' ? 'is-active' : ''}" data-action="switch-tab" data-tab="arsenal">
-            Arsenal
-          </button>
-          <button type="button" class="command-tab ${state.commandTab === 'characters' ? 'is-active' : ''}" data-action="switch-tab" data-tab="characters">
-            Characters
-          </button>
+          <div class="faction-options" id="faction-options" popover aria-label="Choose a faction">
+            ${FACTIONS.map((item) => `
+              <button type="button" class="faction-option" data-action="switch-faction" data-faction="${item.id}"
+                aria-pressed="${item.id === faction.id}">
+                <span style="color:${item.color}" aria-hidden="true">${renderEmblem(item.id)}</span>${escape(item.name)}
+              </button>`).join('')}
+          </div>
+        </div>
+        <nav class="command-tabs" aria-label="Command modules">
+          ${Object.entries(COMMAND_TABS).map(([id, label]) => `
+            <button type="button" class="command-tab ${id === state.commandTab ? 'is-active' : ''}"
+              data-action="switch-tab" data-tab="${id}" ${id === state.commandTab ? 'aria-current="page"' : ''}>${label}</button>`).join('')}
         </nav>
-
         <div class="command-actions">
-          <button type="button" class="btn btn-novel" data-action="open-reader" data-chapter="${state.chapterId}">
-            READ NOVEL
-          </button>
+          <button type="button" class="btn btn-novel" data-action="open-reader" data-chapter="${escape(state.chapterId)}">READ NOVEL</button>
         </div>
       </header>
-
-      ${state.commandTab === 'map' ? renderTacticalMapView() : ''}
-      ${state.commandTab === 'arsenal' ? renderArsenalView(faction) : ''}
-      ${state.commandTab === 'characters' ? renderCharactersView(faction) : ''}
-    </section>
-  `;
-  announce(`${faction.name} ${state.commandTab} module`);
+      <div class="command-module">${module[state.commandTab](faction)}</div>
+    </section>`;
+  announce(`${faction.name} · ${COMMAND_TABS[state.commandTab]}`);
+  if (state.commandTab === 'map') {
+    activateTheater();
+    connectTechBoard();
+    observeFrames();
+  }
 }
 
 function buildGraticuleLines() {
   const lines = [];
   for (let lon = -150; lon <= 150; lon += 30) {
-    const p = projectLonLat(lon, 0);
-    lines.push(`<line x1="${p.x}" y1="0" x2="${p.x}" y2="${MAP_VIEWBOX.height}" />`);
+    const { x } = projectLonLat(lon, 0);
+    lines.push(`<path d="M${x} 0V${MAP_VIEWBOX.height}"/>`);
   }
   for (let lat = -40; lat <= 60; lat += 20) {
-    const p = projectLonLat(0, lat);
-    lines.push(`<line x1="0" y1="${p.y}" x2="${MAP_VIEWBOX.width}" y2="${p.y}" />`);
+    const { y } = projectLonLat(0, lat);
+    lines.push(`<path d="M0 ${y}H${MAP_VIEWBOX.width}"/>`);
   }
   return lines.join('');
 }
 
-// Strategic War Room tactical arcs connecting key sectors (RA3 Uprising / COD style)
-const TACTICAL_ARCS = [
-  { from: 'siberian-east', to: 'india-partition', faction: 'nation', lift: 70 },
-  { from: 'australis-rim', to: 'india-partition', faction: 'nation', lift: 65 },
-  { from: 'euro-ural', to: 'mena-africa', faction: 'organization', lift: 45 },
-  { from: 'mena-africa', to: 'india-partition', faction: 'organization', lift: 65 },
-  { from: 'americas-north', to: 'americas-south', faction: 'united', lift: 60 },
-  { from: 'euro-ural', to: 'siberian-east', faction: 'conflict', lift: 75 },
+const GRATICULE_SVG = buildGraticuleLines();
+const FRAME_LINKS = [
+  ['theater', 'THEATER'], ['tech-tree', 'TECH TREE'], ['special-forces', 'SPECIAL FORCES'],
 ];
 
-function buildVectorArcsSvg(activeFactionId) {
-  const byId = new Map(TACTICAL_SECTORS.map((s) => [s.id, s]));
-  return TACTICAL_ARCS.map((arc) => {
-    const a = byId.get(arc.from);
-    const b = byId.get(arc.to);
-    if (!a || !b) return '';
-    const p1 = projectLonLat(a.lon, a.lat);
-    const p2 = projectLonLat(b.lon, b.lat);
-    const mx = ((p1.x + p2.x) / 2).toFixed(1);
-    const my = (Math.min(p1.y, p2.y) - arc.lift).toFixed(1);
-    const isActive = arc.faction === activeFactionId || arc.faction === 'conflict';
-    const cls = `map-vector-arc is-${arc.faction} ${isActive ? 'is-active' : ''}`;
-    return `<path class="${cls}" d="M${p1.x},${p1.y} Q${mx},${my} ${p2.x},${p2.y}" />`;
-  }).join('');
+function renderTacticalMapView(faction) {
+  return `
+    <nav class="frame-nav" aria-label="Tactical Map frames">
+      ${FRAME_LINKS.map(([id, label], index) => `
+        <button type="button" data-action="jump-frame" data-frame="${id}" ${index === 0 ? 'aria-current="location"' : ''}>${label}</button>`).join('')}
+    </nav>
+    <section id="theater" class="command-frame theater-frame" aria-labelledby="theater-heading">
+      ${renderTheater(faction)}
+    </section>
+    ${renderTechnology(faction)}
+    ${renderSpecialForces(faction)}
+    <aside class="field-inspector" id="field-inspector" role="region" aria-labelledby="inspector-heading" popover="hint"></aside>`;
 }
 
-const GRATICULE_SVG = buildGraticuleLines();
-const EQUATOR_Y = projectLonLat(0, 0).y;
-
-function renderTacticalMapView() {
-  const sector = TACTICAL_SECTORS.find((s) => s.id === state.selectedSectorId) || TACTICAL_SECTORS[0];
-  const layerData = sector[state.mapLayer];
-  const controllerFaction = getFactionById(sector.controller);
-  const activeFaction = getFactionById(state.factionId);
-  const factionMissions = MISSIONS[activeFaction.id] || [];
-  const activeMission = factionMissions.find((m) => m.id === state.selectedMissionId) || factionMissions[0];
-  const missionSector = TACTICAL_SECTORS.find((s) => s.id === activeMission?.sectorId);
-
+function renderTheater(faction) {
   return `
-    <div class="tactical-layout tactical-layout--warroom">
-      <!-- FULL-WIDTH VECTOR WAR ROOM MAP -->
-      <div class="map-frame">
-        <div class="map-toolbar">
-          <div class="map-uplink-status">
-            <span class="hud-led hud-led--blink" aria-hidden="true"></span>
-            <span class="telemetry-kicker">SAT-UPLINK // LIVE THEATER TRACKING</span>
-          </div>
-          <div class="layer-toggle-group" role="group" aria-label="Sky Layer Toggle">
-            <button
-              type="button"
-              class="btn ${state.mapLayer === 'surface' ? 'btn-primary' : 'btn-ghost'}"
-              data-action="set-map-layer"
-              data-layer="surface"
-            >
-              SURFACE THEATER
-            </button>
-            <button
-              type="button"
-              class="btn ${state.mapLayer === 'upperSky' ? 'btn-primary' : 'btn-ghost'}"
-              data-action="set-map-layer"
-              data-layer="upperSky"
-            >
-              UPPER SKY-RING
-            </button>
-          </div>
-        </div>
+    <div class="theater-toolbar">
+      <div class="theater-heading">
+        <h1 id="theater-heading">${state.mapLayer === 'surface' ? 'Terran Theater' : 'Solar Dominion'}</h1>
+        <span>${state.mapLayer === 'surface' ? `${CITIES.length} SIGNATURE CITIES` : `${SOLAR_PLANETS.length} PLANETS / ${SPACE_FLEETS.length} FLEETS`}</span>
+      </div>
+      <div class="theater-layers" role="group" aria-label="Theater layer">
+        ${['surface', 'solar'].map((layer) => `
+          <button type="button" class="btn ${state.mapLayer === layer ? 'btn-primary' : 'btn-ghost'}" data-action="set-map-layer"
+            data-layer="${layer}" aria-pressed="${state.mapLayer === layer}">${layer === 'surface' ? 'TERRAN THEATER' : 'SOLAR DOMINION'}</button>`).join('')}
+      </div>
+    </div>
+    <div class="theater-display" data-layer="${state.mapLayer}">
+      ${state.mapLayer === 'surface' ? renderSurface(faction) : renderSolar()}
+    </div>`;
+}
 
-        <div class="map-canvas map-canvas--vector" data-layer="${state.mapLayer}">
-          <svg
-            class="ttfs-vector-map"
-            viewBox="0 0 ${MAP_VIEWBOX.width} ${MAP_VIEWBOX.height}"
-            preserveAspectRatio="xMidYMid meet"
-            role="img"
-            aria-label="Vector geopolitical map of Earth showing N.A.T.I.O.N, O.R.G.A.N.I.Z.A.T.I.O.N, and U.N.I.T.E.D territories"
-          >
-            <defs>
-              <radialGradient id="ttfs-ocean-grad" cx="50%" cy="44%" r="68%">
-                <stop offset="0%" stop-color="#191c21" />
-                <stop offset="65%" stop-color="#121418" />
-                <stop offset="100%" stop-color="#0b0c0f" />
-              </radialGradient>
+function renderSurface(faction) {
+  const { width, height } = MAP_VIEWBOX;
+  const clip = (id, x, end) => `<clipPath id="${id}"><rect x="${x}" y="0" width="${end - x}" height="${height}"/></clipPath>`;
+  return `
+    <div class="surface-stage">
+      <div class="surface-projection" style="--map-ratio:${width} / ${height}">
+        <svg class="surface-atlas" viewBox="0 0 ${width} ${height}" role="img" aria-label="Earth map with faction territories and partition borders">
+          <defs>
+            ${clip('clip-rus-west', 0, SPLIT_CUTS.uralX)}
+            ${clip('clip-rus-east', SPLIT_CUTS.uralX, width)}
+            ${clip('clip-ind-west', 0, SPLIT_CUTS.indiaX)}
+            ${clip('clip-ind-east', SPLIT_CUTS.indiaX, width)}
+          </defs>
+          <g class="surface-graticule">${GRATICULE_SVG}</g>
+          <g class="surface-countries">
+            ${WORLD_MAP_FEATURES.map((feature) => `
+              <path class="surface-country region-${feature.faction} ${feature.faction === faction.id ? 'is-own' : ''}" d="${feature.d}"
+                ${feature.clipId ? `clip-path="url(#${feature.clipId})"` : ''}/>`).join('')}
+          </g>
+          <g class="surface-seams">
+            <path d="M${SPLIT_CUTS.uralX} ${SPLIT_CUTS.uralTopY}V${SPLIT_CUTS.uralBotY}"/>
+            <path d="M${SPLIT_CUTS.indiaX} ${SPLIT_CUTS.indiaTopY}V${SPLIT_CUTS.indiaBotY}"/>
+          </g>
+        </svg>
+        ${CITIES.map((city) => `
+          <button type="button" class="city-pin ${canHarvest('city', city) ? 'is-ready' : ''}"
+            style="left: ${city.x}%; top: ${city.y}%; --pin-color: ${getFactionById(city.faction).color}"
+            data-action="inspect-city" data-city="${city.id}" aria-expanded="false" aria-controls="field-inspector"
+            aria-label="${escape(city.name)}${canHarvest('city', city) ? ', V-Source ready' : ''}">
+            <span class="city-pin-core" aria-hidden="true"></span><span class="city-pin-label" aria-hidden="true">${escape(city.name)}</span>
+          </button>`).join('')}
+      </div>
+    </div>
+    <div class="theater-footer">
+      <label for="city-target">City index</label>
+      <select class="field-select" id="city-target" data-action="select-city">
+        <option value="">Select a signature city</option>
+        ${FACTIONS.map((item) => `<optgroup label="${escape(item.name)}">${CITIES.filter((city) => city.faction === item.id)
+          .map((city) => `<option value="${city.id}">${escape(city.name)}</option>`).join('')}</optgroup>`).join('')}
+      </select>
+      <span class="theater-footer-note"><i aria-hidden="true"></i> V-Source available</span>
+    </div>`;
+}
 
-              <linearGradient id="ttfs-fill-nation" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#8b262c" />
-                <stop offset="100%" stop-color="#5a181d" />
-              </linearGradient>
+function renderSolar() {
+  return `
+    <div class="solar-stage">
+      <div class="solar-canvas-host" aria-label="Interactive three-dimensional solar system"></div>
+      <p class="solar-notice" role="status">Loading the solar system…</p>
+      <div class="solar-controls" aria-label="Solar camera and orbit controls">
+        <button type="button" class="btn btn-ghost" data-action="solar-play" disabled>${reducedMotion() ? 'Play Orbits' : 'Pause Orbits'}</button>
+        <button type="button" class="btn btn-ghost" data-action="solar-reset" disabled>Reset Camera</button>
+      </div>
+    </div>
+    <div class="solar-targets" role="group" aria-label="Quick Target Selector">
+      <span>Quick targets</span>
+      ${[{ id: 'sun', name: 'Sun', type: 'sun' },
+        ...SOLAR_PLANETS.map((planet) => ({ ...planet, type: 'planet' })),
+        ...SPACE_FLEETS.map((fleet) => ({ ...fleet, type: 'fleet' }))].map(({ type, id, name, faction }) => `
+          <button type="button" class="solar-target" data-action="solar-target" data-type="${type}" data-target="${id}"
+            aria-expanded="false" aria-controls="field-inspector" aria-label="${escape(name)}">
+            ${escape(faction ? getFactionById(faction).shortName + ' Fleet' : name)}
+          </button>`).join('')}
+    </div>`;
+}
 
-              <linearGradient id="ttfs-fill-organization" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#4e43a8" />
-                <stop offset="100%" stop-color="#2e276b" />
-              </linearGradient>
+function closeTheater() {
+  theaterRevision += 1;
+  solar?.dispose();
+  solar = null;
+}
 
-              <linearGradient id="ttfs-fill-united" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#9e762c" />
-                <stop offset="100%" stop-color="#664b1a" />
-              </linearGradient>
+function activateTheater() {
+  const host = mainEl.querySelector('.solar-canvas-host');
+  if (!host) return;
+  const revision = ++theaterRevision;
+  const notice = mainEl.querySelector('.solar-notice');
+  const play = mainEl.querySelector('[data-action="solar-play"]');
+  const reset = mainEl.querySelector('[data-action="solar-reset"]');
+  const init = async () => {
+    try {
+      const { mountSolarSystem } = await import('./solar-three.js');
+      if (revision !== theaterRevision || !host.isConnected) return;
+      solar = mountSolarSystem(host, {
+        planets: SOLAR_PLANETS, fleets: SPACE_FLEETS, onTarget: inspectSolarTarget,
+      });
+    } catch {
+      if (revision !== theaterRevision) return;
+    }
+    if (!solar) {
+      notice.textContent = '3D view unavailable. Use Quick Targets to inspect planets and fleets.';
+      return;
+    }
+    notice.hidden = true;
+    play.disabled = false;
+    reset.disabled = false;
+    play.textContent = solar.paused ? 'Play Orbits' : 'Pause Orbits';
+    host.addEventListener('solar-playback', ({ detail }) => {
+      play.textContent = detail.paused ? 'Play Orbits' : 'Pause Orbits';
+    });
+    const active = mainEl.querySelector('.solar-target[aria-expanded="true"]');
+    if (active) solar.focus(active.dataset.target);
+  };
+  requestAnimationFrame(() => { if (revision === theaterRevision) void init(); });
+}
 
-              <clipPath id="clip-rus-west">
-                <rect x="120" y="0" width="${(SPLIT_CUTS.uralX - 120).toFixed(1)}" height="${MAP_VIEWBOX.height}" />
-              </clipPath>
-              <clipPath id="clip-rus-east">
-                <rect x="0" y="0" width="120" height="${MAP_VIEWBOX.height}" />
-                <rect x="${SPLIT_CUTS.uralX}" y="0" width="${(MAP_VIEWBOX.width - SPLIT_CUTS.uralX).toFixed(1)}" height="${MAP_VIEWBOX.height}" />
-              </clipPath>
-              <clipPath id="clip-ind-west">
-                <rect x="0" y="0" width="${SPLIT_CUTS.indiaX}" height="${MAP_VIEWBOX.height}" />
-              </clipPath>
-              <clipPath id="clip-ind-east">
-                <rect x="${SPLIT_CUTS.indiaX}" y="0" width="${(MAP_VIEWBOX.width - SPLIT_CUTS.indiaX).toFixed(1)}" height="${MAP_VIEWBOX.height}" />
-              </clipPath>
-            </defs>
+function replaceTheater() {
+  closeInspector();
+  closeTheater();
+  mainEl.querySelector('#theater').innerHTML = renderTheater(getFactionById(state.factionId));
+  activateTheater();
+  announce(state.mapLayer === 'surface' ? 'Terran Theater' : 'Solar Dominion');
+}
 
-            <rect width="${MAP_VIEWBOX.width}" height="${MAP_VIEWBOX.height}" fill="url(#ttfs-ocean-grad)" />
+function jumpToFrame(id, focus = true) {
+  const target = document.getElementById(id);
+  if (!target) return;
+  target.scrollIntoView({ behavior: reducedMotion() ? 'instant' : 'smooth', block: 'start' });
+  if (focus) {
+    const heading = target.querySelector('h1, h2');
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+  }
+}
 
-            <g class="map-graticule" stroke="rgba(236, 238, 240, 0.06)" stroke-width="1">
-              ${GRATICULE_SVG}
-            </g>
+function observeFrames() {
+  const sections = FRAME_LINKS.map(([id]) => document.getElementById(id));
+  frameObserver = new IntersectionObserver(() => {
+    const offset = mainEl.querySelector('.frame-nav').getBoundingClientRect().bottom + 36;
+    const visible = sections.findLast((section) => section.getBoundingClientRect().top <= offset) || sections[0];
+    mainEl.querySelectorAll('.frame-nav button').forEach((button) => {
+      if (button.dataset.frame === visible.id) button.setAttribute('aria-current', 'location');
+      else button.removeAttribute('aria-current');
+    });
+  }, { rootMargin: '-18% 0px -60% 0px' });
+  for (const section of sections) frameObserver.observe(section);
+}
 
-            <g class="map-countries-layer">
-              ${WORLD_MAP_FEATURES.map((feat) => {
-                const isOwn = feat.faction === activeFaction.id;
-                const clipAttr = feat.clipId ? `clip-path="url(#${feat.clipId})"` : '';
-                return `<path
-                  class="map-country is-${feat.faction} ${isOwn ? 'is-own' : ''}"
-                  d="${feat.d}"
-                  ${clipAttr}
-                  data-action="focus-faction-territory"
-                  data-faction="${feat.faction}"
-                ><title>${feat.name}</title></path>`;
-              }).join('')}
-            </g>
+function listValues(items) {
+  return Array.isArray(items) ? items : items == null ? [] : [items];
+}
 
-            <!-- Strategic Animated Vector Strike & Supply Arcs -->
-            <g class="map-vector-arcs" pointer-events="none">
-              ${buildVectorArcsSvg(activeFaction.id)}
-            </g>
+function valueLabel(item) {
+  if (!item || typeof item !== 'object') return String(item ?? '');
+  return [item.label || item.name, item.value ?? item.bonus ?? item.description].filter((value) => value != null).join(' · ');
+}
 
-            <!-- Blinking / Marching Partition Seams: 60.0E Urals & 78.5E Mid-India -->
-            <g class="map-partition-seams" pointer-events="none">
-              <line
-                class="partition-seam-pulse"
-                x1="${SPLIT_CUTS.uralX}"
-                y1="${SPLIT_CUTS.uralTopY}"
-                x2="${SPLIT_CUTS.uralX}"
-                y2="${SPLIT_CUTS.uralBotY}"
-                stroke="#eceef0"
-                stroke-width="2.6"
-                stroke-dasharray="7 5"
-              />
-              <line
-                class="partition-seam-pulse"
-                x1="${SPLIT_CUTS.indiaX}"
-                y1="${SPLIT_CUTS.indiaTopY}"
-                x2="${SPLIT_CUTS.indiaX}"
-                y2="${SPLIT_CUTS.indiaBotY}"
-                stroke="#eceef0"
-                stroke-width="2.6"
-                stroke-dasharray="7 5"
-              />
-              <line
-                x1="0"
-                y1="${EQUATOR_Y}"
-                x2="${MAP_VIEWBOX.width}"
-                y2="${EQUATOR_Y}"
-                stroke="${state.mapLayer === 'upperSky' ? 'rgba(115,102,255,0.78)' : 'rgba(236,238,240,0.18)'}"
-                stroke-width="${state.mapLayer === 'upperSky' ? '2.6' : '1'}"
-                stroke-dasharray="10 6"
-              />
-            </g>
-          </svg>
+function techTree() {
+  return getTechTreeForFaction(state.factionId) || { branches: [], nodes: [] };
+}
 
-          <!-- Sweeping Satellite Recon Beam -->
-          <div class="map-radar-sweep" aria-hidden="true"></div>
+function techName(value, tree = techTree()) {
+  const id = typeof value === 'object' && value ? value.id : value;
+  return tree.nodes.find((node) => node.id === id)?.name || valueLabel(value);
+}
 
-          <!-- Call of Duty / RA3 Uprising Corner HUD Reticle Brackets -->
-          <div class="hud-corner hud-corner--tl" aria-hidden="true"><span>SAT-04 // RECON</span></div>
-          <div class="hud-corner hud-corner--tr" aria-hidden="true"><span>LOCK: ${sector.coords}</span></div>
-          <div class="hud-corner hud-corner--bl" aria-hidden="true"><span>ORBITAL LAYER: ${state.mapLayer === 'surface' ? '01' : '02'}</span></div>
-          <div class="hud-corner hud-corner--br" aria-hidden="true"><span>LIVE TELEMETRY</span></div>
+function techState(node) {
+  const unlocked = state.unlockedTechs[state.factionId];
+  if (unlocked.has(node.id)) return 'researched';
+  if (!listValues(node.requires).every((id) => unlocked.has(id))) return 'locked';
+  if (state.vSource[state.factionId] < node.cost) return 'unfunded';
+  return 'ready';
+}
 
-          ${TACTICAL_SECTORS.map((sec) => {
-            const secFaction = getFactionById(sec.controller);
-            const isSel = sec.id === sector.id;
-            return `
-              <button
-                type="button"
-                class="map-pin ${isSel ? 'is-selected' : ''}"
-                style="left: ${sec.x}%; top: ${sec.y}%; --pin-color: ${secFaction.color}"
-                data-action="select-sector"
-                data-sector="${sec.id}"
-                aria-label="Inspect ${sec.name}"
-              >
-                <span class="map-pin-pulse" aria-hidden="true"></span>
-                ${isSel ? '<span class="map-pin-reticle" aria-hidden="true"></span>' : ''}
-                <span class="map-pin-core"></span>
-                <span class="map-pin-tag ${sec.y > 66 ? 'map-pin-tag--above' : ''}">${sec.name}</span>
-              </button>
-            `;
-          }).join('')}
-        </div>
+const TECH_STATUS = { researched: 'Researched', locked: 'Prerequisites required', unfunded: 'Insufficient V-Source', ready: 'Ready to research' };
 
-        <div class="map-legend" role="group" aria-label="Faction Filter">
-          ${FACTIONS.map((f) => `
-            <button
-              type="button"
-              class="legend-chip ${activeFaction.id === f.id ? 'is-active' : ''}"
-              style="--chip-color: ${f.color}"
-              data-action="focus-faction-territory"
-              data-faction="${f.id}"
-            >
-              <span class="legend-chip-icon" style="color: ${f.color}">
-                ${renderEmblem(f.id)}
-              </span>
-              <span class="legend-chip-title" style="color: ${f.color}">${f.name}</span>
-            </button>
-          `).join('')}
+function techTelemetry(faction, tree = techTree()) {
+  const researched = tree.nodes.filter((node) => state.unlockedTechs[faction.id].has(node.id));
+  const traits = researched.map((node) => valueLabel(node.trait)).filter(Boolean);
+  const ready = [...CITIES.filter((site) => canHarvest('city', site)), ...SOLAR_PLANETS.filter((site) => canHarvest('planet', site))];
+  return {
+    balance: state.vSource[faction.id].toLocaleString('en-US'),
+    count: `${researched.length} / ${tree.nodes.length}`,
+    traits,
+    collect: ready.reduce((sum, site) => sum + site.vSourceYield, 0),
+    hasResearch: researched.length > 0,
+  };
+}
+
+function traitSummary(traits) {
+  return traits.length ? `<ul>${traits.map((trait) => `<li>${escape(trait)}</li>`).join('')}</ul>` :
+    '<p>Research a technology to activate its trait.</p>';
+}
+
+function renderTechnology(faction) {
+  const tree = techTree();
+  const data = techTelemetry(faction, tree);
+  return `
+    <section class="command-frame technology-frame" id="tech-tree" aria-labelledby="tech-heading">
+      <div class="frame-heading">
+        <h2 id="tech-heading">Technology Tree</h2>
+        <p>Research prerequisites to advance through each branch.</p>
+      </div>
+      <div class="tech-telemetry">
+        <dl class="telemetry-values">
+          <div><dt>V-SRC</dt><dd class="v-source-balance" data-tech-balance>${data.balance}</dd></div>
+          <div><dt>Researched</dt><dd data-tech-count>${data.count}</dd></div>
+        </dl>
+        <details class="active-traits">
+          <summary>Active traits <span data-trait-count>${data.traits.length}</span></summary>
+          <div data-active-traits>${traitSummary(data.traits)}</div>
+        </details>
+        <div class="tech-tools">
+          <button type="button" class="btn btn-ghost" data-action="collect-ready" ${data.collect ? '' : 'disabled'}>
+            COLLECT ALL READY <span data-collect-total>${data.collect ? `+${data.collect}` : ''}</span>
+          </button>
+          <button type="button" class="btn btn-ghost" data-action="reset-tree" ${data.hasResearch ? '' : 'disabled'}>+ RESET TREE</button>
         </div>
       </div>
-
-      <!-- UNIFIED BOTTOM MISSION & SECTOR COMMAND DECK (RA3 Uprising / COD War Room) -->
-      <section class="command-bottom-deck" aria-label="Sector Telemetry and Active Missions">
-        <div class="deck-panel deck-panel--telemetry" id="sector-telemetry">
-          <div class="deck-panel-head">
-            <span class="telemetry-kicker" style="color: ${controllerFaction.color}">
-              <span class="hud-led hud-led--blink" style="--led-color: ${controllerFaction.color}" aria-hidden="true"></span>
-              ${state.mapLayer === 'surface' ? 'FACE 01 // SURFACE TELEMETRY' : 'FACE 02 // UPPER SKY TELEMETRY'}
-            </span>
-            <span class="telemetry-kicker tabular">${sector.coords}</span>
-          </div>
-
-          <h2 class="deck-sector-title">
-            ${sector.name}<span class="hud-cursor" aria-hidden="true"></span>
-          </h2>
-
-          <dl class="dossier-kv">
-            <div>
-              <dt>Controlling Bloc</dt>
-              <dd style="color: ${controllerFaction.color}">${controllerFaction.name}</dd>
+      <div class="tech-board">
+        <svg class="tech-connectors" aria-hidden="true"></svg>
+        ${tree.branches.length ? '' : '<p class="archive-empty">Technology records are unavailable in this preview.</p>'}
+        ${tree.branches.map((branch) => {
+          const nodes = tree.nodes.filter((node) => node.branchId === branch.id);
+          const tiers = [...new Set(nodes.map(({ tier }) => tier))].sort((a, b) => a - b);
+          const slots = [...new Set(nodes.map(({ slot }) => slot))].sort((a, b) => a - b);
+          return `<section class="tech-branch" aria-labelledby="branch-${escape(branch.id)}">
+            <header><h3 id="branch-${escape(branch.id)}">${escape(branch.name)}</h3><p>${escape(branch.subtitle)}</p></header>
+            <div class="tech-grid">
+              ${tiers.map((tier, index) => `<span class="tech-tier" style="--tier:${index + 1}" aria-hidden="true">Tier ${tier}</span>`).join('')}
+              ${[...nodes].sort((a, b) => a.tier - b.tier || a.slot - b.slot).map((node) => {
+                const status = techState(node);
+                return `<button type="button" class="tech-node" style="--tier:${tiers.indexOf(node.tier) + 1};--slot:${slots.indexOf(node.slot) + 1}"
+                  data-action="research-tech" data-tech="${escape(node.id)}" data-tech-state="${status}"
+                  aria-expanded="false" aria-controls="field-inspector" aria-label="${escape(node.name)}, ${TECH_STATUS[status]}">
+                  <span class="tech-icon" aria-hidden="true">${renderTechIcon(node.iconId)}</span>
+                  <strong>${escape(node.name)}</strong>
+                  <span class="tech-cost" data-tech-cost>${status === 'researched' ? 'Researched' : `${node.cost} V-SRC`}</span>
+                </button>`;
+              }).join('')}
             </div>
-            <div>
-              <dt>Altitude Band</dt>
-              <dd>${layerData.altitude}</dd>
-            </div>
-            <div>
-              <dt>Sector Status</dt>
-              <dd>${layerData.status}</dd>
-            </div>
-          </dl>
-
-          <p class="card-copy">${layerData.brief}</p>
-
-          <div class="card-actions">
-            <button type="button" class="btn btn-novel" data-action="open-reader" data-chapter="${sector.id === 'india-partition' ? 'ch-01' : 'prologue'}">
-              READ LINKED STORY
-            </button>
-          </div>
-        </div>
-
-        <div class="deck-panel deck-panel--missions" id="mission-deck">
-          <div class="deck-panel-head">
-            <span class="telemetry-kicker" style="color: ${activeFaction.color}">
-              <span class="hud-led hud-led--blink" style="--led-color: ${activeFaction.color}" aria-hidden="true"></span>
-              CAMPAIGN MISSIONS // ${activeFaction.name}
-            </span>
-            <span class="telemetry-kicker tabular">${factionMissions.length} ACTIVE FILES</span>
-          </div>
-
-          <div class="mission-selector-list" role="radiogroup" aria-label="${activeFaction.name} Operations">
-            ${factionMissions
-              .map((m) => {
-                const isSel = activeMission && m.id === activeMission.id;
-                const statusClass = m.status.toLowerCase();
-                return `
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked="${isSel}"
-                    class="mission-row ${isSel ? 'is-selected' : ''}"
-                    data-action="select-mission"
-                    data-mission="${m.id}"
-                  >
-                    <span class="mission-row-code tabular">${m.code}</span>
-                    <span class="mission-row-title">${m.title}</span>
-                    <span class="mission-status-badge is-${statusClass}">
-                      <span class="hud-led ${m.status === 'ACTIVE' ? 'hud-led--blink' : ''}" aria-hidden="true"></span>
-                      ${m.status}
-                    </span>
-                  </button>
-                `;
-              })
-              .join('')}
-          </div>
-
-          ${
-            activeMission
-              ? `
-                <div class="mission-brief-box">
-                  <div class="mission-brief-meta">
-                    <span class="telemetry-kicker tabular">${activeMission.code} // TARGET: ${missionSector ? missionSector.name : 'THEATER'}</span>
-                  </div>
-                  <p class="mission-objective"><strong>Objective:</strong> ${activeMission.objective}</p>
-                  <p class="card-copy">${activeMission.brief}</p>
-                  <div class="card-actions">
-                    <button type="button" class="btn btn-accent" data-action="open-reader" data-chapter="${activeMission.chapterId}">
-                      OPEN MISSION CHAPTER
-                    </button>
-                  </div>
-                </div>
-              `
-              : ''
-          }
-        </div>
-      </section>
-    </div>
-  `;
+          </section>`;
+        }).join('')}
+      </div>
+    </section>`;
 }
 
-function renderArsenalGlyph(glyph) {
-  if (glyph === 'armor') {
-    return `<svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="16" width="36" height="10" rx="3"/><path d="M12 16 L16 9 H30 L34 16 M30 12 H46"/></svg>`;
-  }
-  if (glyph === 'infantry') {
-    return `<svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="24" cy="8" r="4"/><path d="M14 28 L18 15 H30 L34 28 M24 15 V28 M18 20 L38 14"/></svg>`;
-  }
-  if (glyph === 'air') {
-    return `<svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M24 4 L42 22 L28 19 L24 28 L20 19 L6 22 Z"/></svg>`;
-  }
-  if (glyph === 'naval') {
-    return `<svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20 H44 L38 28 H10 Z M16 20 V11 H32 V20 M24 11 V5"/></svg>`;
-  }
-  return `<svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 28 V14 L16 8 H32 L40 14 V28 H8 Z M18 28 V18 H30 V28 M24 8 V3"/></svg>`;
+function connectTechBoard() {
+  const board = mainEl.querySelector('.tech-board');
+  if (!board) return;
+  techObserver = new ResizeObserver(drawTechConnectors);
+  techObserver.observe(board);
 }
 
-const ARSENAL_FILTERS = [
-  { id: 'all', label: 'All Assets' },
-  { id: 'ground', label: 'Ground Units' },
-  { id: 'air-naval', label: 'Air & Naval' },
-  { id: 'structures', label: 'Structures' },
-];
+function drawTechConnectors() {
+  const board = mainEl.querySelector('.tech-board');
+  if (!board) return;
+  const svg = board.querySelector('.tech-connectors');
+  const rect = board.getBoundingClientRect();
+  const vertical = matchMedia('(max-width: 620px)').matches;
+  const buttons = new Map([...board.querySelectorAll('[data-tech]')].map((button) => [button.dataset.tech, button]));
+  const edges = [];
+  for (const node of techTree().nodes) {
+    const target = buttons.get(node.id)?.getBoundingClientRect();
+    if (!target) continue;
+    for (const required of listValues(node.requires)) {
+      const source = buttons.get(required)?.getBoundingClientRect();
+      if (!source) continue;
+      const crossesBranch = buttons.get(required).closest('.tech-branch') !== buttons.get(node.id).closest('.tech-branch');
+      const down = vertical || crossesBranch;
+      const sx = (down ? source.left + source.width / 2 : source.right) - rect.left;
+      const sy = (down ? source.bottom : source.top + source.height / 2) - rect.top;
+      const tx = (down ? target.left + target.width / 2 : target.left) - rect.left;
+      const ty = (down ? target.top : target.top + target.height / 2) - rect.top;
+      const mx = (sx + tx) / 2;
+      const my = (sy + ty) / 2;
+      const path = down ? `M${sx} ${sy}V${my}H${tx}V${ty}` : `M${sx} ${sy}H${mx}V${ty}H${tx}`;
+      const active = state.unlockedTechs[state.factionId].has(required);
+      edges.push(`<path class="${active ? 'is-conducting' : ''}" d="${path}"/>`);
+    }
+  }
+  svg.setAttribute('viewBox', `0 0 ${rect.width} ${rect.height}`);
+  svg.innerHTML = edges.join('');
+}
 
-const ARSENAL_CATEGORY_LABEL = {
-  ground: 'GROUND UNIT',
-  'air-naval': 'AIR & NAVAL',
-  structures: 'STRUCTURE',
+function refreshResearch() {
+  const section = mainEl.querySelector('#tech-tree');
+  if (!section) return;
+  const faction = getFactionById(state.factionId);
+  const tree = techTree();
+  const data = techTelemetry(faction, tree);
+  section.querySelector('[data-tech-balance]').textContent = data.balance;
+  section.querySelector('[data-tech-count]').textContent = data.count;
+  section.querySelector('[data-trait-count]').textContent = data.traits.length;
+  section.querySelector('[data-active-traits]').innerHTML = traitSummary(data.traits);
+  const collect = section.querySelector('[data-action="collect-ready"]');
+  collect.disabled = !data.collect;
+  collect.querySelector('[data-collect-total]').textContent = data.collect ? `+${data.collect}` : '';
+  section.querySelector('[data-action="reset-tree"]').disabled = !data.hasResearch;
+  const byId = new Map(tree.nodes.map((node) => [node.id, node]));
+  for (const button of section.querySelectorAll('[data-tech]')) {
+    const node = byId.get(button.dataset.tech);
+    const status = techState(node);
+    button.dataset.techState = status;
+    button.setAttribute('aria-label', `${node.name}, ${TECH_STATUS[status]}`);
+    button.querySelector('[data-tech-cost]').textContent = status === 'researched' ? 'Researched' : `${node.cost} V-SRC`;
+  }
+  drawTechConnectors();
+}
+
+function canHarvest(type, site) {
+  return site.vSourceYield > 0 && !state.harvested[state.factionId].has(`${type}:${site.id}`);
+}
+
+function harvest(sites) {
+  const faction = state.factionId;
+  let total = 0;
+  for (const [type, site] of sites) {
+    if (!site || !canHarvest(type, site)) continue;
+    state.harvested[faction].add(`${type}:${site.id}`);
+    total += site.vSourceYield;
+  }
+  if (!total) return;
+  state.vSource[faction] += total;
+  const saved = saveCommand();
+  for (const pin of mainEl.querySelectorAll('.city-pin.is-ready')) {
+    const city = getCityById(pin.dataset.city);
+    if (canHarvest('city', city)) continue;
+    pin.classList.remove('is-ready');
+    pin.setAttribute('aria-label', city.name);
+  }
+  refreshResearch();
+  refreshInspector('[data-action="close-inspector"]');
+  announce(`Collected ${total} V-SRC. Balance ${state.vSource[faction]}.${saved ? '' : ' Browser storage is unavailable.'}`);
+}
+
+function research(node, button) {
+  const faction = state.factionId;
+  state.unlockedTechs[faction].add(node.id);
+  state.vSource[faction] -= node.cost;
+  const saved = saveCommand();
+  refreshResearch();
+  refreshInspector();
+  animateTechUnlock(button);
+  announce(`Researched ${node.name}. Balance ${state.vSource[faction]} V-SRC.${saved ? '' : ' Browser storage is unavailable.'}`);
+}
+
+function resetTree() {
+  const faction = state.factionId;
+  const researched = techTree().nodes.filter((node) => state.unlockedTechs[faction].has(node.id));
+  if (!researched.length) return;
+  const refund = researched.reduce((sum, node) => sum + node.cost, 0);
+  state.vSource[faction] += refund;
+  state.unlockedTechs[faction].clear();
+  const saved = saveCommand();
+  refreshResearch();
+  refreshInspector();
+  mainEl.querySelector('.active-traits summary')?.focus({ preventScroll: true });
+  announce(`Technology tree reset. Refunded ${refund} V-SRC.${saved ? '' : ' Browser storage is unavailable.'}`);
+}
+
+const INSPECTORS = {
+  city: getCityById,
+  planet: getPlanetById,
+  fleet: getFleetById,
+  tech: (id) => techTree().nodes.find((node) => node.id === id),
+  sun: () => ({ name: 'Sun', summary: 'The central star and reference point for all Solar Dominion orbits.' }),
 };
 
-function renderArsenalView(faction) {
-  const allItems = ARSENAL[faction.id] || [];
-  const filtered =
-    state.arsenalFilter === 'all'
-      ? allItems
-      : allItems.filter((item) => item.category === state.arsenalFilter);
+function factionBadge(id) {
+  const faction = FACTIONS.find((item) => item.id === id);
+  return `<span class="field-badge"${faction ? ` style="--badge-color:${faction.color}"` : ''}>${escape(faction?.name || 'Contested')}</span>`;
+}
 
+function media(image, name) {
+  return image ? `<img class="field-art" src="${escape(image)}" alt="${escape(name)}" loading="lazy" decoding="async">` : '';
+}
+
+function metrics(entries) {
+  return `<dl class="field-metrics">${entries.filter(([, value]) => value != null).map(([label, value]) =>
+    `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`;
+}
+
+function publicOrder(site) {
+  const value = Math.min(100, Math.max(0, Number(site.publicOrder) || 0));
+  return `<div class="public-order">
+    <span>Public Order</span><strong>${value} / 100 · ${escape(site.publicOrderLabel)}</strong>
+    <meter min="0" max="100" value="${value}" aria-label="Public Order">${value}%</meter>
+  </div>`;
+}
+
+function traitsList(title, entries) {
+  if (!entries.length) return '';
+  return `<section class="field-traits"><h3>${escape(title)}</h3><ul>${entries.map((entry) => `
+    <li>${typeof entry === 'object' && entry ? `<strong>${escape(entry.label || entry.name)}</strong><span>${escape(entry.value ?? entry.bonus ?? entry.description)}</span>` : escape(entry)}</li>`).join('')}</ul></section>`;
+}
+
+function chapterButton(id, label) {
+  return id ? `<button type="button" class="btn btn-ghost" data-action="open-reader" data-chapter="${escape(id)}">${label}</button>` : '';
+}
+
+function harvestButton(type, site) {
+  if (!(site.vSourceYield > 0)) return '';
+  return canHarvest(type, site)
+    ? `<button type="button" class="btn btn-primary" data-action="harvest" data-type="${type}" data-id="${escape(site.id)}">HARVEST +${site.vSourceYield} V-SRC</button>`
+    : '<span class="field-badge">V-SOURCE COLLECTED</span>';
+}
+
+function inspectorMarkup(type, data) {
+  let subtitle = '';
+  let badge = '';
+  let detail = '';
+  let actions = '';
+  if (type === 'city') {
+    subtitle = `${data.countryRegion} · ${data.coords}`;
+    badge = factionBadge(data.faction);
+    detail = `${metrics([['Population', data.population], ['GDP Index', data.gdpIndex], ['Defense Rating', data.defenseRating]])}
+      ${publicOrder(data)}${traitsList('City traits', listValues(data.traits))}<p>${escape(data.brief)}</p>`;
+    actions = harvestButton(type, data) + chapterButton(data.linkedChapterId, 'READ DOSSIER');
+  } else if (type === 'planet') {
+    subtitle = data.orbitLabel;
+    badge = factionBadge(data.controller);
+    detail = `${metrics([['Population', data.population]])}${publicOrder(data)}
+      ${traitsList('Tech-linked traits', listValues(data.techTraits))}<p>${escape(data.summary)}</p>`;
+    actions = harvestButton(type, data);
+  } else if (type === 'fleet') {
+    subtitle = `${data.flagship} · ${data.shipClass}`;
+    badge = factionBadge(data.faction);
+    detail = `${metrics([['Commander', data.commander], ['Status', data.status],
+      ['Capitals', data.strength.capitals], ['Escorts', data.strength.escorts], ['Strike Wings', data.strength.strikeWings]])}
+      ${traitsList('Doctrine', listValues(data.doctrine))}${traitsList('Armament', listValues(data.armament))}
+      <p>${escape(data.summary)}</p>`;
+  } else if (type === 'tech') {
+    const tree = techTree();
+    const branch = tree.branches.find((item) => item.id === data.branchId);
+    subtitle = `Tier ${data.tier} · ${branch?.name || ''}`;
+    badge = `<span class="field-badge">${TECH_STATUS[techState(data)]}</span>`;
+    const links = (refs) => listValues(refs).map((value) => techName(value, tree)).join(', ') || 'None';
+    detail = `${metrics([['Research cost', `${data.cost} V-SRC`], ['Trait', valueLabel(data.trait)], ['Requires', links(data.requires)], ['Unlocks', links(data.unlocks)]])}
+      ${traitsList('Bonuses', listValues(data.bonuses).map(valueLabel))}<p>${escape(data.summary)}</p>`;
+  } else {
+    detail = `<p>${escape(data.summary)}</p>`;
+  }
   return `
-    <div class="arsenal-shell">
-      <div class="arsenal-toolbar" role="group" aria-label="Arsenal Category Filter">
-        <div class="arsenal-filter-row">
-          ${ARSENAL_FILTERS.map((flt) => {
-            const count =
-              flt.id === 'all'
-                ? allItems.length
-                : allItems.filter((i) => i.category === flt.id).length;
-            const active = state.arsenalFilter === flt.id;
-            return `
-              <button
-                type="button"
-                class="btn ${active ? 'btn-primary' : 'btn-ghost'}"
-                data-action="filter-arsenal"
-                data-filter="${flt.id}"
-              >
-                ${flt.label} <span class="tabular">(${count})</span>
-              </button>
-            `;
-          }).join('')}
-        </div>
-        <span class="telemetry-kicker" style="color: ${faction.color}">
-          FORCE DOSSIER // ${faction.name}
-        </span>
-      </div>
+    <div class="inspector-art" ${data.image ? '' : 'hidden'}>${media(data.image, data.name)}</div>
+    <div class="inspector-copy">
+      <header><div><h2 id="inspector-heading">${escape(data.name)}</h2>${subtitle ? `<p>${escape(subtitle)}</p>` : ''}${badge}</div>
+        <button type="button" class="inspector-close" data-action="close-inspector" aria-label="Close inspector">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        </button>
+      </header>
+      ${detail}
+      ${actions ? `<div class="inspector-actions">${actions}</div>` : ''}
+    </div>`;
+}
 
-      <div class="cards-grid-3">
-        ${filtered
-          .map(
-            (item) => `
-              <article class="tactical-card arsenal-card">
-                <div class="arsenal-card-top">
-                  <div class="arsenal-card-meta">
-                    <span class="telemetry-kicker tabular">${item.code}</span>
-                    <span class="status-pill">${ARSENAL_CATEGORY_LABEL[item.category] || 'ASSET'}</span>
-                  </div>
-                  <div class="arsenal-header-row">
-                    <div class="arsenal-glyph" style="color: ${faction.color}">
-                      ${renderArsenalGlyph(item.glyph)}
-                    </div>
-                    <div>
-                      <h2 class="card-title">${item.name}</h2>
-                      <p class="arsenal-role">${item.role}</p>
-                    </div>
-                  </div>
-                  <p class="card-copy">${item.summary}</p>
-                </div>
+function inspectorPanel() {
+  return document.getElementById('field-inspector');
+}
 
-                <div class="arsenal-card-bottom">
-                  <div class="arsenal-stats" aria-label="Combat Specifications">
-                    ${item.stats
-                      .map(
-                        (st) => `
-                          <div class="arsenal-stat-row">
-                            <span class="arsenal-stat-label">${st.label}</span>
-                            <div class="stat-bar-track" aria-hidden="true">
-                              <div class="stat-bar-fill" style="width: ${st.value}%; background: ${faction.color}"></div>
-                            </div>
-                            <span class="arsenal-stat-val tabular">${st.value}</span>
-                          </div>
-                        `
-                      )
-                      .join('')}
-                  </div>
-                  <div class="arsenal-ability">
-                    ${item.ability}
-                  </div>
-                </div>
-              </article>
-            `
-          )
-          .join('')}
+function inspectorOpen(panel) {
+  return typeof panel.showPopover === 'function' ? panel.matches(':popover-open') : panel.classList.contains('is-open');
+}
+
+function forgetInspector() {
+  clearTimeout(closeInspectorTimer);
+  inspected?.trigger?.setAttribute('aria-expanded', 'false');
+  inspected = null;
+}
+
+function closeInspector(restoreFocus = false) {
+  const trigger = inspected?.trigger;
+  const panel = inspectorPanel();
+  forgetInspector();
+  suppressInspectorFocus = true;
+  if (panel && inspectorOpen(panel)) {
+    if (typeof panel.hidePopover === 'function') panel.hidePopover();
+    else panel.classList.remove('is-open');
+  }
+  if (restoreFocus && trigger?.isConnected) trigger.focus({ preventScroll: true });
+  suppressInspectorFocus = false;
+}
+
+function positionInspector() {
+  const panel = inspectorPanel();
+  if (!inspected || !panel || !inspectorOpen(panel)) return;
+  const rect = inspected.trigger?.getBoundingClientRect();
+  const viewportWidth = document.documentElement.clientWidth;
+  const { x, y } = inspected.point || (rect ?
+    { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } :
+    { x: viewportWidth / 2, y: innerHeight / 2 });
+  const width = panel.offsetWidth;
+  const height = panel.offsetHeight;
+  const margin = 12;
+  const gap = rect ? Math.min(rect.width / 2 + 10, 65) : 22;
+  const clamp = (value, max) => Math.max(margin, Math.min(value, max - margin));
+  const compact = matchMedia('(max-width: 620px)').matches;
+  const left = compact ? (viewportWidth - width) / 2 :
+    x + gap + width + margin <= viewportWidth ? x + gap : x - gap - width;
+  const top = compact ? innerHeight - height - margin : y - Math.min(80, height * 0.28);
+  panel.style.left = `${clamp(left, viewportWidth - width)}px`;
+  panel.style.top = `${clamp(top, innerHeight - height)}px`;
+}
+
+function refreshInspector(focusSelector) {
+  const panel = inspectorPanel();
+  if (!inspected || !panel) return;
+  const data = INSPECTORS[inspected.type](inspected.id);
+  if (!data) return;
+  const hadFocus = panel.contains(document.activeElement);
+  const scroll = panel.scrollTop;
+  panel.innerHTML = inspectorMarkup(inspected.type, data);
+  panel.scrollTop = scroll;
+  positionInspector();
+  if (hadFocus || focusSelector) panel.querySelector(focusSelector || '.inspector-close')?.focus({ preventScroll: true });
+}
+
+function openInspector(type, id, { trigger = null, point = null, lock = false, focus = false } = {}) {
+  const panel = inspectorPanel();
+  const data = INSPECTORS[type]?.(id);
+  if (!panel || !data) return;
+  clearTimeout(closeInspectorTimer);
+  if (inspected?.lock && !lock) return;
+  const native = typeof panel.showPopover === 'function';
+  const mode = lock ? 'manual' : 'hint';
+  if (native && panel.popover !== mode) {
+    // A click must survive the native hint's light-dismiss gesture.
+    if (inspectorOpen(panel)) closeInspector();
+    panel.popover = mode;
+    if (panel.popover !== mode) panel.popover = 'manual';
+  }
+  const same = inspected?.id === id && inspected?.type === type && inspectorOpen(panel);
+  if (inspected?.trigger !== trigger) inspected?.trigger?.setAttribute('aria-expanded', 'false');
+  inspected = { type, id, trigger: trigger || (same ? inspected.trigger : null), point, lock };
+  inspected.trigger?.setAttribute('aria-expanded', 'true');
+  panel.classList.toggle('is-locked', lock);
+  if (!same) {
+    panel.innerHTML = inspectorMarkup(type, data);
+    panel.scrollTop = 0;
+  }
+  if (!inspectorOpen(panel)) {
+    if (native) panel.showPopover();
+    else panel.classList.add('is-open');
+  }
+  positionInspector();
+  if (focus) panel.querySelector('.inspector-close')?.focus({ preventScroll: true });
+}
+
+function scheduleInspectorClose() {
+  clearTimeout(closeInspectorTimer);
+  if (inspected?.lock) return;
+  closeInspectorTimer = setTimeout(() => {
+    const panel = inspectorPanel();
+    if (!panel?.matches(':hover, :focus-within') && !inspected?.trigger?.matches(':hover, :focus')) closeInspector();
+  }, 210);
+}
+
+function inspectSolarTarget(target, point, lock) {
+  if (!target) {
+    if (lock) closeInspector();
+    else scheduleInspectorClose();
+    return;
+  }
+  const trigger = lock ? mainEl.querySelector(`.solar-target[data-target="${CSS.escape(target.id)}"]`) : null;
+  if (lock && inspected?.lock && inspected.id === target.id) {
+    closeInspector();
+    return;
+  }
+  openInspector(target.type, target.id, { trigger, point, lock });
+}
+
+function inspectTrigger(button, lock = false, focus = false) {
+  if (button.dataset.city) openInspector('city', button.dataset.city, { trigger: button, lock, focus });
+  else if (button.dataset.tech) openInspector('tech', button.dataset.tech, { trigger: button, lock, focus });
+  else if (button.dataset.target) openInspector(button.dataset.type, button.dataset.target, { trigger: button, lock, focus });
+}
+
+function arsenalFor(faction, category) {
+  const records = ARSENAL_DATA[faction.id] || {};
+  return Array.isArray(records) ? records.filter((item) => (item.categoryId ?? item.category) === category) : records[category] || [];
+}
+
+function statBars(stats) {
+  const entries = Array.isArray(stats) ? stats : Object.entries(stats || {}).map(([label, value]) => ({ label, value }));
+  return `<div class="asset-stats" aria-label="Combat specifications">${entries.slice(0, 3).map(({ label, value }) => {
+    const width = Math.max(0, Math.min(100, Number(value) || 0));
+    return `<div class="asset-stat"><span>${escape(label)}</span><meter min="0" max="100" value="${width}" aria-label="${escape(label)}">${width}%</meter>
+      <strong>${escape(value)}</strong></div>`;
+  }).join('')}</div>`;
+}
+
+function renderAssetCard(item, specialRole) {
+  const required = listValues(item.requiredTechId ?? item.requiredTech ?? item.techRequired ?? item.requires);
+  const special = item.specialType || (item.superweapon || item.isSuperweapon ? 'Superweapon' : '') ||
+    specialRole || (item.special || item.isSpecial ? 'Special' : '');
+  const tier = item.tierLabel || (typeof item.tier === 'number' ? `Tier ${item.tier}` : item.tier);
+  const badge = special || item.badge || tier;
+  return `<article class="asset-card">
+    <div class="asset-visual">
+      ${media(item.image, item.name)}
+      <div class="asset-caption">
+        <div class="asset-identifiers"><span>${escape(item.code)}</span>${badge ? `<span class="field-badge">${escape(badge)}</span>` : ''}</div>
+        <h3>${escape(item.name)}</h3><p>${escape(item.role)}</p>
       </div>
     </div>
-  `;
+    <div class="asset-copy">
+      ${statBars(item.stats)}
+      <div class="asset-ability"><h4>Tactical ability</h4><p>${escape(valueLabel(item.ability ?? item.tacticalAbility))}</p></div>
+      ${required.map((tech) => {
+        const id = typeof tech === 'object' ? tech.id : tech;
+        const node = techTree().nodes.find((item) => item.id === id);
+        const name = node?.name || item.requiredTechLabel || valueLabel(item.requiredTech) || techName(tech);
+        return node
+          ? `<button type="button" class="asset-tech-link" data-action="jump-tech" data-tech-link="${escape(id)}">Required tech · ${escape(name)}</button>`
+          : `<span class="field-badge">Required tech · ${escape(name)}</span>`;
+      }).join('')}
+      ${required.length ? '' : '<span class="field-badge">Required tech · None</span>'}
+    </div>
+  </article>`;
+}
+
+function renderSpecialForces(faction) {
+  return `<section class="command-frame special-frame" id="special-forces" aria-labelledby="special-heading">
+    <div class="frame-heading"><h2 id="special-heading">Special Forces</h2><p>${escape(faction.name)} signature units and installations.</p></div>
+    ${CATEGORY_IDS.length ? `
+      <div class="special-group"><h3>Special Units</h3><div class="command-card-grid">${getSpecialUnits(faction.id).map((item) => renderAssetCard(item, 'Special Unit')).join('')}</div></div>
+      <div class="special-group"><h3>Special Constructions</h3><div class="command-card-grid">${getSpecialConstructions(faction.id).map((item) => renderAssetCard(item, 'Special Structure')).join('')}</div></div>` :
+      '<p class="archive-empty">Special Forces records are unavailable in this preview.</p>'}
+  </section>`;
+}
+
+function renderArsenalGrid(faction) {
+  return arsenalFor(faction, state.arsenalFilter).map((item) => renderAssetCard(item)).join('');
+}
+
+function renderArsenalView(faction) {
+  return `<section class="command-frame archive-frame" aria-labelledby="arsenal-heading">
+    <div class="frame-heading"><h1 id="arsenal-heading">Arsenal</h1><p>${escape(faction.name)} force dossier</p></div>
+    ${CATEGORY_IDS.length ? `<div class="arsenal-toolbar" role="group" aria-label="Arsenal categories">
+      ${CATEGORY_IDS.map((category) => `<button type="button" class="btn ${category === state.arsenalFilter ? 'btn-primary' : 'btn-ghost'}"
+        data-action="filter-arsenal" data-filter="${category}" aria-pressed="${category === state.arsenalFilter}">
+        ${ARSENAL_LABELS[category]} <span class="tabular">${arsenalFor(faction, category).length}</span></button>`).join('')}
+    </div>
+    <div class="command-card-grid arsenal-grid">${renderArsenalGrid(faction)}</div>` :
+      '<p class="archive-empty">Arsenal records are unavailable in this preview.</p>'}
+  </section>`;
+}
+
+function filterArsenal(category) {
+  if (!CATEGORY_IDS.includes(category) || category === state.arsenalFilter) return;
+  state.arsenalFilter = category;
+  for (const button of mainEl.querySelectorAll('[data-filter]')) {
+    const active = button.dataset.filter === category;
+    button.classList.toggle('btn-primary', active);
+    button.classList.toggle('btn-ghost', !active);
+    button.setAttribute('aria-pressed', String(active));
+  }
+  const faction = getFactionById(state.factionId);
+  mainEl.querySelector('.arsenal-grid').innerHTML = renderArsenalGrid(faction);
+  animateCommandScene(mainEl, 'arsenal', { filterOnly: true });
+  announce(`${ARSENAL_LABELS[category]} · ${arsenalFor(faction, category).length} assets`);
+}
+
+function missionStatus(status) {
+  return String(status || 'author draft').trim().replace(/[_-]+/g, ' ').toUpperCase();
+}
+
+function renderMission(mission) {
+  const status = missionStatus(mission.status);
+  const location = [mission.locationLabel, mission.coords].filter(Boolean).join(' · ');
+  return `<article class="asset-card mission-card">
+    <div class="asset-visual">
+      ${media(mission.image, mission.title)}
+      <div class="asset-caption">
+        <div class="asset-identifiers"><span>${escape(mission.code)}</span><span class="field-badge" data-status="${escape(status)}">${escape(status)}</span></div>
+        <h2>${escape(mission.title)}</h2>
+      </div>
+    </div>
+    <div class="asset-copy">
+      <div class="mission-tags"><span>${escape(mission.missionType)}</span><span>${escape(mission.campaignArc)}</span></div>
+      ${mission.cityId ? `<button type="button" class="asset-tech-link" data-action="jump-city" data-city="${escape(mission.cityId)}">
+        ${escape(location)}</button>` : `<p>${escape(location)}</p>`}
+      <div><h3>Objective</h3><p>${escape(mission.objective)}</p></div>
+      <div><h3>Brief</h3><p>${escape(mission.brief)}</p></div>
+      <div class="mission-roster"><h3>Assigned personnel</h3><ul>
+        ${listValues(mission.personnel).map((person) => `<li><strong>${escape(person.callsign)}</strong><span>${escape(person.name)} · ${escape(person.role)}</span></li>`).join('')}
+      </ul></div>
+      ${chapterButton(mission.chapterId, 'OPEN LINKED CHAPTER')}
+    </div>
+  </article>`;
+}
+
+function renderMissionsView(faction) {
+  return `<section class="command-frame archive-frame" aria-labelledby="missions-heading">
+    <div class="frame-heading"><h1 id="missions-heading">Mission Operations</h1><p>${escape(faction.name)} campaign records</p></div>
+    <aside class="author-planning"><strong>Author planning</strong><p>Mission Operations is ready for author review and campaign expansion.</p></aside>
+    ${MISSIONS_DATA[faction.id]?.length ? `<div class="command-card-grid">${MISSIONS_DATA[faction.id].map(renderMission).join('')}</div>` :
+      '<p class="archive-empty">No mission records are available for this faction.</p>'}
+  </section>`;
 }
 
 function renderCharactersView(faction) {
-  const list = CHARACTERS[faction.id] || [];
-  return `
-    <div class="cards-grid-3">
-      ${list
-        .map((ch) => {
-          const isSel = ch.id === state.selectedCharacterId;
-          return `
-            <article class="tactical-card ${isSel ? 'is-selected' : ''}">
-              <div>
-                <span class="telemetry-kicker" style="color: ${faction.color}">${ch.callsign}</span>
-                <h2 class="card-title" style="margin-top:4px;">${ch.name}</h2>
-                <p class="card-copy" style="margin-top:4px;">${ch.role}</p>
-                <p class="telemetry-kicker" style="margin-top:8px;">CLEARANCE: ${ch.clearance}</p>
-                <p class="card-copy" style="margin-top:10px;">${ch.bio}</p>
-              </div>
-              <blockquote class="character-quote">“${ch.quote}”</blockquote>
-            </article>
-          `;
-        })
-        .join('')}
+  return `<section class="command-frame archive-frame" aria-labelledby="characters-heading">
+    <div class="frame-heading"><h1 id="characters-heading">Characters</h1><p>${escape(faction.name)} personnel archive</p></div>
+    <div class="command-card-grid">
+      ${(CHARACTERS[faction.id] || []).map((character) => `
+        <article class="personnel-card">
+          <div class="asset-identifiers"><span>${escape(character.callsign)}</span><span class="field-badge">${escape(character.clearance)}</span></div>
+          <h2>${escape(character.name)}</h2><p class="personnel-role">${escape(character.role)}</p>
+          <p>${escape(character.bio)}</p><blockquote>“${escape(character.quote)}”</blockquote>
+        </article>`).join('')}
     </div>
-  `;
+  </section>`;
 }
 
-/* ============================================================
-   STAGE 5: READING ROOM (Novel Reader)
-   ============================================================ */
 function renderReaderScene() {
-  const chapter = getChapterById(state.chapterId);
-  const idx = CHAPTERS.findIndex((c) => c.id === chapter.id);
-  const prevChapter = idx > 0 ? CHAPTERS[idx - 1] : null;
-  const nextChapter = idx < CHAPTERS.length - 1 ? CHAPTERS[idx + 1] : null;
-
+  const library = chapterLibrary();
+  const chapter = resolveChapter(state.chapterId);
+  const index = library.findIndex((item) => item.id === chapter.id);
+  const previous = library[index - 1];
+  const next = library[index + 1];
+  const prose = typeof chapter.markdown === 'string' ? renderMarkdown(chapter.markdown) :
+    listValues(chapter.paragraphs).map((paragraph) => `<p>${escape(paragraph)}</p>`).join('');
   mainEl.innerHTML = `
     <section class="scene-reader" aria-label="The Two Faces Sky Reading Room">
       <header class="reader-toolbar">
-        <button type="button" class="btn btn-ghost" data-action="return-command">
-          ← COMMAND HUB
-        </button>
-
+        <button type="button" class="btn btn-ghost" data-action="return-command">← COMMAND HUB</button>
         <div class="reader-controls">
           <label class="sr-only" for="chapter-select">Select Chapter</label>
           <select id="chapter-select" class="reader-select" data-action="select-chapter">
-            ${CHAPTERS.map(
-              (c) => `<option value="${c.id}" ${c.id === chapter.id ? 'selected' : ''}>${c.number}: ${c.title}</option>`
-            ).join('')}
+            ${library.map((item) => `<option value="${escape(item.id)}" ${item.id === chapter.id ? 'selected' : ''}>${escape(item.number)} · ${escape(item.title)}</option>`).join('')}
           </select>
-
-          <button type="button" class="btn btn-ghost" data-action="font-dec" aria-label="Decrease text size">
-            A-
-          </button>
-          <button type="button" class="btn btn-ghost" data-action="font-inc" aria-label="Increase text size">
-            A+
-          </button>
-          <button type="button" class="btn btn-ghost" data-action="toggle-reader-crt">
-            STATIC: ${state.crtMode === 'subtle' ? 'SUBTLE' : 'OFF'}
-          </button>
+          <button type="button" class="btn btn-ghost" data-action="font-dec" aria-label="Decrease text size">A−</button>
+          <button type="button" class="btn btn-ghost" data-action="font-inc" aria-label="Increase text size">A+</button>
+          <button type="button" class="btn btn-ghost" data-action="toggle-reader-crt">STATIC: ${state.crtMode === 'subtle' ? 'SUBTLE' : 'OFF'}</button>
+          <button type="button" class="btn btn-primary" data-action="import-chapter" aria-haspopup="dialog">IMPORT .MD</button>
         </div>
       </header>
-
-      <article class="reader-article" style="--reader-font-size: ${state.fontSize}px">
+      <article class="reader-article" style="--reader-font-size:${state.fontSize}px">
         <div class="reader-article-inner">
-          <span class="telemetry-kicker">${chapter.number} · ${chapter.readingMinutes} MIN READ</span>
-          <h1 class="reader-chapter-title">${chapter.title}</h1>
-          <p class="reader-chapter-meta">${chapter.subtitle}</p>
-
-          <div class="reader-prose">
-            ${chapter.paragraphs.map((p) => `<p>${p}</p>`).join('')}
-          </div>
-
-          <div class="reader-colophon">
-            [V0.1 Preview Manuscript — editable in <code>site/data/chapters.js</code>. Reading progress is stored locally in this browser.]
-          </div>
-
-          <nav class="reader-footer-nav" aria-label="Chapter Navigation">
-            ${
-              prevChapter
-                ? `<button type="button" class="btn btn-ghost" data-action="open-reader" data-chapter="${prevChapter.id}">
-                    ← ${prevChapter.number}
-                  </button>`
-                : '<span></span>'
-            }
-            ${
-              nextChapter
-                ? `<button type="button" class="btn btn-primary" data-action="open-reader" data-chapter="${nextChapter.id}">
-                    NEXT: ${nextChapter.number} →
-                  </button>`
-                : `<button type="button" class="btn btn-accent" data-action="return-command">
-                    RETURN TO TACTICAL HUB
-                  </button>`
-            }
+          <span class="telemetry-kicker">${escape(chapter.number)} · ${escape(chapter.readingMinutes)} MIN READ</span>
+          <h1 class="reader-chapter-title" tabindex="-1">${escape(chapter.title)}</h1>
+          ${chapter.subtitle ? `<p class="reader-chapter-meta">${escape(chapter.subtitle)}</p>` : ''}
+          <div class="reader-prose">${prose}</div>
+          <p class="reader-colophon">Reading progress and imported chapters are stored in this browser.</p>
+          <nav class="reader-footer-nav" aria-label="Chapter navigation">
+            ${previous ? chapterButton(previous.id, '← ' + escape(previous.number)) : '<span></span>'}
+            ${next ? chapterButton(next.id, 'NEXT · ' + escape(next.number) + ' →') :
+              '<button type="button" class="btn btn-ghost" data-action="return-command">RETURN TO COMMAND HUB</button>'}
           </nav>
         </div>
       </article>
-    </section>
-  `;
-  announce(`Reading ${chapter.number}: ${chapter.title}`);
+      ${renderImportDialog()}
+    </section>`;
+  const dialog = mainEl.querySelector('#chapter-import');
+  wireImportDialog(dialog, CHAPTERS, (id, deleted) => {
+    if (id || deleted === state.chapterId) {
+      if (dialog.open) dialog.close();
+      navigate({ scene: 'reader', chapterId: id || CHAPTERS[0].id }, { focus: '.reader-chapter-title' });
+      return true;
+    }
+    const option = mainEl.querySelector(`#chapter-select option[value="${CSS.escape(deleted)}"]`);
+    option?.remove();
+    // Rebuild chapter navigation so deletion never leaves a stale previous/next link.
+    const remaining = chapterLibrary();
+    const current = remaining.findIndex((item) => item.id === state.chapterId);
+    mainEl.querySelector('.reader-footer-nav').innerHTML =
+      (remaining[current - 1] ? chapterButton(remaining[current - 1].id, '← ' + escape(remaining[current - 1].number)) : '<span></span>') +
+      (remaining[current + 1] ? chapterButton(remaining[current + 1].id, 'NEXT · ' + escape(remaining[current + 1].number) + ' →') :
+        '<button type="button" class="btn btn-ghost" data-action="return-command">RETURN TO COMMAND HUB</button>');
+    return false;
+  });
+  announce(`Reading ${chapter.number} · ${chapter.title}`);
 }
 
-function render() {
+function render({ deferCommandMotion = false } = {}) {
   unmountThreeHero();
+  closeInspector();
+  closeTheater();
+  techObserver?.disconnect();
+  frameObserver?.disconnect();
 
   const sceneChanged = lastMotionView.scene !== state.scene;
   const factionChanged = lastMotionView.factionId !== state.factionId;
   const tabChanged = lastMotionView.commandTab !== state.commandTab;
-  const filterChanged = lastMotionView.arsenalFilter !== state.arsenalFilter;
-  const chapterChanged = lastMotionView.chapterId !== state.chapterId;
-
   if (state.scene === 'entry') {
     renderEntryScene();
-    const threeHost = document.getElementById('entry-three-host');
-    const activeFaction = getFactionById(state.hoveredFactionId || state.factionId);
-    if (threeHost) {
-      cleanupThreeHero = mountThreeHero(threeHost, {
+    const host = document.getElementById('entry-three-host');
+    if (host) {
+      cleanupThreeHero = mountThreeHero(host, {
         textureUrl: './assets/entry-wallpaper.jpg',
-        accentHex: activeFaction.color,
+        accentHex: getFactionById(state.factionId).color,
       });
     }
-    if (sceneChanged) {
-      animateEntryScene(mainEl);
-    }
+    if (sceneChanged) animateEntryScene(mainEl);
   } else if (state.scene === 'factions') {
     renderFactionsScene();
-    if (sceneChanged) {
-      animateFactionsScene(mainEl);
-    } else if (factionChanged) {
-      animateFactionSelectPulse(mainEl);
-    }
+    if (sceneChanged) animateFactionsScene(mainEl);
+    else if (factionChanged) animateFactionSelectPulse(mainEl);
   } else if (state.scene === 'trailer') {
     renderTrailerScene();
-    if (sceneChanged || factionChanged) {
-      animateTrailerBeat(mainEl);
-    }
+    if (sceneChanged || factionChanged) animateTrailerBeat(mainEl);
   } else if (state.scene === 'command') {
     renderCommandScene();
-    if (sceneChanged || tabChanged || factionChanged) {
-      animateCommandScene(mainEl, state.commandTab);
-    } else if (state.commandTab === 'arsenal' && filterChanged) {
-      animateCommandScene(mainEl, 'arsenal', { filterOnly: true });
-    }
+    if (!deferCommandMotion && (sceneChanged || tabChanged || factionChanged)) animateCommandScene(mainEl, state.commandTab);
+    const panel = inspectorPanel();
+    panel?.addEventListener('beforetoggle', (event) => {
+      if (event.newState === 'closed') forgetInspector();
+    });
+    mainEl.querySelector('#faction-options').addEventListener('beforetoggle', (event) => {
+      if (event.newState === 'open') positionFactionPopover();
+    });
   } else if (state.scene === 'reader') {
     renderReaderScene();
-    if (sceneChanged || chapterChanged) {
-      animateReaderScene(mainEl);
-    }
+    if (sceneChanged || lastMotionView.chapterId !== state.chapterId) animateReaderScene(mainEl);
   }
-
-  lastMotionView.scene = state.scene;
-  lastMotionView.factionId = state.factionId;
-  lastMotionView.commandTab = state.commandTab;
-  lastMotionView.arsenalFilter = state.arsenalFilter;
-  lastMotionView.chapterId = state.chapterId;
+  Object.assign(lastMotionView, {
+    scene: state.scene, factionId: state.factionId, commandTab: state.commandTab, chapterId: state.chapterId,
+  });
 }
 
-/* ============================================================
-   DELEGATED EVENTS
-   ============================================================ */
-mainEl.addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-action]');
-  if (!btn) return;
-  const action = btn.dataset.action;
+function positionFactionPopover() {
+  const trigger = document.getElementById('faction-switch');
+  if (!trigger) return;
+  const panel = document.getElementById('faction-options');
+  const rect = trigger.getBoundingClientRect();
+  panel.style.left = `${Math.max(12, Math.min(rect.left, innerWidth - 252))}px`;
+  panel.style.top = `${rect.bottom + 7}px`;
+}
 
-  if (action === 'inspect-vertex') {
-    const fId = btn.dataset.faction;
-    state.hoveredFactionId = fId;
-    state.factionId = fId;
-    applyFactionTheme(fId);
-    cleanupThreeHero?.setAccent?.(getFactionById(fId).color);
-    document.querySelectorAll('.triangle-vertex-btn').forEach((el) => {
-      el.classList.toggle('is-active', el.dataset.faction === fId);
-    });
-  } else if (action === 'enter-factions') {
-    navigate({ scene: 'factions' });
-  } else if (action === 'back-entry') {
-    navigate({ scene: 'entry' });
-  } else if (action === 'select-faction') {
-    const fId = btn.dataset.faction;
-    state.factionId = fId;
-    applyFactionTheme(fId);
-    render();
-  } else if (action === 'launch-trailer') {
-    navigate({ scene: 'trailer', factionId: state.factionId });
-  } else if (action === 'skip-trailer') {
-    navigate({ scene: 'command', factionId: state.factionId, commandTab: 'map' });
-  } else if (action === 'trailer-toggle-play') {
-    if (state.trailer.playing) {
-      stopTrailerEngine();
-      updateTrailerDomInPlace();
-    } else {
-      const shouldReset = state.trailer.elapsedMs >= TRAILER_DURATION_MS;
-      startTrailerEngine(shouldReset);
-      updateTrailerDomInPlace();
-    }
-  } else if (action === 'trailer-replay') {
-    startTrailerEngine(true);
-    updateTrailerDomInPlace();
-  } else if (action === 'trailer-audio') {
-    toggleTrailerAudio();
-  } else if (action === 'switch-tab') {
-    navigate({ scene: 'command', factionId: state.factionId, commandTab: btn.dataset.tab });
-  } else if (action === 'cycle-faction') {
-    const order = FACTIONS.map((f) => f.id);
-    const nextId = order[(order.indexOf(state.factionId) + 1) % order.length];
-    syncFactionSelections(nextId, true);
-    navigate({ scene: 'command', factionId: nextId, commandTab: state.commandTab });
-    triggerSyncTear();
-  } else if (action === 'filter-arsenal') {
-    state.arsenalFilter = btn.dataset.filter;
-    render();
-  } else if (action === 'set-map-layer') {
-    state.mapLayer = btn.dataset.layer;
-    render();
-  } else if (action === 'select-sector') {
-    state.selectedSectorId = btn.dataset.sector;
-    render();
-  } else if (action === 'select-mission') {
-    const mId = btn.dataset.mission;
-    const fMissions = MISSIONS[state.factionId] || [];
-    const found = fMissions.find((m) => m.id === mId);
-    if (found) {
-      state.selectedMissionId = found.id;
-      state.selectedSectorId = found.sectorId;
+function focusCity(id) {
+  const button = mainEl.querySelector(`.city-pin[data-city="${CSS.escape(id)}"]`);
+  if (!button) return;
+  jumpToFrame('theater', false);
+  button.focus({ preventScroll: true });
+  inspectTrigger(button, true);
+}
+
+function focusTech(id) {
+  const button = mainEl.querySelector(`.tech-node[data-tech="${CSS.escape(id)}"]`);
+  if (!button) return;
+  button.scrollIntoView({ behavior: 'instant', block: 'center' });
+  button.focus({ preventScroll: true });
+  inspectTrigger(button, true);
+}
+
+mainEl.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-action]');
+  if (!button) return;
+  const data = button.dataset;
+  switch (data.action) {
+    case 'inspect-vertex':
+      state.hoveredFactionId = data.faction;
+      state.factionId = data.faction;
+      applyFactionTheme(data.faction);
+      cleanupThreeHero?.setAccent?.(getFactionById(data.faction).color);
+      mainEl.querySelectorAll('.triangle-vertex-btn').forEach((vertex) => {
+        vertex.classList.toggle('is-active', vertex.dataset.faction === data.faction);
+      });
+      break;
+    case 'enter-factions':
+      navigate({ scene: 'factions' });
+      break;
+    case 'back-entry':
+      navigate({ scene: 'entry' });
+      break;
+    case 'select-faction':
+      state.factionId = data.faction;
+      applyFactionTheme(state.factionId);
       render();
+      mainEl.querySelector(`.faction-pillar[data-faction="${data.faction}"]`)?.focus({ preventScroll: true });
+      break;
+    case 'launch-trailer':
+      navigate({ scene: 'trailer', factionId: state.factionId });
+      break;
+    case 'skip-trailer':
+      navigate({ scene: 'command', factionId: state.factionId, commandTab: 'map' });
+      break;
+    case 'trailer-toggle-play':
+      if (state.trailer.playing) stopTrailerEngine();
+      else startTrailerEngine(state.trailer.elapsedMs >= TRAILER_DURATION_MS);
+      updateTrailerDomInPlace();
+      break;
+    case 'trailer-replay':
+      startTrailerEngine(true);
+      updateTrailerDomInPlace();
+      break;
+    case 'trailer-audio':
+      toggleTrailerAudio();
+      break;
+    case 'switch-tab':
+      if (data.tab !== state.commandTab) navigate({ commandTab: data.tab }, { focus: `[data-tab="${data.tab}"]` });
+      break;
+    case 'switch-faction':
+      if (data.faction === state.factionId) {
+        mainEl.querySelector('#faction-options').hidePopover();
+        mainEl.querySelector('#faction-switch').focus({ preventScroll: true });
+      } else navigate({ factionId: data.faction }, { focus: '#faction-switch' });
+      break;
+    case 'set-map-layer':
+      if (data.layer !== state.mapLayer) navigate({ mapLayer: data.layer }, { focus: `[data-layer="${data.layer}"][data-action="set-map-layer"]` });
+      break;
+    case 'jump-frame':
+      closeInspector();
+      jumpToFrame(data.frame);
+      break;
+    case 'inspect-city':
+    case 'solar-target':
+      if (inspected?.lock && inspected.trigger === button) {
+        closeInspector();
+      } else {
+        if (data.target) solar?.focus(data.target);
+        inspectTrigger(button, true, event.detail === 0);
+      }
+      break;
+    case 'close-inspector':
+      closeInspector(true);
+      break;
+    case 'solar-play':
+      if (solar) button.textContent = solar.togglePlayback() ? 'Play Orbits' : 'Pause Orbits';
+      break;
+    case 'solar-reset':
+      closeInspector();
+      solar?.reset();
+      break;
+    case 'harvest':
+      harvest([[data.type, INSPECTORS[data.type]?.(data.id)]]);
+      break;
+    case 'collect-ready':
+      harvest([...CITIES.map((city) => ['city', city]), ...SOLAR_PLANETS.map((planet) => ['planet', planet])]);
+      if (button.disabled) mainEl.querySelector('.active-traits summary')?.focus({ preventScroll: true });
+      break;
+    case 'reset-tree':
+      resetTree();
+      break;
+    case 'research-tech': {
+      const node = INSPECTORS.tech(data.tech);
+      if (!node) break;
+      const ready = techState(node) === 'ready';
+      inspectTrigger(button, true, event.detail === 0 && !ready);
+      if (ready) research(node, button);
+      break;
     }
-  } else if (action === 'focus-faction-territory') {
-    const fId = btn.dataset.faction;
-    syncFactionSelections(fId, true);
-    navigate({ scene: 'command', factionId: fId, commandTab: 'map' });
-  } else if (action === 'inspect-sector-from-mission') {
-    state.selectedSectorId = btn.dataset.sector;
-    if (btn.dataset.mission) state.selectedMissionId = btn.dataset.mission;
-    navigate({ scene: 'command', factionId: state.factionId, commandTab: 'map' });
-  } else if (action === 'open-reader') {
-    const ch = btn.dataset.chapter || state.chapterId;
-    navigate({ scene: 'reader', chapterId: ch });
-  } else if (action === 'return-command') {
-    navigate({ scene: 'command', factionId: state.factionId, commandTab: state.commandTab || 'map' });
-  } else if (action === 'font-dec') {
-    state.fontSize = Math.max(15, state.fontSize - 1);
-    render();
-  } else if (action === 'font-inc') {
-    state.fontSize = Math.min(22, state.fontSize + 1);
-    render();
-  } else if (action === 'toggle-reader-crt') {
-    saveCrtMode(state.crtMode === 'subtle' ? 'off' : 'subtle');
-    render();
+    case 'jump-tech':
+      if (state.commandTab === 'map') focusTech(data.techLink);
+      else navigate({ commandTab: 'map' }, { after: () => focusTech(data.techLink) });
+      break;
+    case 'jump-city':
+      navigate({ commandTab: 'map', mapLayer: 'surface' }, { after: () => focusCity(data.city) });
+      break;
+    case 'filter-arsenal':
+      filterArsenal(data.filter);
+      break;
+    case 'open-reader':
+      navigate({ scene: 'reader', chapterId: data.chapter || state.chapterId }, { focus: '.reader-chapter-title' });
+      break;
+    case 'return-command':
+      navigate({ scene: 'command' });
+      break;
+    case 'font-dec':
+    case 'font-inc':
+      state.fontSize = Math.min(22, Math.max(15, state.fontSize + (data.action === 'font-inc' ? 1 : -1)));
+      mainEl.querySelector('.reader-article').style.setProperty('--reader-font-size', `${state.fontSize}px`);
+      announce(`Reading text size ${state.fontSize} pixels`);
+      break;
+    case 'toggle-reader-crt':
+      saveCrtMode(state.crtMode === 'subtle' ? 'off' : 'subtle');
+      button.textContent = `STATIC: ${state.crtMode.toUpperCase()}`;
+      break;
+    case 'import-chapter':
+      mainEl.querySelector('#chapter-import').showModal();
+      break;
   }
 });
 
-mainEl.addEventListener('change', (e) => {
-  const sel = e.target.closest('[data-action="select-chapter"]');
-  if (sel) {
-    navigate({ scene: 'reader', chapterId: sel.value });
+const INSPECTABLE = '.city-pin, .tech-node, .solar-target';
+mainEl.addEventListener('pointerover', (event) => {
+  if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+  const button = event.target.closest('.city-pin, .tech-node');
+  if (event.target.closest('#field-inspector')) clearTimeout(closeInspectorTimer);
+  if (button && !button.contains(event.relatedTarget)) inspectTrigger(button);
+});
+mainEl.addEventListener('pointerout', (event) => {
+  const element = event.target.closest('.city-pin, .tech-node, #field-inspector');
+  if (element && !element.contains(event.relatedTarget)) scheduleInspectorClose();
+});
+mainEl.addEventListener('focusin', (event) => {
+  const button = event.target.closest(INSPECTABLE);
+  if (button && !suppressInspectorFocus && !touchInspection) inspectTrigger(button);
+  else if (event.target.closest('#field-inspector')) clearTimeout(closeInspectorTimer);
+});
+mainEl.addEventListener('focusout', (event) => {
+  if (event.target.closest(INSPECTABLE + ', #field-inspector')) scheduleInspectorClose();
+});
+mainEl.addEventListener('error', (event) => {
+  if (!event.target.matches?.('img.field-art')) return;
+  event.target.classList.add('is-missing');
+  if (event.target.closest('#field-inspector')) positionInspector();
+}, true);
+mainEl.addEventListener('change', (event) => {
+  const field = event.target;
+  if (field.dataset.action === 'select-chapter') {
+    navigate({ scene: 'reader', chapterId: field.value }, { focus: '.reader-chapter-title' });
+  }
+  if (field.dataset.action === 'select-city' && field.value) {
+    const id = field.value;
+    field.value = '';
+    if (getCityById(id)) openInspector('city', id, { trigger: field, lock: true, focus: true });
   }
 });
-
-window.addEventListener('hashchange', () => {
-  const parsed = parseHash();
-  navigate(parsed, false);
+document.addEventListener('pointerdown', (event) => {
+  // Mobile browsers focus before synthesizing click. Leave the tap target uncovered.
+  touchInspection = event.pointerType === 'touch';
+  if (!inspected?.lock) return;
+  if (event.target.closest('#field-inspector, .solar-canvas-host') || inspected.trigger?.contains(event.target)) return;
+  closeInspector();
+}, { capture: true });
+document.addEventListener('keydown', (event) => {
+  touchInspection = false;
+  if (event.key === 'Escape' && inspected) {
+    event.preventDefault();
+    closeInspector(true);
+  }
+});
+window.addEventListener('resize', () => {
+  positionInspector();
+  positionFactionPopover();
+});
+window.addEventListener('scroll', () => {
+  if (!inspected) return;
+  const panel = inspectorPanel();
+  if (panel?.matches(':hover, :focus-within') || inspected.lock) return;
+  closeInspector();
+}, { passive: true });
+window.addEventListener('hashchange', () => navigate(parseHash(), { updateHash: false }));
+document.querySelector('.skip-link').addEventListener('click', (event) => {
+  event.preventDefault();
+  mainEl.focus();
 });
 
-// Boot
+state.chapterId = resolveChapter(loadReadingProgress()).id;
 initTacticalCursor();
-const initial = parseHash();
-navigate(initial, false);
+navigate(parseHash(), { updateHash: false });
