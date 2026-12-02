@@ -115,7 +115,7 @@ export const FACTIONS = [
     strength: 'Pan-American Aerospace Wing · Atlantic-Pacific Bastions',
     frequency: '76.25 MHz // WESTERN-HEM',
     portrait: './assets/faction-solaris.jpg',
-    portraitAlt: 'Pan-American oceanic defense bastions and horizon arrays of U.N.I.T.E.D beneath golden twilight clouds',
+    portraitAlt: 'Futuristic nuclear supercarrier, pentagonal coastal Aegis bastion, B-2 stealth bomber, and twin-tail F-22 strike fighters of U.N.I.T.E.D beneath golden storm clouds',
     summary:
       'Guardian of the entire Western Hemisphere across North, Central, and South America, bracing behind dual oceanic horizons while Eurasia and Africa ignite.',
     trailerVideoSrc: '',

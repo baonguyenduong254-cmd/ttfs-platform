@@ -415,9 +415,6 @@ function renderFactionPillarHud(factionId) {
       <path d="M12 32V12H42M288 32V12H258M12 368V388H42M288 368V388H258" stroke="currentColor" stroke-width="2" />
       <path d="M56 14H244" stroke="currentColor" stroke-width="1.6" stroke-dasharray="10 6" />
       <path d="M72 22L82 14M92 22L102 14M228 22L218 14M208 22L198 14" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.85" />
-      <!-- Subtle B-2 Spirit flying-wing radar silhouette & Aegis lock telemetry -->
-      <path d="M150 56L218 82L186 88L168 81L150 90L132 81L114 88L82 82Z" stroke="currentColor" stroke-width="1.35" stroke-opacity="0.68" fill="currentColor" fill-opacity="0.06" />
-      <path d="M150 42V50M150 96V104M126 72H134M166 72H174" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.72" />
       <path d="M22 190H34M266 190H278" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.8" />
       <circle cx="150" cy="24" r="2.8" fill="currentColor" />
     </svg>
