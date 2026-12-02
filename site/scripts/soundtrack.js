@@ -48,6 +48,7 @@ export function initSoundtrackDeck() {
     filter: 'all', // all | mental-omega | ra3-uprising
     playing: false,
     drawerOpen: false,
+    hasStream: false,
     status: 'STANDBY', // STANDBY | BUFFERING | LIVE STREAM | LOCAL AUDIO | STREAM BLOCKED
     localUrls: {}, // trackId -> { url, fileName }
   };
@@ -125,7 +126,6 @@ export function initSoundtrackDeck() {
       .join('');
 
   deck.innerHTML = `
-    <div id="ttfs-yt-mount" class="audio-yt-hidden" aria-hidden="true"></div>
     <audio id="ttfs-local-audio" preload="none" hidden></audio>
     <input id="ttfs-local-file-input" type="file" accept="audio/*" hidden />
 
@@ -164,6 +164,8 @@ export function initSoundtrackDeck() {
         ⏭
       </button>
     </div>
+
+    <div id="ttfs-yt-mount" class="audio-monitor-shell"></div>
 
     <div class="audio-drawer" hidden>
       <div class="audio-drawer-head">
@@ -236,15 +238,18 @@ export function initSoundtrackDeck() {
   const localAudioEl = deck.querySelector('#ttfs-local-audio');
   const ytMountEl = deck.querySelector('#ttfs-yt-mount');
 
-  let ytApiPromise = null;
-  let ytPlayer = null;
-  let ytReady = false;
+  let ytIframe = null;
+  let ytLoaded = false;
+  let ytVideoId = null;
+  let handshakeTimer = null;
   let destroyed = false;
 
   const updateUi = () => {
     const active = getTrackById(state.trackId);
     deck.classList.toggle('is-playing', state.playing);
     deck.classList.toggle('is-drawer-open', state.drawerOpen);
+    deck.classList.toggle('has-stream', state.hasStream);
+    if (ytMountEl) ytMountEl.classList.toggle('has-stream', state.hasStream);
 
     if (drawerEl) drawerEl.hidden = !state.drawerOpen;
     if (readoutBtn) readoutBtn.setAttribute('aria-expanded', String(state.drawerOpen));
@@ -262,122 +267,92 @@ export function initSoundtrackDeck() {
     if (trackListEl) trackListEl.innerHTML = trackRowsHtml();
   };
 
+  const postYtRaw = (payload) => {
+    if (!ytIframe || !ytIframe.contentWindow) return;
+    try {
+      ytIframe.contentWindow.postMessage(JSON.stringify(payload), '*');
+    } catch {
+      // Ignore cross-origin posting before frame navigation completes
+    }
+  };
+
+  const postYtCommand = (func, args = []) => {
+    postYtRaw({ event: 'command', func, args });
+  };
+
   const applyVolumeToEngines = () => {
     const vol = state.muted ? 0 : state.volume;
     localAudioEl.volume = vol / 100;
     localAudioEl.muted = state.muted;
-    if (ytReady && ytPlayer && typeof ytPlayer.setVolume === 'function') {
-      try {
-        ytPlayer.setVolume(vol);
-        if (state.muted) ytPlayer.mute();
-        else ytPlayer.unMute();
-      } catch {
-        // Ignore player state timing issues
-      }
+    if (ytIframe && ytLoaded) {
+      postYtCommand('setVolume', [vol]);
+      postYtCommand(state.muted ? 'mute' : 'unMute');
     }
   };
 
-  const ensureYouTubeApi = () => {
-    if (window.YT && typeof window.YT.Player === 'function') {
-      return Promise.resolve(window.YT);
+  const clearYoutubeIframe = () => {
+    if (handshakeTimer) {
+      window.clearTimeout(handshakeTimer);
+      handshakeTimer = null;
     }
-    if (ytApiPromise) return ytApiPromise;
-
-    ytApiPromise = new Promise((resolve, reject) => {
-      const prevReady = window.onYouTubeIframeAPIReady;
-      const timer = window.setTimeout(() => {
-        reject(new Error('YouTube IFrame API timeout'));
-      }, 9000);
-
-      window.onYouTubeIframeAPIReady = () => {
-        if (typeof prevReady === 'function') {
-          try {
-            prevReady();
-          } catch {
-            // Ignore upstream handler error
-          }
-        }
-        window.clearTimeout(timer);
-        if (window.YT && typeof window.YT.Player === 'function') {
-          resolve(window.YT);
-        } else {
-          reject(new Error('YT.Player unavailable'));
-        }
-      };
-
-      const existingScript = document.querySelector('script[src*="youtube.com/iframe_api"]');
-      if (!existingScript) {
-        const script = document.createElement('script');
-        script.src = 'https://www.youtube.com/iframe_api';
-        script.async = true;
-        script.onerror = () => {
-          window.clearTimeout(timer);
-          reject(new Error('Failed to load YouTube IFrame API'));
-        };
-        document.head.appendChild(script);
-      }
-    });
-
-    return ytApiPromise;
-  };
-
-  const getOrCreateYtPlayer = async (track) => {
-    const YT = await ensureYouTubeApi();
-    if (destroyed) return null;
-    if (ytPlayer) return ytPlayer;
-
-    return new Promise((resolve) => {
-      const playerHost = document.createElement('div');
-      playerHost.id = 'ttfs-yt-player-node';
+    ytIframe = null;
+    ytLoaded = false;
+    ytVideoId = null;
+    state.hasStream = false;
+    if (ytMountEl) {
       ytMountEl.innerHTML = '';
-      ytMountEl.appendChild(playerHost);
+      ytMountEl.classList.remove('has-stream');
+    }
+  };
 
-      ytPlayer = new YT.Player(playerHost, {
-        width: '1',
-        height: '1',
-        videoId: track.youtubeId,
-        playerVars: {
-          autoplay: 1,
-          controls: 0,
-          disablekb: 1,
-          fs: 0,
-          playsinline: 1,
-          rel: 0,
-          modestbranding: 1,
-          origin: window.location.origin,
-        },
-        events: {
-          onReady: () => {
-            ytReady = true;
-            applyVolumeToEngines();
-            resolve(ytPlayer);
-          },
-          onStateChange: (ev) => {
-            if (destroyed || !window.YT?.PlayerState) return;
-            const PS = window.YT.PlayerState;
-            if (ev.data === PS.PLAYING) {
-              state.playing = true;
-              state.status = 'LIVE STREAM';
-              updateUi();
-            } else if (ev.data === PS.BUFFERING) {
-              state.status = 'BUFFERING';
-              updateUi();
-            } else if (ev.data === PS.PAUSED) {
-              state.playing = false;
-              state.status = 'STANDBY';
-              updateUi();
-            } else if (ev.data === PS.ENDED) {
-              cycleNextTrack(true);
-            }
-          },
-          onError: () => {
-            state.playing = false;
-            state.status = 'STREAM BLOCKED';
-            updateUi();
-          },
-        },
-      });
+  const mountYoutubeEmbedSync = (track) => {
+    if (handshakeTimer) {
+      window.clearTimeout(handshakeTimer);
+      handshakeTimer = null;
+    }
+
+    const frame = document.createElement('iframe');
+    frame.className = 'audio-yt-iframe';
+    frame.title = `${track.title} — ${track.artist}`;
+    frame.setAttribute(
+      'allow',
+      'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
+    );
+    frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.setAttribute('allowfullscreen', '');
+    frame.src =
+      `https://www.youtube.com/embed/${track.youtubeId}` +
+      `?autoplay=1&enablejsapi=1&playsinline=1&rel=0&modestbranding=1` +
+      `&origin=${encodeURIComponent(window.location.origin)}`;
+
+    frame.addEventListener('load', () => {
+      if (destroyed || ytIframe !== frame) return;
+      ytLoaded = true;
+      postYtRaw({ event: 'listening', id: 1, channel: 'widget' });
+      applyVolumeToEngines();
+      window.setTimeout(() => {
+        if (destroyed || ytIframe !== frame) return;
+        postYtRaw({ event: 'listening', id: 1, channel: 'widget' });
+        applyVolumeToEngines();
+      }, 450);
     });
+
+    ytMountEl.innerHTML = '';
+    ytMountEl.appendChild(frame);
+    ytIframe = frame;
+    ytLoaded = false;
+    ytVideoId = track.youtubeId;
+    state.hasStream = true;
+    state.playing = true;
+    state.status = 'LIVE STREAM';
+
+    // Keep fallback safety check if frame fails to load
+    handshakeTimer = window.setTimeout(() => {
+      if (!destroyed && ytIframe === frame && state.playing) {
+        applyVolumeToEngines();
+      }
+    }, 1200);
   };
 
   const stopLocalAudio = () => {
@@ -390,87 +365,118 @@ export function initSoundtrackDeck() {
     state.playing = false;
     state.status = 'STANDBY';
     localAudioEl.pause();
-    if (ytReady && ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
-      try {
-        ytPlayer.pauseVideo();
-      } catch {
-        // Ignore
-      }
+    if (ytIframe && ytLoaded) {
+      postYtCommand('pauseVideo');
+    } else if (ytIframe) {
+      clearYoutubeIframe();
     }
     updateUi();
   };
 
-  const playActiveTrack = async () => {
+  const playActiveTrackSync = (forceReload = false) => {
     const track = getTrackById(state.trackId);
     const localInfo = state.localUrls[track.id];
     const resolvedLocalSrc = localInfo?.url || track.localSrc;
 
     if (resolvedLocalSrc) {
-      if (ytReady && ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
-        try {
-          ytPlayer.pauseVideo();
-        } catch {
-          // Ignore
-        }
-      }
+      clearYoutubeIframe();
       if (localAudioEl.src !== resolvedLocalSrc) {
         localAudioEl.src = resolvedLocalSrc;
       }
       applyVolumeToEngines();
-      try {
-        await localAudioEl.play();
-        state.playing = true;
-        state.status = 'LOCAL AUDIO';
-      } catch {
-        state.playing = false;
-        state.status = 'STREAM BLOCKED';
-      }
+      const playPromise = localAudioEl.play();
+      state.playing = true;
+      state.status = 'LOCAL AUDIO';
       updateUi();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          state.playing = false;
+          state.status = 'STREAM BLOCKED';
+          updateUi();
+        });
+      }
       return;
     }
 
     stopLocalAudio();
-    state.status = 'BUFFERING';
-    updateUi();
-
-    try {
-      const hadPlayer = Boolean(ytPlayer && ytReady);
-      const player = await getOrCreateYtPlayer(track);
-      if (destroyed || !player) return;
-      applyVolumeToEngines();
-      if (hadPlayer && typeof player.loadVideoById === 'function') {
-        player.loadVideoById(track.youtubeId);
-      } else if (typeof player.playVideo === 'function') {
-        player.playVideo();
-      }
+    if (!forceReload && ytIframe && ytLoaded && ytVideoId === track.youtubeId) {
+      state.hasStream = true;
       state.playing = true;
       state.status = 'LIVE STREAM';
+      postYtCommand('playVideo');
+      applyVolumeToEngines();
       updateUi();
-    } catch {
-      state.playing = false;
-      state.status = 'STREAM BLOCKED';
-      updateUi();
+      return;
     }
+
+    // Create/navigate embed synchronously on user gesture so autoplay with sound works reliably
+    mountYoutubeEmbedSync(track);
+    updateUi();
   };
 
-  const selectTrack = (trackId, autoPlay = state.playing) => {
+  const selectTrack = (trackId, autoPlay = true) => {
     const next = getTrackById(trackId);
+    const sameTrack = state.trackId === next.id;
     state.trackId = next.id;
     saveAudioState(state);
     if (autoPlay) {
-      void playActiveTrack();
+      playActiveTrackSync(!sameTrack);
     } else {
       updateUi();
     }
   };
 
-  const cycleNextTrack = (forcePlay = state.playing) => {
+  const cycleNextTrack = (forcePlay = true) => {
     const list = getFilteredTracks();
     const pool = list.length ? list : SOUNDTRACK_TRACKS;
     const idx = pool.findIndex((t) => t.id === state.trackId);
     const next = pool[(idx + 1) % pool.length];
     selectTrack(next.id, forcePlay);
   };
+
+  const onYtMessage = (event) => {
+    if (destroyed || !ytIframe || typeof event.data !== 'string') return;
+    if (!String(event.origin || '').includes('youtube.com')) return;
+    let payload;
+    try {
+      payload = JSON.parse(event.data);
+    } catch {
+      return;
+    }
+    if (!payload) return;
+
+    if (payload.event === 'onError') {
+      state.playing = false;
+      state.status = 'STREAM BLOCKED';
+      updateUi();
+      return;
+    }
+
+    const playerState =
+      payload.event === 'infoDelivery' && typeof payload.info?.playerState === 'number'
+        ? payload.info.playerState
+        : payload.event === 'onStateChange' && typeof payload.info === 'number'
+          ? payload.info
+          : null;
+
+    if (playerState === 1) {
+      state.playing = true;
+      state.status = 'LIVE STREAM';
+      updateUi();
+    } else if (playerState === 3) {
+      state.playing = true;
+      state.status = 'BUFFERING';
+      updateUi();
+    } else if (playerState === 2) {
+      state.playing = false;
+      state.status = 'STANDBY';
+      updateUi();
+    } else if (playerState === 0) {
+      cycleNextTrack(true);
+    }
+  };
+
+  window.addEventListener('message', onYtMessage);
 
   localAudioEl.addEventListener('ended', () => {
     cycleNextTrack(true);
@@ -487,7 +493,7 @@ export function initSoundtrackDeck() {
     const url = URL.createObjectURL(file);
     state.localUrls[active.id] = { url, fileName: file.name };
     localInputEl.value = '';
-    void playActiveTrack();
+    playActiveTrackSync(true);
   });
 
   deck.addEventListener('click', (e) => {
@@ -499,7 +505,7 @@ export function initSoundtrackDeck() {
       if (state.playing) {
         pauseAll();
       } else {
-        void playActiveTrack();
+        playActiveTrackSync(false);
       }
     } else if (action === 'toggle-drawer') {
       state.drawerOpen = !state.drawerOpen;
@@ -511,9 +517,9 @@ export function initSoundtrackDeck() {
         updateUi();
       }
     } else if (action === 'select-track') {
-      selectTrack(btn.dataset.track, state.playing);
+      selectTrack(btn.dataset.track, true);
     } else if (action === 'next-track') {
-      cycleNextTrack(state.playing);
+      cycleNextTrack(true);
     } else if (action === 'toggle-mute') {
       state.muted = !state.muted;
       saveAudioState(state);
@@ -545,22 +551,17 @@ export function initSoundtrackDeck() {
 
   return {
     pause: pauseAll,
-    play: playActiveTrack,
+    play: () => playActiveTrackSync(false),
     selectTrack,
     destroy: () => {
       destroyed = true;
+      window.removeEventListener('message', onYtMessage);
       window.removeEventListener('ttfs-audio-pause', onExternalPause);
       pauseAll();
+      clearYoutubeIframe();
       Object.values(state.localUrls).forEach((entry) => {
         if (entry?.url) URL.revokeObjectURL(entry.url);
       });
-      if (ytPlayer && typeof ytPlayer.destroy === 'function') {
-        try {
-          ytPlayer.destroy();
-        } catch {
-          // Ignore
-        }
-      }
       if (deck.parentNode) {
         deck.parentNode.removeChild(deck);
       }

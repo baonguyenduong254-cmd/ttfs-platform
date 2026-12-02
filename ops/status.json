@@ -1,15 +1,15 @@
 {
   "project": "The Two Faces Sky (ttfs-platform)",
   "repository": "baonguyenduong254-cmd/ttfs-platform",
-  "siteVersion": "0.1.11",
-  "stage": "v0.1-top-right-audio-10tracks",
+  "siteVersion": "0.1.12",
+  "stage": "v0.1-audio-embed-playback-fix",
   "liveUrl": "local-preview-only",
-  "updatedAt": "2026-12-02T15:10:00+07:00",
+  "updatedAt": "2026-12-02T15:26:00+07:00",
   "githubBranch": "main",
   "verification": {
     "domainAndAssetTests": "10/10 PASS (node --test site/tests/ttfs.test.mjs)",
-    "desktop1280": "PASS (Top-right Broadcast Soundtrack Deck replacing CH-03 indicator, 10 Mental Omega & RA3 Uprising tracks with series filters, 0 overlap)",
-    "mobile390": "PASS (0 horizontal overflow, clean top-right pill clearance above entry-topbar and command header, 0 console/network errors)"
+    "desktop1280": "PASS (12 embed-verified tracks, direct visible monitor iframe with strict-origin-when-cross-origin, 0 overlap, 0 errors)",
+    "mobile390": "PASS (0 horizontal overflow, ALL (12) / MO (6) / RA3 (6) filters verified, 0 console/network errors)"
   },
-  "notes": "Relocated Broadcast Soundtrack Deck to the top-right slot replacing CH-03 // LIVE INTERFERENCE and expanded to 10 verified tracks from RA2: Mental Omega (World Beyond) and Red Alert 3: Uprising."
+  "notes": "Replaced 3 non-embeddable YouTube Topic video IDs with embed-verified tracks (12 total: 6 Mental Omega + 6 RA3 Uprising) and switched to synchronous direct embed monitor iframe for reliable autoplay playback."
 }
