@@ -291,30 +291,38 @@ function parseHash() {
 }
 
 /* ============================================================
-   STAGE 1: STARTING SCENE (Equilateral Triangle + Dive CTA)
+   STAGE 1: STARTING SCENE (Equilateral Triangle + Glitch Wallpaper + Dive CTA)
    ============================================================ */
 function renderEntryScene() {
-  const previewFaction = getFactionById(state.hoveredFactionId || state.factionId);
-  const savedChapter = loadReadingProgress();
-  const resumeLabel = savedChapter ? 'RESUME NOVEL' : 'READ NOVEL';
-
   mainEl.innerHTML = `
     <section class="scene-entry" aria-label="The Two Faces Sky Opening">
+      <!-- Continuously Glitching Future-Tech Dominion Spire Wallpaper -->
+      <div class="entry-wallpaper-stage" aria-hidden="true">
+        <div class="entry-wallpaper-base"></div>
+        <div class="entry-wallpaper-glitch entry-wallpaper-glitch--a"></div>
+        <div class="entry-wallpaper-glitch entry-wallpaper-glitch--b"></div>
+        <div class="entry-wallpaper-band"></div>
+        <div class="entry-wallpaper-scrim"></div>
+      </div>
+
       <header class="entry-topbar">
         <span class="telemetry-kicker">THE TWO FACES SKY · BY DOKUTAH W.S</span>
-        <span class="telemetry-kicker tabular">CH-03 STATIC BAND</span>
+        <span class="entry-live-indicator telemetry-kicker tabular">
+          <span class="hud-led hud-led--blink" aria-hidden="true"></span>
+          CH-03 // LIVE INTERFERENCE
+        </span>
       </header>
 
       <div class="entry-stage-center">
         <div class="triangle-stage" role="group" aria-label="Three Faction Emblems Triangle">
           <svg class="triangle-svg" viewBox="0 0 420 364" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <polygon points="210,55 67,303 353,303" stroke="rgba(236,238,240,0.42)" stroke-width="1.5" fill="rgba(36,39,44,0.28)" />
-            <polygon points="210,104 114,270 306,270" stroke="rgba(236,238,240,0.16)" stroke-width="1" stroke-dasharray="4 4" fill="none" />
-            <line x1="210" y1="55" x2="210" y2="210" stroke="rgba(236,238,240,0.18)" stroke-width="1" />
-            <line x1="67" y1="303" x2="210" y2="210" stroke="rgba(236,238,240,0.18)" stroke-width="1" />
-            <line x1="353" y1="303" x2="210" y2="210" stroke="rgba(236,238,240,0.18)" stroke-width="1" />
-            <circle cx="210" cy="210" r="18" stroke="rgba(236,238,240,0.34)" stroke-width="1.2" />
-            <line x1="186" y1="210" x2="234" y2="210" stroke="rgba(236,238,240,0.45)" stroke-width="1" />
+            <polygon points="210,55 67,303 353,303" stroke="rgba(236,238,240,0.48)" stroke-width="1.5" fill="rgba(17,18,20,0.42)" />
+            <polygon points="210,104 114,270 306,270" stroke="rgba(236,238,240,0.18)" stroke-width="1" stroke-dasharray="4 4" fill="none" />
+            <line x1="210" y1="55" x2="210" y2="210" stroke="rgba(236,238,240,0.22)" stroke-width="1" />
+            <line x1="67" y1="303" x2="210" y2="210" stroke="rgba(236,238,240,0.22)" stroke-width="1" />
+            <line x1="353" y1="303" x2="210" y2="210" stroke="rgba(236,238,240,0.22)" stroke-width="1" />
+            <circle cx="210" cy="210" r="18" stroke="rgba(236,238,240,0.38)" stroke-width="1.2" />
+            <line x1="186" y1="210" x2="234" y2="210" stroke="rgba(236,238,240,0.48)" stroke-width="1" />
           </svg>
 
           ${FACTIONS.map((f) => `
@@ -333,29 +341,16 @@ function renderEntryScene() {
         </div>
 
         <div class="entry-lockup">
-          <p class="telemetry-kicker">ARCHIVE TRANSMISSION // FAR-FUTURE EARTH</p>
           <h1 class="entry-title">The Two Faces Sky</h1>
-          <p class="entry-subtitle">
-            Three superpowers. Two faces of one sky. Choose which crest commands Earth.
-          </p>
-          <div class="entry-signal-readout" id="entry-signal-readout">
-            LOCKED SIGNAL: ${previewFaction.name} (${previewFaction.frequency})
-          </div>
+          <p class="entry-tagline">From the frost of myths, that war begins once more.</p>
         </div>
 
         <div class="entry-cta-row">
           <button type="button" class="btn btn-primary btn-dive" data-action="enter-factions">
             DIVE INTO THE NEW WORLD ORDER
           </button>
-          <button type="button" class="btn btn-ghost" data-action="open-reader" data-chapter="${savedChapter || CHAPTERS[0].id}">
-            ${resumeLabel}
-          </button>
         </div>
       </div>
-
-      <footer class="telemetry-kicker">
-        FAR-FUTURE EARTH · SAME CONTINUUM AS THROUGH FROST AND MYTH
-      </footer>
     </section>
   `;
   announce('The Two Faces Sky starting scene loaded');
@@ -1120,11 +1115,6 @@ mainEl.addEventListener('click', (e) => {
     state.hoveredFactionId = fId;
     state.factionId = fId;
     applyFactionTheme(fId);
-    const f = getFactionById(fId);
-    const readout = document.getElementById('entry-signal-readout');
-    if (readout) {
-      readout.textContent = `LOCKED SIGNAL: ${f.name} (${f.frequency})`;
-    }
     document.querySelectorAll('.triangle-vertex-btn').forEach((el) => {
       el.classList.toggle('is-active', el.dataset.faction === fId);
     });

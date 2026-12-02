@@ -109,20 +109,146 @@
 }
 
 /* ============================================================
-   STAGE 1: STARTING SCENE (Equilateral Triangle + Dive CTA)
+   STAGE 1: STARTING SCENE (Equilateral Triangle + Glitch Wallpaper)
    ============================================================ */
 .scene-entry {
+  position: relative;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: max(18px, var(--safe-top)) 20px max(24px, var(--safe-bottom));
+  padding: max(18px, var(--safe-top)) 20px max(28px, var(--safe-bottom));
   text-align: center;
   gap: 12px;
+  overflow: hidden;
+}
+
+.entry-wallpaper-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #111214;
+}
+
+.entry-wallpaper-base,
+.entry-wallpaper-glitch {
+  position: absolute;
+  inset: -12px;
+  background-image: url('../assets/entry-wallpaper.jpg');
+  background-position: center 42%;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.entry-wallpaper-base {
+  filter: grayscale(0.32) contrast(1.14) brightness(0.62);
+  will-change: transform, opacity;
+}
+
+.entry-wallpaper-glitch--a {
+  clip-path: inset(16% 0 64% 0);
+  filter: grayscale(0.15) contrast(1.26) brightness(0.86) drop-shadow(-3px 0 rgba(224, 58, 62, 0.45));
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.entry-wallpaper-glitch--b {
+  clip-path: inset(56% 0 22% 0);
+  filter: grayscale(0.15) contrast(1.28) brightness(0.84) drop-shadow(3px 0 rgba(115, 102, 255, 0.45));
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.entry-wallpaper-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 14%;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(236, 238, 240, 0.08) 45%,
+    rgba(236, 238, 240, 0.16) 50%,
+    rgba(236, 238, 240, 0.05) 56%,
+    transparent 100%
+  );
+  opacity: 0;
+  will-change: transform;
+}
+
+.entry-wallpaper-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 44%, rgba(17, 18, 20, 0.42) 0%, rgba(14, 15, 18, 0.72) 60%, rgba(10, 11, 13, 0.92) 100%),
+    linear-gradient(180deg, rgba(14, 15, 18, 0.56) 0%, rgba(14, 15, 18, 0.24) 38%, rgba(12, 13, 16, 0.86) 100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .entry-wallpaper-base {
+    animation: ttfs-wp-flicker 2.6s steps(4, end) infinite;
+  }
+
+  .entry-wallpaper-glitch--a {
+    animation: ttfs-wp-glitch-a 1.9s steps(2, end) infinite;
+  }
+
+  .entry-wallpaper-glitch--b {
+    animation: ttfs-wp-glitch-b 2.3s steps(2, end) infinite;
+  }
+
+  .entry-wallpaper-band {
+    opacity: 1;
+    animation: ttfs-wp-band 3.8s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entry-wallpaper-base,
+  .entry-wallpaper-glitch,
+  .entry-wallpaper-band {
+    animation: none !important;
+  }
+}
+
+@keyframes ttfs-wp-flicker {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 1; }
+  22% { transform: translate3d(-1px, 0, 0); opacity: 0.94; }
+  48% { transform: translate3d(2px, -1px, 0); opacity: 0.88; }
+  51% { transform: translate3d(-2px, 1px, 0); opacity: 1; }
+  76% { transform: translate3d(1px, 0, 0); opacity: 0.91; }
+}
+
+@keyframes ttfs-wp-glitch-a {
+  0%, 58%, 100% { opacity: 0; transform: translate3d(0, 0, 0); }
+  60% { opacity: 0.72; transform: translate3d(-11px, 0, 0); }
+  66% { opacity: 0.55; transform: translate3d(7px, -2px, 0); }
+  72% { opacity: 0; transform: translate3d(0, 0, 0); }
+  84% { opacity: 0.65; transform: translate3d(13px, 1px, 0); }
+  90% { opacity: 0; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes ttfs-wp-glitch-b {
+  0%, 34%, 100% { opacity: 0; transform: translate3d(0, 0, 0); }
+  36% { opacity: 0.68; transform: translate3d(12px, 0, 0); }
+  42% { opacity: 0.52; transform: translate3d(-9px, 2px, 0); }
+  48% { opacity: 0; transform: translate3d(0, 0, 0); }
+  74% { opacity: 0.6; transform: translate3d(-14px, -1px, 0); }
+  80% { opacity: 0; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes ttfs-wp-band {
+  0% { transform: translateY(-120%); }
+  100% { transform: translateY(820%); }
 }
 
 .entry-topbar {
+  position: relative;
+  z-index: 2;
   width: 100%;
   max-width: 1180px;
   display: flex;
@@ -133,13 +259,21 @@
   padding-bottom: 10px;
 }
 
+.entry-live-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .entry-stage-center {
+  position: relative;
+  z-index: 2;
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: 18px;
   width: 100%;
   max-width: 720px;
   min-width: 0;
@@ -253,20 +387,15 @@
   text-wrap: balance;
 }
 
-.entry-subtitle {
+.entry-tagline {
   margin: 0;
-  max-width: 54ch;
-  color: var(--ink-secondary);
-  font-size: 0.96rem;
-}
-
-.entry-signal-readout {
-  min-height: 24px;
-  font-family: var(--font-display);
-  font-size: 0.8125rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-secondary);
+  max-width: 52ch;
+  color: #dce0e6;
+  font-size: clamp(0.98rem, 1.8vw, 1.15rem);
+  font-style: italic;
+  letter-spacing: 0.02em;
+  text-wrap: balance;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
 }
 
 .entry-cta-row {

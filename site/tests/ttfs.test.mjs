@@ -118,6 +118,20 @@ test('Every faction has >= 6 Arsenal assets covering Ground, Air & Naval, and St
   }
 });
 
+test('Cover wallpaper and key art assets exist on disk (> 20KB each)', async () => {
+  const requiredAssets = [
+    'assets/entry-wallpaper.jpg',
+    'assets/faction-meridian.jpg',
+    'assets/faction-aegis.jpg',
+    'assets/faction-solaris.jpg',
+    'assets/earth-tactical-map.jpg',
+  ];
+  for (const rel of requiredAssets) {
+    const stat = await fs.stat(path.join(siteRoot, rel));
+    assert.ok(stat.size > 20 * 1024, `Asset ${rel} unexpectedly small: ${stat.size}`);
+  }
+});
+
 test('All skills listed in references/skills-capabilities.json exist with valid SKILL.md frontmatter', async () => {
   const raw = await fs.readFile(path.join(repoRoot, 'references/skills-capabilities.json'), 'utf8');
   const registry = JSON.parse(raw);
