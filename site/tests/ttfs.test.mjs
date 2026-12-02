@@ -8,6 +8,7 @@ import { FACTIONS, TACTICAL_SECTORS, MISSIONS, CHARACTERS, ARSENAL } from '../da
 import { CHAPTERS } from '../data/chapters.js';
 import { FACTION_EMBLEMS } from '../data/emblems.js';
 import { WORLD_MAP_FEATURES } from '../data/world-map-paths.js';
+import { SOUNDTRACK_TRACKS } from '../data/soundtrack.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const siteRoot = path.resolve(__dirname, '..');
@@ -77,7 +78,7 @@ test('All 7+ tactical sectors carry Surface/Upper Sky-Ring telemetry and >= 46px
 test('Site UI and content modules are 100% English with zero Vietnamese diacritics or mojibake', async () => {
   const viPattern = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
   const mojibakePattern = /Â·|Â°|â€|â€“/;
-  const filesToCheck = ['index.html', 'scripts/app.js', 'data/world-data.js', 'data/chapters.js', 'data/emblems.js'];
+  const filesToCheck = ['index.html', 'scripts/app.js', 'scripts/soundtrack.js', 'data/world-data.js', 'data/soundtrack.js', 'data/chapters.js', 'data/emblems.js'];
   for (const rel of filesToCheck) {
     const content = await fs.readFile(path.join(siteRoot, rel), 'utf8');
     const match = content.match(viPattern);
@@ -161,4 +162,13 @@ test('All skills listed in references/skills-capabilities.json exist with valid 
     const content = await fs.readFile(skillMdPath, 'utf8');
     assert.match(content, /^---\r?\n[\s\S]*?name:\s*\S+[\s\S]*?---/, `Missing frontmatter in ${skill.path}/SKILL.md`);
   }
+});
+
+test('Broadcast Soundtrack Deck includes Bewitched and Red Alert 3 Uprising themes', async () => {
+  assert.equal(SOUNDTRACK_TRACKS.length, 2);
+  const byId = new Map(SOUNDTRACK_TRACKS.map((t) => [t.id, t]));
+  assert.equal(byId.get('bewitched')?.youtubeId, 'WaG-3w3ZkrU');
+  assert.equal(byId.get('ra3-uprising')?.youtubeId, 'l_rbFhbcbT8');
+  const deckStat = await fs.stat(path.join(siteRoot, 'scripts/soundtrack.js'));
+  assert.ok(deckStat.size >= 1024, `soundtrack.js unexpectedly small: ${deckStat.size}`);
 });

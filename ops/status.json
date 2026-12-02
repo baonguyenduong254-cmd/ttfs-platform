@@ -1,15 +1,15 @@
 {
   "project": "The Two Faces Sky (ttfs-platform)",
   "repository": "baonguyenduong254-cmd/ttfs-platform",
-  "siteVersion": "0.1.9",
-  "stage": "v0.1-tactical-cursor-clean-hero",
+  "siteVersion": "0.1.10",
+  "stage": "v0.1-broadcast-soundtrack-deck",
   "liveUrl": "local-preview-only",
-  "updatedAt": "2026-12-02T14:28:00+07:00",
+  "updatedAt": "2026-12-02T14:58:00+07:00",
   "githubBranch": "main",
   "verification": {
-    "domainAndAssetTests": "9/9 PASS (node --test site/tests/ttfs.test.mjs)",
-    "desktop1280": "PASS (Three.js 0.187.0 GLSL glitch shader + floating sparks without halo rings, Tactical HUD reticle custom cursor active, Motion 12.23.24 verified)",
-    "mobile390": "PASS (0 horizontal overflow, touch device omits custom cursor cleanly, 0 console/network errors)"
+    "domainAndAssetTests": "10/10 PASS (node --test site/tests/ttfs.test.mjs)",
+    "desktop1280": "PASS (Persistent Broadcast Soundtrack Deck centered cleanly with Bewitched + RA3 Uprising themes, 0 console/network errors)",
+    "mobile390": "PASS (0 horizontal overflow, right-docked compact audio pill, 0 console/network errors)"
   },
-  "notes": "Removed 3D torus halo rings from Three.js entry backdrop and added faction-reactive Tactical HUD Reticle custom cursor for fine-pointer desktop."
+  "notes": "Added persistent faction-reactive Broadcast Soundtrack Deck with World Beyond BEWITCHED and Red Alert 3 Uprising Theme (Soviet March) streaming + local audio override."
 }
