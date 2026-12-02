@@ -1,4 +1,4 @@
-// Official & Provisional SVG Faction Emblems for The Two Faces Sky (Bầu Trời Hai Mặt)
+// Official & Provisional SVG Faction Emblems for The Two Faces Sky (by Dokutah W.S)
 // - N.A.T.I.O.N: Traced from official cover crest (spearhead + twin horns + swept wings + central eye + 3 fangs)
 // - ORGANIZATION: Traced from official cover crest (continent globe pierced by needle-spire + twin 5-ribbed bat wings)
 // - UNITED: Provisional geometric Pan-American meridian shield & twin-star chevron (awaiting official icon)

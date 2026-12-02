@@ -1,30 +1,28 @@
-// Canonical World Data for The Two Faces Sky (Bầu Trời Hai Mặt — Tác giả Dokutah W.S)
-// Setting: Far-future Earth (same planetary continuum as Through Frost and Myth millennia later).
-// Three global superpowers: N.A.T.I.O.N, ORGANIZATION, UNITED.
+// Canonical World Data for The Two Faces Sky (by Dokutah W.S)
+// 100% English · Far-future Earth continuum millennia after Through Frost and Myth.
+
+import { projectLonLat } from './world-map-paths.js';
 
 export const FACTIONS = [
   {
     id: 'nation',
-    code: 'BLOC-01 // N.A.T.I.O.N',
     name: 'N.A.T.I.O.N',
     shortName: 'N.A.T.I.O.N',
     color: '#e03a3e',
-    sectorLabel: 'Châu Á · Châu Úc · 1/2 Đông Ấn Độ · Nga (Á)',
     doctrine: 'Continental Mass Mobilization & Eastern Rim Bastions',
     strength: 'Pan-Asian Rail Grid · Australis Arc Fleets',
     frequency: '41.80 MHz // EASTERN-CREST',
-    territorySummary: 'Châu Á + Châu Úc + 1/2 Ấn Độ (bên phải) + phần Nga thuộc Châu Á (đông dãy Ural)',
     portrait: './assets/faction-meridian.jpg',
-    portraitAlt: 'Brutalist continental fortress of N.A.T.I.O.N rising under static-gray overcast',
+    portraitAlt: 'Brutalist continental fortress of N.A.T.I.O.N beneath an overcast static sky',
     summary:
-      'Kiểm soát toàn bộ Châu Á, Châu Úc, nửa phía Đông Ấn Độ và phần lãnh thổ Nga từ dãy Ural sang Viễn Đông. N.A.T.I.O.N biến lục địa phía Đông thành pháo đài công nghiệp nặng đối đầu trực diện với Organization dọc chiến tuyến Ural–Ấn Độ.',
+      'An industrial eastern colossus anchored across Asia, Oceania, eastern India, and Asian Russia east of the Urals, projecting heavy rail-bastion power toward the central divide.',
     trailerVideoSrc: '',
     trailerBeats: [
       {
         startSec: 0,
         endSec: 6,
         kicker: 'SIGNAL 01 // 00:00 — 00:06',
-        headline: 'From the Urals to the Coral Sea, the crimson banner holds.',
+        headline: 'From the Urals to the Coral Sea, the crimson crest holds.',
         caption: 'N.A.T.I.O.N commands Asian Russia, East Asia, Oceania, and the eastern half of partitioned India.',
       },
       {
@@ -32,13 +30,13 @@ export const FACTIONS = [
         endSec: 12,
         kicker: 'SIGNAL 02 // 00:06 — 00:12',
         headline: 'A continent divided down its oldest meridian.',
-        caption: 'Along the 78°E Indian frontier and the Ural ridge, radar snow hums between rival armies.',
+        caption: 'Along the 78.5°E Indian frontier and the Ural ridge, radar snow hums between rival armies.',
       },
       {
         startSec: 12,
         endSec: 18,
         kicker: 'SIGNAL 03 // 00:12 — 00:18',
-        headline: 'Bầu trời hai mặt — không nhượng bộ một tấc đất.',
+        headline: 'Two faces of the sky—neither concedes an inch.',
         caption: 'Sub-glacial Siberian reactors feed continental rail-batteries stretching to the Australian arc.',
       },
       {
@@ -59,19 +57,16 @@ export const FACTIONS = [
   },
   {
     id: 'organization',
-    code: 'BLOC-02 // ORGANIZATION',
     name: 'ORGANIZATION',
     shortName: 'Organization',
     color: '#7366ff',
-    sectorLabel: 'Châu Âu · Nga (Âu) · Trung Đông · 1/2 Tây Ấn · Châu Phi',
     doctrine: 'Central-Hemisphere Enclosure & Stratospheric Needle Doctrine',
     strength: 'Euro-African Axis · Western Ural Shield',
     frequency: '118.40 MHz // NEEDLE-SPIRE',
-    territorySummary: 'Full Châu Âu + phần Nga ở Châu Âu (tây dãy Ural) + Trung Đông + 1/2 Ấn Độ (bên trái) + toàn bộ Châu Phi',
     portrait: './assets/faction-aegis.jpg',
     portraitAlt: 'Towering stratospheric spire monolith of ORGANIZATION ascending into the split gray sky',
     summary:
-      'Trải dài từ toàn bộ Châu Âu, phần Nga thuộc Châu Âu, Trung Đông, nửa phía Tây Ấn Độ cho tới trọn vẹn lục địa Châu Phi. Organization giữ trục trung tâm của địa cầu với mạng lưới tháp kiểm soát bầu trời tầng cao.',
+      'A disciplined central-hemisphere union spanning Europe, European Russia, the Middle East, western India, and all of Africa beneath a network of stratospheric spire relays.',
     trailerVideoSrc: '',
     trailerBeats: [
       {
@@ -113,19 +108,16 @@ export const FACTIONS = [
   },
   {
     id: 'united',
-    code: 'BLOC-03 // UNITED',
     name: 'UNITED',
     shortName: 'United',
     color: '#e5ad45',
-    sectorLabel: 'Toàn bộ Châu Mỹ (Bắc · Trung · Nam Mỹ)',
     doctrine: 'Bi-Oceanic Hemispheric Defense & Long-Range Horizon Projection',
     strength: 'Pan-American Aerospace Wing · Atlantic-Pacific Bastions',
     frequency: '76.25 MHz // WESTERN-HEM',
-    territorySummary: 'Full Châu Mỹ (Bắc Mỹ, Trung Mỹ, Nam Mỹ và vành đai Greenland)',
     portrait: './assets/faction-solaris.jpg',
     portraitAlt: 'Pan-American oceanic megastructures and horizon arrays of UNITED under twilight static',
     summary:
-      'Làm chủ trọn vẹn Châu Mỹ từ Bắc Cực tới mũi Nam Mỹ. Bị ngăn cách bởi hai đại dương mênh mông, United vừa là pháo đài độc lập ở Tây Bán Cầu vừa là ẩn số quyết định cán cân giữa N.A.T.I.O.N và Organization.',
+      'Guardian of the entire Western Hemisphere across North, Central, and South America, bracing behind dual oceanic horizons while Eurasia and Africa ignite.',
     trailerVideoSrc: '',
     trailerBeats: [
       {
@@ -167,14 +159,14 @@ export const FACTIONS = [
   },
 ];
 
-// 7 Non-overlapping sectors calibrated to earth-tactical-map.jpg (verified >= 46px apart at 390px mobile)
-export const TACTICAL_SECTORS = [
+// 7 non-overlapping strategic sectors projected from true (lon, lat) coordinates
+const RAW_SECTORS = [
   {
     id: 'americas-north',
     name: 'North American Command Grid',
-    coords: '42°18′N · 96°40′W',
-    x: 21,
-    y: 30,
+    coords: '41°00′N · 98°00′W',
+    lon: -98,
+    lat: 41,
     controller: 'united',
     linkedMission: 'op-united-01',
     surface: {
@@ -185,15 +177,15 @@ export const TACTICAL_SECTORS = [
     upperSky: {
       status: 'SHIELDED // WESTERN HORIZON DOME',
       altitude: '86 km — High-Altitude Relay',
-      brief: 'United interceptor satellites patrol the Atlantic and Pacific approaches.',
+      brief: 'United interceptor satellites patrol both Atlantic and Pacific approaches.',
     },
   },
   {
     id: 'americas-south',
     name: 'Andean & South Atlantic Spine',
-    coords: '18°45′S · 62°10′W',
-    x: 31,
-    y: 65,
+    coords: '19°00′S · 62°00′W',
+    lon: -62,
+    lat: -19,
     controller: 'united',
     linkedMission: 'op-united-02',
     surface: {
@@ -210,15 +202,15 @@ export const TACTICAL_SECTORS = [
   {
     id: 'euro-ural',
     name: 'Euro–Ural Western Front',
-    coords: '55°45′N · 48°10′E',
-    x: 56,
-    y: 20.5,
+    coords: '53°00′N · 24°00′E',
+    lon: 24,
+    lat: 53,
     controller: 'organization',
     linkedMission: 'op-org-01',
     surface: {
       status: 'HIGH ALERT // URAL PARTITION BORDER',
       altitude: '0.5 km — Volga–Ural Line',
-      brief: 'Organization’s northeastern shield holding Europe and European Russia right up to the Ural mountain divide.',
+      brief: 'Organization’s northeastern shield holding Europe and European Russia right up to the 60°E Ural mountain divide.',
     },
     upperSky: {
       status: 'INTERDICTED // HEAVY JAMMING',
@@ -229,15 +221,15 @@ export const TACTICAL_SECTORS = [
   {
     id: 'mena-africa',
     name: 'MENA & Pan-African Axis',
-    coords: '12°30′N · 22°15′E',
-    x: 52,
-    y: 50,
+    coords: '08°00′N · 22°00′E',
+    lon: 22,
+    lat: 8,
     controller: 'organization',
     linkedMission: 'op-org-02',
     surface: {
       status: 'SOVEREIGN // CENTRAL CITADEL',
       altitude: '0.4 km — Rift & Levant Spine',
-      brief: 'Unbroken Organization stronghold uniting the Middle East and the entire African continent under one command grid.',
+      brief: 'Unbroken Organization stronghold uniting the Middle East and Africa under one command grid.',
     },
     upperSky: {
       status: 'DOMINANT // SPIRE ANCHOR ZONE',
@@ -248,15 +240,15 @@ export const TACTICAL_SECTORS = [
   {
     id: 'siberian-east',
     name: 'Siberian & East Asia Forge',
-    coords: '56°10′N · 112°30′E',
-    x: 78,
-    y: 19.5,
+    coords: '56°00′N · 114°00′E',
+    lon: 114,
+    lat: 56,
     controller: 'nation',
     linkedMission: 'op-nation-01',
     surface: {
       status: 'MOBILIZED // ASIAN RUSSIA & EAST RIM',
       altitude: '0.6 km — Sub-Glacial Strata',
-      brief: 'N.A.T.I.O.N’s vast northern industrial heartland spanning Asian Russia and East Asia, built atop ancient TFAM-era frost strata.',
+      brief: 'N.A.T.I.O.N’s northern industrial heartland spanning Asian Russia and East Asia, built atop ancient frost-era strata.',
     },
     upperSky: {
       status: 'CONTESTED // RAIL-ARTILLERY AIRSPACE',
@@ -267,15 +259,15 @@ export const TACTICAL_SECTORS = [
   {
     id: 'india-partition',
     name: 'Mid-India Partition Line',
-    coords: '21°10′N · 78°50′E',
-    x: 68.6,
-    y: 44.5,
+    coords: '20°00′N · 78°30′E',
+    lon: 78.5,
+    lat: 20,
     controller: 'nation',
     linkedMission: 'op-nation-02',
     surface: {
       status: 'FLASHPOINT // 50/50 SUBCONTINENT SPLIT',
       altitude: '0.2 km — Central Deccan Meridian',
-      brief: 'Razor-thin fortified frontier splitting India in half: West India under Organization control, East India held by N.A.T.I.O.N.',
+      brief: 'Razor-thin fortified frontier splitting India in half along 78.5°E: West India held by Organization, East India held by N.A.T.I.O.N.',
     },
     upperSky: {
       status: 'BLACKOUT // DUAL-SIGNAL CROSSFIRE',
@@ -286,9 +278,9 @@ export const TACTICAL_SECTORS = [
   {
     id: 'australis-rim',
     name: 'Australis & Pacific Rim',
-    coords: '25°15′S · 138°40′E',
-    x: 86,
-    y: 68,
+    coords: '25°00′S · 136°00′E',
+    lon: 136,
+    lat: -25,
     controller: 'nation',
     linkedMission: 'op-nation-03',
     surface: {
@@ -303,6 +295,11 @@ export const TACTICAL_SECTORS = [
     },
   },
 ];
+
+export const TACTICAL_SECTORS = RAW_SECTORS.map((sec) => {
+  const { xPct, yPct } = projectLonLat(sec.lon, sec.lat);
+  return { ...sec, x: xPct, y: yPct };
+});
 
 export const MISSIONS = {
   nation: [
@@ -410,7 +407,7 @@ export const CHARACTERS = {
       callsign: 'SPEARHEAD-01',
       name: 'Kaelen Morozov',
       role: 'Eastern Ural Front Marshal',
-      clearance: 'N.A.T.I.O.N // SIBERIAN-EAST',
+      clearance: 'SIBERIAN-EAST SECTOR',
       bio: 'Commands heavy continental rail divisions guarding the Asian side of Russia and ancient frost-era excavations.',
       quote: 'They drew a line down the Urals and down India. We will decide which side still stands.',
     },
@@ -419,7 +416,7 @@ export const CHARACTERS = {
       callsign: 'IRON FANG-04',
       name: 'Arjun Sen',
       role: 'East India Sector Commander',
-      clearance: 'MID-INDIA PARTITION // EAST',
+      clearance: 'MID-INDIA PARTITION',
       bio: 'Born on the eastern bank of the Partition Meridian. Leads armored defense along the divided Indian subcontinent.',
       quote: 'One country sliced by two skies—every dawn here belongs to whoever holds the radar.',
     },
@@ -428,7 +425,7 @@ export const CHARACTERS = {
       callsign: 'SOUTHERN WING',
       name: 'Maya Vance',
       role: 'Australis Arc Fleet Strategist',
-      clearance: 'OCEANIC RIM // PACIFIC',
+      clearance: 'PACIFIC RIM',
       bio: 'Coordinates N.A.T.I.O.N naval-aerospace wings operating out of the Australian rim.',
       quote: 'From Tokyo to Sydney, our sky answers to the crimson crest.',
     },
@@ -439,7 +436,7 @@ export const CHARACTERS = {
       callsign: 'SPIRE PRIME',
       name: 'Victor Valen',
       role: 'Director of the Central Axis',
-      clearance: 'ORGANIZATION // EURO-AFRICA',
+      clearance: 'CENTRAL COMMAND',
       bio: 'Chief architect of the European–Middle Eastern–African defense union and the Western Indian perimeter.',
       quote: 'A fractured planet survives only beneath one disciplined sky.',
     },
@@ -457,7 +454,7 @@ export const CHARACTERS = {
       callsign: 'NEEDLE EYE',
       name: 'Tariq Al-Mansoor',
       role: 'Levant & West India Liaison',
-      clearance: 'MENA // WEST INDIA',
+      clearance: 'WEST INDIA FRONT',
       bio: 'Links Organization’s Middle Eastern command directly to the fortified Western Indian frontline.',
       quote: 'Between Cairo, Tehran, and Mumbai runs a single unbroken shadow.',
     },
@@ -468,7 +465,7 @@ export const CHARACTERS = {
       callsign: 'MERIDIAN SHIELD',
       name: 'Claire Mercer',
       role: 'Pan-American Defense Chancellor',
-      clearance: 'UNITED // AMERICAS CORE',
+      clearance: 'AMERICAS CORE',
       bio: 'Governs the unified continental grid from Arctic stations in North America to Patagonian ports.',
       quote: 'Let the Old World burn its sky in half. The Americas will endure whole.',
     },
@@ -477,7 +474,7 @@ export const CHARACTERS = {
       callsign: 'CONDOR-09',
       name: 'Mateo Silva',
       role: 'South American Orbital Observer',
-      clearance: 'ANDES // SOUTH ATLANTIC',
+      clearance: 'ANDES TELEMETRY',
       bio: 'Operates high-altitude telemetry arrays along the Andes tracking every maneuver across Africa and the Pacific.',
       quote: 'Neutrality is just watching the static closely enough to move first.',
     },
@@ -486,7 +483,7 @@ export const CHARACTERS = {
       callsign: 'HORIZON WATCH',
       name: 'Devon Brooks',
       role: 'Bi-Oceanic Recon Wing Commander',
-      clearance: 'ATLANTIC & PACIFIC FLEETS',
+      clearance: 'OCEANIC PATROL',
       bio: 'Patrols the oceanic divide separating United from both N.A.T.I.O.N and Organization.',
       quote: 'Two oceans wide, one continent tall.',
     },

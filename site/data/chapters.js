@@ -1,42 +1,42 @@
-// Canonical Preview Chapters — Bầu Trời Hai Mặt (The Two Faces Sky) by Dokutah W.S
-// Replace or append canonical manuscript chapters directly in this module.
+// Canonical Preview Chapters — The Two Faces Sky by Dokutah W.S
+// 100% English · Replace or append canonical manuscript chapters directly in this module.
 
 export const CHAPTERS = [
   {
     id: 'prologue',
     number: 'PROLOGUE',
-    title: 'Bầu Trời Hai Mặt — The Sky With Two Faces',
-    subtitle: 'Tác giả Dokutah W.S · Far-Future Earth Continuum',
+    title: 'The Sky With Two Faces',
+    subtitle: 'By Dokutah W.S · Far-Future Earth Continuum',
     readingMinutes: 4,
     paragraphs: [
-      'Nhiều thiên niên kỷ sau kỷ băng giá của Through Frost and Myth, Trái Đất không còn giữ được một bầu trời nguyên vẹn. Phía trên tầng mây xám đặc quánh nhiễu sóng analog là ranh giới quyền lực chia đôi nhân loại—một bầu trời mang hai gương mặt đối lập.',
-      'Trên bản đồ địa chính trị của thế giới mới, địa cầu bị xẻ dọc thành ba khối đối trọng. N.A.T.I.O.N nắm trọn Châu Á, Châu Úc, nửa phía Đông Ấn Độ và phần nước Nga trải dài từ dãy Ural sang Viễn Đông. Đối diện bên kia chiến tuyến là ORGANIZATION với toàn bộ Châu Âu, phần Nga phía Tây Ural, Trung Đông, nửa phía Tây Ấn Độ và trọn vẹn Châu Phi.',
-      'Bên kia hai đại dương mênh mông, UNITED giữ vững toàn bộ Châu Mỹ từ cực Bắc tới tận mũi Nam Mỹ—lặng lẽ quan sát màn nhiễu xám bao trùm Cựu Thế Giới.',
-      'Dọc theo đường phân chia Ấn Độ và sườn núi Ural, ba tín hiệu vô tuyến lại cùng lúc thức giấc giữa nền tuyết trắng của màn hình CRT cổ. Cuộc chiến giành lấy gương mặt thật của bầu trời sắp bắt đầu.'
+      'Millennia after the Great Frost chronicled in Through Frost and Myth, Earth no longer looked up at a single sky. Above the ash-gray clouds and analog static hung a second ceiling—an artificial frontier of orbital relays, jamming spires, and weathered atmospheric scars.',
+      'Beneath those two faces, three global blocs carved the continents along razor-sharp meridians. N.A.T.I.O.N raised its crimson banners across Asia, Australia, eastern India, and Asian Russia beyond the Urals. Facing it across the central divide stood ORGANIZATION, commanding Europe, European Russia, the Middle East, western India, and all of Africa.',
+      'Beyond two vast oceans, UNITED fortified the entire Americas from Arctic ice to the southern horn—listening quietly through long-wave static as the Old World armed its borders.',
+      'Along the 78.5°E Indian partition trench and the Ural ridge, three carrier signals pulsed through the cathode snow at the exact same hour. The battle to claim the true face of the sky had begun.'
     ],
   },
   {
     id: 'ch-01',
     number: 'CHAPTER 01',
-    title: 'Đường Cắt Ural & Nửa Ấn Độ',
-    subtitle: 'Ural Partition Ridge // 78°E Indian Meridian',
+    title: 'The Ural Divide & Partitioned India',
+    subtitle: '60.0°E Ural Frontier // 78.5°E Indian Meridian',
     readingMinutes: 5,
     paragraphs: [
-      'Màn hình cathode trong toa chỉ huy của N.A.T.I.O.N rung nhẹ trước khi hiện lên dải tọa độ xám lạnh dọc dãy Ural. Ở bên này sườn núi là những pháo đài thép nối dài tới tận biển Hoa Đông; chỉ cách vài kilômét về phía Tây đã thuộc phạm vi kiểm soát của cánh quân Organization.',
-      'Cùng giờ đó tại Ấn Độ, đường biên giới chạy thẳng từ bắc xuống nam chia đôi tiểu lục địa. Phía Tây thuộc Organization với các tháp kiểm soát tầng cao nối liền Trung Đông và Châu Phi; phía Đông là mạng lưới thiết giáp đường sắt của N.A.T.I.O.N vươn xuống tới Châu Úc.',
-      'Một đường ranh giới, hai bầu trời. Chỉ cần một bên phá vỡ im lặng vô tuyến, toàn bộ bán cầu Đông sẽ bùng cháy.'
+      'The cathode monitor inside Command Car Four hissed before the Siberian grid snapped into focus. Marshal Kaelen Morozov tapped the steel housing until the static settled over the eastern slope of the Urals, where N.A.T.I.O.N rail-batteries sat aimed toward the European plain.',
+      'Thousands of kilometers south, the exact same tension ran down the spine of India. On the western bank of the 78.5°E partition line, ORGANIZATION’s needle spires hummed in royal violet telemetry; across the wire to the east, armored columns of N.A.T.I.O.N braced for dawn.',
+      'One frontier, two incompatible skies. Whoever broke radio silence first would turn the entire Eastern Hemisphere into static and fire.'
     ],
   },
   {
     id: 'ch-02',
     number: 'CHAPTER 02',
-    title: 'Ánh Nhìn Từ Tây Bán Cầu',
-    subtitle: 'United Command Grid // Pan-American Horizon',
+    title: 'Eyes From the Western Horizon',
+    subtitle: 'United Command Grid // Pan-American Watch',
     readingMinutes: 5,
     paragraphs: [
-      'Trong khi Cựu Thế Giới căng mình dọc chiến tuyến Ural–Ấn Độ, mọi tín hiệu từ Châu Mỹ đều đi qua mạng lưới quan trắc lưỡng đại dương của UNITED.',
-      'Từ dãy Andes cho tới đồng bằng Bắc Mỹ, các trạm thu sóng dài ghi nhận rõ từng xung nhiễu phát ra từ chiếc kim chọc trời của Organization và những tổ hợp lò phản ứng dưới băng của N.A.T.I.O.N.',
-      'Trái Đất có ba khối, nhưng bầu trời chỉ có hai mặt. Và cả ba lá cờ đều đang tiến dần về cùng một giao điểm.'
+      'While the Old World locked shields along the Urals and central India, every atmospheric surge rippled across UNITED’s bi-oceanic listening dishes.',
+      'From Andean peaks to the North American interior, analysts logged each spire pulse emitted by ORGANIZATION alongside the thermal signatures rising out of N.A.T.I.O.N’s eastern reactors.',
+      'Three superpowers held the crust of Earth, yet the sky above them had only two faces—and every trajectory was converging on the same meridian.'
     ],
   },
 ];

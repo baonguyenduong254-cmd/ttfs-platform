@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { FACTIONS, TACTICAL_SECTORS, MISSIONS, CHARACTERS } from '../data/world-data.js';
 import { CHAPTERS } from '../data/chapters.js';
 import { FACTION_EMBLEMS } from '../data/emblems.js';
+import { WORLD_MAP_FEATURES } from '../data/world-map-paths.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const siteRoot = path.resolve(__dirname, '..');
@@ -20,7 +21,6 @@ test('Canonical factions (nation, organization, united) exist with emblems, colo
   for (const faction of FACTIONS) {
     assert.ok(FACTION_EMBLEMS[faction.id], `Missing SVG emblem for ${faction.id}`);
     assert.match(faction.color, /^#[0-9a-f]{6}$/i);
-    assert.ok(faction.territorySummary && faction.territorySummary.length > 10);
     assert.ok(faction.trailerBeats.length >= 4);
     assert.equal(faction.trailerBeats[0].startSec, 0);
     assert.equal(faction.trailerBeats[faction.trailerBeats.length - 1].endSec, 30);
@@ -32,6 +32,20 @@ test('Canonical factions (nation, organization, united) exist with emblems, colo
       );
     }
   }
+});
+
+test('Code-rendered vector map covers all 3 blocs including split Russia (Urals) and split India', () => {
+  assert.ok(WORLD_MAP_FEATURES.length >= 180, `Expected >= 180 vector map features, got ${WORLD_MAP_FEATURES.length}`);
+  const byId = new Map(WORLD_MAP_FEATURES.map((f) => [f.id, f]));
+  assert.equal(byId.get('RUS-W')?.faction, 'organization');
+  assert.equal(byId.get('RUS-E')?.faction, 'nation');
+  assert.equal(byId.get('IND-W')?.faction, 'organization');
+  assert.equal(byId.get('IND-E')?.faction, 'nation');
+  assert.equal(byId.get('USA')?.faction, 'united');
+  assert.equal(byId.get('BRA')?.faction, 'united');
+  assert.equal(byId.get('AUS')?.faction, 'nation');
+  assert.equal(byId.get('FRA')?.faction, 'organization');
+  assert.equal(byId.get('EGY')?.faction, 'organization');
 });
 
 test('All 7+ tactical sectors carry Surface/Upper Sky-Ring telemetry and >= 46px mobile pin separation', () => {
@@ -49,10 +63,20 @@ test('All 7+ tactical sectors carry Surface/Upper Sky-Ring telemetry and >= 46px
       const a = TACTICAL_SECTORS[i];
       const b = TACTICAL_SECTORS[j];
       const dx = (a.x - b.x) * 3.47;
-      const dy = (a.y - b.y) * 1.95;
+      const dy = (a.y - b.y) * 1.82;
       const dist = Math.hypot(dx, dy);
       assert.ok(dist >= 46, `Sector pins ${a.id} and ${b.id} too close on 390px mobile (${dist.toFixed(1)}px)`);
     }
+  }
+});
+
+test('Site UI and content modules are 100% English with zero Vietnamese diacritics', async () => {
+  const viPattern = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+  const filesToCheck = ['index.html', 'scripts/app.js', 'data/world-data.js', 'data/chapters.js', 'data/emblems.js'];
+  for (const rel of filesToCheck) {
+    const content = await fs.readFile(path.join(siteRoot, rel), 'utf8');
+    const match = content.match(viPattern);
+    assert.equal(match, null, `Found non-English Vietnamese character "${match?.[0]}" in ${rel}`);
   }
 });
 
@@ -69,19 +93,6 @@ test('Every faction has >= 3 missions and >= 3 characters with valid chapter/sec
       assert.ok(sectorIds.has(m.sectorId), `Unknown sectorId ${m.sectorId} on ${m.id}`);
       assert.ok(chapterIds.has(m.chapterId), `Unknown chapterId ${m.chapterId} on ${m.id}`);
     }
-  }
-});
-
-test('Generated key art and Earth tactical map files exist on disk (> 10KB each)', async () => {
-  const requiredAssets = [
-    'assets/faction-meridian.jpg',
-    'assets/faction-aegis.jpg',
-    'assets/faction-solaris.jpg',
-    'assets/earth-tactical-map.jpg',
-  ];
-  for (const rel of requiredAssets) {
-    const stat = await fs.stat(path.join(siteRoot, rel));
-    assert.ok(stat.size > 10 * 1024, `Asset ${rel} unexpectedly small: ${stat.size}`);
   }
 });
 

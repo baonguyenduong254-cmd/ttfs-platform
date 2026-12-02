@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-02T09:33:00+07:00",
-  "activeVersion": "0.1.1",
+  "updatedAt": "2026-12-02T09:44:00+07:00",
+  "activeVersion": "0.1.2",
   "lastActor": "baonguyenduong254-orchestrator",
-  "summary": "Applied canonical factions (N.A.T.I.O.N, ORGANIZATION, UNITED), traced official crests, faction colors, and geopolitical Earth territory overlay with Ural + Mid-India partition borders.",
+  "summary": "Switched Tactical Map to TFAM-style pure-code steeped-color SVG vector world map (world-map-paths.js), enforced 100% English copy, and stripped redundant location labels under faction names.",
   "nextSteps": [
     "Supply official UNITED emblem SVG when ready (currently provisional shield in site/data/emblems.js)",
     "Replace preview chapters in site/data/chapters.js with full canonical manuscript",

@@ -1,6 +1,7 @@
 import { FACTIONS, TACTICAL_SECTORS, MISSIONS, CHARACTERS, getFactionById } from '../data/world-data.js';
 import { CHAPTERS, getChapterById } from '../data/chapters.js';
 import { renderEmblem } from '../data/emblems.js';
+import { MAP_VIEWBOX, SPLIT_CUTS, WORLD_MAP_FEATURES, projectLonLat } from '../data/world-map-paths.js';
 
 const STORAGE_PROGRESS_KEY = 'ttfs-reading-progress-v1';
 const STORAGE_STATIC_KEY = 'ttfs-crt-static-mode';
@@ -287,14 +288,13 @@ function renderEntryScene() {
   mainEl.innerHTML = `
     <section class="scene-entry" aria-label="The Two Faces Sky Opening">
       <header class="entry-topbar">
-        <span class="telemetry-kicker">BẦU TRỜI HAI MẶT · DOKUTAH W.S</span>
+        <span class="telemetry-kicker">THE TWO FACES SKY · BY DOKUTAH W.S</span>
         <span class="telemetry-kicker tabular">CH-03 STATIC BAND</span>
       </header>
 
       <div class="entry-stage-center">
         <div class="triangle-stage" role="group" aria-label="Three Faction Emblems Triangle">
           <svg class="triangle-svg" viewBox="0 0 420 364" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <!-- Calibrated Equilateral Triangle -->
             <polygon points="210,55 67,303 353,303" stroke="rgba(236,238,240,0.42)" stroke-width="1.5" fill="rgba(36,39,44,0.28)" />
             <polygon points="210,104 114,270 306,270" stroke="rgba(236,238,240,0.16)" stroke-width="1" stroke-dasharray="4 4" fill="none" />
             <line x1="210" y1="55" x2="210" y2="210" stroke="rgba(236,238,240,0.18)" stroke-width="1" />
@@ -310,7 +310,7 @@ function renderEntryScene() {
               class="triangle-vertex-btn ${state.hoveredFactionId === f.id ? 'is-active' : ''}"
               data-faction="${f.id}"
               data-action="inspect-vertex"
-              aria-label="${f.name} — ${f.sectorLabel}"
+              aria-label="${f.name}"
               style="color: ${f.color}"
             >
               ${renderEmblem(f.id)}
@@ -320,10 +320,10 @@ function renderEntryScene() {
         </div>
 
         <div class="entry-lockup">
-          <p class="telemetry-kicker">BẦU TRỜI HAI MẶT // FAR-FUTURE EARTH ARCHIVE</p>
+          <p class="telemetry-kicker">ARCHIVE TRANSMISSION // FAR-FUTURE EARTH</p>
           <h1 class="entry-title">The Two Faces Sky</h1>
           <p class="entry-subtitle">
-            Three superpowers. Two faces of one sky. Choose which crest commands the Earth.
+            Three superpowers. Two faces of one sky. Choose which crest commands Earth.
           </p>
           <div class="entry-signal-readout" id="entry-signal-readout">
             LOCKED SIGNAL: ${previewFaction.name} (${previewFaction.frequency})
@@ -341,7 +341,7 @@ function renderEntryScene() {
       </div>
 
       <footer class="telemetry-kicker">
-        V0.1 PROTOTYPE · FAR-FUTURE EARTH SAME CONTINUUM AS THROUGH FROST AND MYTH
+        FAR-FUTURE EARTH · SAME CONTINUUM AS THROUGH FROST AND MYTH
       </footer>
     </section>
   `;
@@ -358,11 +358,11 @@ function renderFactionsScene() {
     <section class="scene-factions" aria-label="Choose Your Faction">
       <header class="section-header">
         <div>
-          <span class="telemetry-kicker">BROADCAST SELECTOR // BẦU TRỜI HAI MẶT</span>
+          <span class="telemetry-kicker">BROADCAST SELECTOR // THE TWO FACES SKY</span>
           <h1 class="section-title">Choose Your Faction</h1>
         </div>
         <button type="button" class="btn btn-ghost" data-action="open-reader" data-chapter="${state.chapterId}">
-          ĐỌC TRUYỆN · READ NOVEL
+          READ NOVEL
         </button>
       </header>
 
@@ -390,7 +390,6 @@ function renderFactionsScene() {
                 <div class="faction-pillar-emblem" style="color: ${f.color}">
                   ${renderEmblem(f.id)}
                 </div>
-                <span class="faction-pillar-tag">${f.code}</span>
                 <h2 class="faction-pillar-name">${f.name}</h2>
               </div>
             </button>
@@ -402,11 +401,7 @@ function renderFactionsScene() {
         <div class="briefing-copy">
           <h2>${active.name}</h2>
           <p>${active.summary}</p>
-          <div class="briefing-meta-grid">
-            <div>
-              <span class="briefing-metric-label">Territory</span>
-              <span class="briefing-metric-val">${active.sectorLabel}</span>
-            </div>
+          <div class="briefing-meta-grid briefing-meta-grid--2col">
             <div>
               <span class="briefing-metric-label">Doctrine</span>
               <span class="briefing-metric-val">${active.doctrine}</span>
@@ -513,12 +508,7 @@ function renderCommandScene() {
           <div class="command-faction-emblem" style="color: ${faction.color}">
             ${renderEmblem(faction.id)}
           </div>
-          <div>
-            <span class="telemetry-kicker">${faction.code}</span>
-            <div style="font-family: var(--font-display); font-weight: 700; font-size: 1.05rem;">
-              ${faction.name}
-            </div>
-          </div>
+          <div class="command-faction-name">${faction.name}</div>
         </div>
 
         <nav class="command-tabs" aria-label="Command Modules">
@@ -541,7 +531,7 @@ function renderCommandScene() {
             30S TRAILER
           </button>
           <button type="button" class="btn btn-novel" data-action="open-reader" data-chapter="${state.chapterId}">
-            ĐỌC TRUYỆN · READ NOVEL
+            READ NOVEL
           </button>
         </div>
       </header>
@@ -554,6 +544,22 @@ function renderCommandScene() {
   announce(`${faction.name} ${state.commandTab} module`);
 }
 
+function buildGraticuleLines() {
+  const lines = [];
+  for (let lon = -150; lon <= 150; lon += 30) {
+    const p = projectLonLat(lon, 0);
+    lines.push(`<line x1="${p.x}" y1="0" x2="${p.x}" y2="${MAP_VIEWBOX.height}" />`);
+  }
+  for (let lat = -40; lat <= 60; lat += 20) {
+    const p = projectLonLat(0, lat);
+    lines.push(`<line x1="0" y1="${p.y}" x2="${MAP_VIEWBOX.width}" y2="${p.y}" />`);
+  }
+  return lines.join('');
+}
+
+const GRATICULE_SVG = buildGraticuleLines();
+const EQUATOR_Y = projectLonLat(0, 0).y;
+
 function renderTacticalMapView() {
   const sector = TACTICAL_SECTORS.find((s) => s.id === state.selectedSectorId) || TACTICAL_SECTORS[0];
   const layerData = sector[state.mapLayer];
@@ -565,7 +571,7 @@ function renderTacticalMapView() {
       <div class="map-frame">
         <div class="map-toolbar">
           <div>
-            <span class="telemetry-kicker">EARTH GEOPOLITICAL MAP // THE TWO FACES SKY</span>
+            <span class="telemetry-kicker">EARTH VECTOR THEATER // THE TWO FACES SKY</span>
           </div>
           <div class="layer-toggle-group" role="group" aria-label="Sky Layer Toggle">
             <button
@@ -587,68 +593,105 @@ function renderTacticalMapView() {
           </div>
         </div>
 
-        <div class="map-canvas" data-layer="${state.mapLayer}">
-          <img
-            class="map-plate"
-            src="./assets/earth-tactical-map.jpg"
-            alt="Geopolitical world map showing N.A.T.I.O.N, ORGANIZATION, and UNITED territories"
-          />
+        <div class="map-canvas map-canvas--vector" data-layer="${state.mapLayer}">
+          <svg
+            class="ttfs-vector-map"
+            viewBox="0 0 ${MAP_VIEWBOX.width} ${MAP_VIEWBOX.height}"
+            preserveAspectRatio="xMidYMid meet"
+            role="img"
+            aria-label="Vector geopolitical map of Earth showing N.A.T.I.O.N, ORGANIZATION, and UNITED territories"
+          >
+            <defs>
+              <radialGradient id="ttfs-ocean-grad" cx="50%" cy="44%" r="68%">
+                <stop offset="0%" stop-color="#191c21" />
+                <stop offset="65%" stop-color="#121418" />
+                <stop offset="100%" stop-color="#0b0c0f" />
+              </radialGradient>
 
-          <!-- Precision SVG Geopolitical Territory Zones & Ural / Mid-India Partition Borders -->
-          <svg class="map-orbital-overlay map-territory-layer" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
-            <!-- UNITED (Amber-Gold): Full Americas (North, Central, South America + Greenland) -->
-            <path
-              class="territory-zone ${activeFaction.id === 'united' ? 'is-highlighted' : ''}"
-              d="M0,45 L712,45 L712,185 L680,260 L680,460 L655,785 L380,785 L220,560 L0,330 Z"
-              fill="#e5ad45"
-              fill-opacity="${activeFaction.id === 'united' ? '0.38' : '0.20'}"
-              stroke="#e5ad45"
-              stroke-opacity="0.45"
-              stroke-width="1.5"
-            />
+              <linearGradient id="ttfs-fill-nation" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#8b262c" />
+                <stop offset="100%" stop-color="#5a181d" />
+              </linearGradient>
 
-            <!-- ORGANIZATION (Indigo-Violet): Full Europe + European Russia (West of Urals) + Middle East + West 1/2 India + Full Africa -->
-            <path
-              class="territory-zone ${activeFaction.id === 'organization' ? 'is-highlighted' : ''}"
-              d="M720,65 L976,65 L968,262 L1038,312 L1096,338 L1098,448 L1035,458 L975,730 L692,730 L692,265 L720,185 Z"
-              fill="#7366ff"
-              fill-opacity="${activeFaction.id === 'organization' ? '0.42' : '0.22'}"
-              stroke="#7366ff"
-              stroke-opacity="0.55"
-              stroke-width="1.5"
-            />
+              <linearGradient id="ttfs-fill-organization" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#4e43a8" />
+                <stop offset="100%" stop-color="#2e276b" />
+              </linearGradient>
 
-            <!-- N.A.T.I.O.N (Crimson Red): Asian Russia (East of Urals) + Asia + East 1/2 India + Australia -->
-            <path
-              class="territory-zone ${activeFaction.id === 'nation' ? 'is-highlighted' : ''}"
-              d="M976,65 L1600,65 L1600,795 L1245,795 L1215,540 L1098,448 L1096,338 L1038,312 L968,262 Z"
-              fill="#e03a3e"
-              fill-opacity="${activeFaction.id === 'nation' ? '0.42' : '0.22'}"
-              stroke="#e03a3e"
-              stroke-opacity="0.55"
-              stroke-width="1.5"
-            />
+              <linearGradient id="ttfs-fill-united" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#9e762c" />
+                <stop offset="100%" stop-color="#664b1a" />
+              </linearGradient>
 
-            <!-- Ural Mountains & Mid-India Partition Demarcation Line (ORGANIZATION vs N.A.T.I.O.N) -->
-            <polyline
-              class="territory-frontline"
-              points="976,68 968,262 1038,312 1096,338 1098,448"
-              fill="none"
-              stroke="#eceef0"
-              stroke-width="3"
-              stroke-dasharray="9 6"
-            />
+              <!-- Exact longitudinal clips for Russia (60E Urals, preserving Chukotka antimeridian wrap) and India (78.5E) -->
+              <clipPath id="clip-rus-west">
+                <rect x="120" y="0" width="${(SPLIT_CUTS.uralX - 120).toFixed(1)}" height="${MAP_VIEWBOX.height}" />
+              </clipPath>
+              <clipPath id="clip-rus-east">
+                <rect x="0" y="0" width="120" height="${MAP_VIEWBOX.height}" />
+                <rect x="${SPLIT_CUTS.uralX}" y="0" width="${(MAP_VIEWBOX.width - SPLIT_CUTS.uralX).toFixed(1)}" height="${MAP_VIEWBOX.height}" />
+              </clipPath>
+              <clipPath id="clip-ind-west">
+                <rect x="0" y="0" width="${SPLIT_CUTS.indiaX}" height="${MAP_VIEWBOX.height}" />
+              </clipPath>
+              <clipPath id="clip-ind-east">
+                <rect x="${SPLIT_CUTS.indiaX}" y="0" width="${(MAP_VIEWBOX.width - SPLIT_CUTS.indiaX).toFixed(1)}" height="${MAP_VIEWBOX.height}" />
+              </clipPath>
+            </defs>
 
-            <!-- Upper Sky-Ring Equatorial Band -->
-            <line
-              x1="0"
-              y1="450"
-              x2="1600"
-              y2="450"
-              stroke="${state.mapLayer === 'upperSky' ? 'rgba(115,102,255,0.75)' : 'rgba(236,238,240,0.22)'}"
-              stroke-width="${state.mapLayer === 'upperSky' ? '3' : '1.2'}"
-              stroke-dasharray="12 6"
-            />
+            <!-- Deep Cathode Ocean Plate -->
+            <rect width="${MAP_VIEWBOX.width}" height="${MAP_VIEWBOX.height}" fill="url(#ttfs-ocean-grad)" />
+
+            <!-- Cartographic Graticule -->
+            <g class="map-graticule" stroke="rgba(236, 238, 240, 0.06)" stroke-width="1">
+              ${GRATICULE_SVG}
+            </g>
+
+            <!-- Code-Rendered Steeped-Color Country Polygons -->
+            <g class="map-countries-layer">
+              ${WORLD_MAP_FEATURES.map((feat) => {
+                const isOwn = feat.faction === activeFaction.id;
+                const clipAttr = feat.clipId ? `clip-path="url(#${feat.clipId})"` : '';
+                return `<path
+                  class="map-country is-${feat.faction} ${isOwn ? 'is-own' : ''}"
+                  d="${feat.d}"
+                  ${clipAttr}
+                  data-action="focus-faction-territory"
+                  data-faction="${feat.faction}"
+                ><title>${feat.name}</title></path>`;
+              }).join('')}
+            </g>
+
+            <!-- Partition Frontier Lines: 60.0E Urals & 78.5E Mid-India -->
+            <g class="map-partition-seams" pointer-events="none">
+              <line
+                x1="${SPLIT_CUTS.uralX}"
+                y1="${SPLIT_CUTS.uralTopY}"
+                x2="${SPLIT_CUTS.uralX}"
+                y2="${SPLIT_CUTS.uralBotY}"
+                stroke="#eceef0"
+                stroke-width="2.4"
+                stroke-dasharray="7 5"
+              />
+              <line
+                x1="${SPLIT_CUTS.indiaX}"
+                y1="${SPLIT_CUTS.indiaTopY}"
+                x2="${SPLIT_CUTS.indiaX}"
+                y2="${SPLIT_CUTS.indiaBotY}"
+                stroke="#eceef0"
+                stroke-width="2.4"
+                stroke-dasharray="7 5"
+              />
+              <line
+                x1="0"
+                y1="${EQUATOR_Y}"
+                x2="${MAP_VIEWBOX.width}"
+                y2="${EQUATOR_Y}"
+                stroke="${state.mapLayer === 'upperSky' ? 'rgba(115,102,255,0.78)' : 'rgba(236,238,240,0.18)'}"
+                stroke-width="${state.mapLayer === 'upperSky' ? '2.6' : '1'}"
+                stroke-dasharray="10 6"
+              />
+            </g>
           </svg>
 
           ${TACTICAL_SECTORS.map((sec) => {
@@ -670,7 +713,7 @@ function renderTacticalMapView() {
           }).join('')}
         </div>
 
-        <div class="map-legend" role="group" aria-label="Faction Territory Legend">
+        <div class="map-legend" role="group" aria-label="Faction Filter">
           ${FACTIONS.map((f) => `
             <button
               type="button"
@@ -682,10 +725,7 @@ function renderTacticalMapView() {
               <span class="legend-chip-icon" style="color: ${f.color}">
                 ${renderEmblem(f.id)}
               </span>
-              <span class="legend-chip-text">
-                <span class="legend-chip-title" style="color: ${f.color}">${f.name}</span>
-                <span class="legend-chip-desc">${f.sectorLabel}</span>
-              </span>
+              <span class="legend-chip-title" style="color: ${f.color}">${f.name}</span>
             </button>
           `).join('')}
         </div>
@@ -715,9 +755,6 @@ function renderTacticalMapView() {
           </div>
         </dl>
         <p class="card-copy">${layerData.brief}</p>
-        <p class="telemetry-kicker" style="color: ${controllerFaction.color}">
-          BLOC TERRITORY: ${controllerFaction.territorySummary}
-        </p>
         <div class="card-actions">
           <button type="button" class="btn btn-accent" data-action="switch-tab" data-tab="missions">
             VIEW FACTION MISSIONS

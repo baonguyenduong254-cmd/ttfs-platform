@@ -1,15 +1,15 @@
 {
   "project": "The Two Faces Sky (ttfs-platform)",
   "repository": "baonguyenduong254-cmd/ttfs-platform",
-  "siteVersion": "0.1.1",
-  "stage": "v0.1-canonical-factions",
+  "siteVersion": "0.1.2",
+  "stage": "v0.1-vector-atlas-english",
   "liveUrl": "local-preview-only",
-  "updatedAt": "2026-12-02T09:35:00+07:00",
+  "updatedAt": "2026-12-02T09:48:00+07:00",
   "githubBranch": "main",
   "verification": {
-    "domainAndAssetTests": "5/5 PASS (node --test site/tests/ttfs.test.mjs)",
-    "desktop1280": "PASS (0 console errors, 0 failed requests, canonical crests + geopolitical territory map)",
-    "mobile390": "PASS (0 horizontal overflow, 0 pin overlaps across 7 pins, legible stacked territory legend)"
+    "domainAndAssetTests": "6/6 PASS (node --test site/tests/ttfs.test.mjs, incl. zero-Vietnamese guard & vector split assertions)",
+    "desktop1280": "PASS (0 console errors, 0 failed requests, pure-code SVG vector map with 202 features + Ural/India seams)",
+    "mobile390": "PASS (0 horizontal overflow, pinOverlaps: [], clean 3-faction chips)"
   },
-  "notes": "Updated to canonical factions (N.A.T.I.O.N, ORGANIZATION, UNITED), official logos/colors, and geopolitical Earth territory map."
+  "notes": "Refactored UI/content to 100% English, removed redundant location text under faction names, and replaced raster/overlay map with TFAM-style code-rendered SVG vector map."
 }
