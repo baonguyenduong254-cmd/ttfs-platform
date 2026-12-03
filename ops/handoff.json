@@ -1,13 +1,12 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-03T14:42:00+07:00",
+  "updatedAt": "2026-12-03T15:03:00+07:00",
   "activeVersion": "0.2.0",
-  "lastActor": "antigravity-company-pool-cf-setup",
-  "summary": "All 164 TTFS V0.2 content entries are live on main. Cloudflare R2 bucket ttfs-assets (APAC, CORS enabled) is provisioned, Workers Static Assets + Worker R2 proxy (worker/index.js) + incremental sync (tools/sync-r2-assets.mjs) + GitHub Actions (.github/workflows/deploy-cloudflare.yml) are verified (23/23 tests + Company Pool Claude audit PASS) and pushed to main.",
+  "lastActor": "antigravity-company-pool-cf-live",
+  "summary": "TTFS V0.2 is live at https://the-two-faces-sky.tfamatlas.workers.dev via Cloudflare Workers + R2 (ttfs-assets, 169 objects / 16.69 MB) and automated GitHub Actions deploy (run 47061499296). Both desktop 1280px and mobile 390px live smoke tests passed with 0 errors and 0 broken images.",
   "nextSteps": [
-    "Add scoped repository secret CLOUDFLARE_API_TOKEN (Workers Scripts: Edit, Workers R2 Storage: Edit, Account Settings: Read) in GitHub Actions secrets",
-    "Run .github/workflows/deploy-cloudflare.yml to sync all 169 assets to R2 ttfs-assets and deploy https://the-two-faces-sky.tfamatlas.workers.dev",
-    "Run live browser smoke test (1280px & 390px) on https://the-two-faces-sky.tfamatlas.workers.dev and update liveUrl in ops/status.json",
-    "Replace preview chapters in site/data/chapters.js with full canonical manuscript and attach custom domain when ready for client handover"
+    "Attach custom domain when ready for client launch",
+    "Replace preview chapters in site/data/chapters.js with full canonical manuscript (or import .md chapters)",
+    "Follow docs/CLOUDFLARE-DEPLOY-AND-HANDOVER.md when transferring Worker + R2 ownership to client Cloudflare account"
   ]
 }
