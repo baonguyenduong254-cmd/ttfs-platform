@@ -1,0 +1,61 @@
+name: Deploy TTFS to Cloudflare Workers & R2
+
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'worker/**', 'tools/sync-r2-assets.mjs', 'wrangler.jsonc', '.github/workflows/deploy-cloudflare.yml']
+  workflow_dispatch:
+    inputs:
+      force_r2_sync:
+        description: Re-upload all local R2 assets
+        type: boolean
+        default: false
+
+concurrency:
+  group: cloudflare-deploy-main
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run site tests
+        run: node --test site/tests/*.test.mjs
+
+      - name: Verify Cloudflare credentials
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [[ ! "$CLOUDFLARE_ACCOUNT_ID" =~ [^[:space:]] ]]; then
+            echo "::error::CLOUDFLARE_ACCOUNT_ID is missing."
+            exit 1
+          fi
+          if [[ ! "$CLOUDFLARE_API_TOKEN" =~ [^[:space:]] ]]; then
+            echo "::error::CLOUDFLARE_API_TOKEN is missing."
+            exit 1
+          fi
+
+      - name: Sync R2 assets
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          FORCE_R2_SYNC: ${{ inputs.force_r2_sync == true }}
+        run: |
+          args=()
+          if [[ "$FORCE_R2_SYNC" == "true" ]]; then
+            args+=(--force)
+          fi
+          node tools/sync-r2-assets.mjs "${args[@]}"
+
+      - name: Deploy Cloudflare Worker
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --yes wrangler@4 deploy

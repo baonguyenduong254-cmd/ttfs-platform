@@ -1,0 +1,4 @@
+assets/**
+tests/**
+server.mjs
+*.md

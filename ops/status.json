@@ -2,14 +2,22 @@
   "project": "The Two Faces Sky (ttfs-platform)",
   "repository": "baonguyenduong254-cmd/ttfs-platform",
   "siteVersion": "0.2.0",
-  "stage": "v0.2-terran-solar-techtree-arsenal-complete",
-  "liveUrl": "local-preview-only",
-  "updatedAt": "2026-12-03T03:30:00+07:00",
+  "stage": "v0.2-cloudflare-worker-r2-ci-ready",
+  "liveUrl": "https://the-two-faces-sky.tfamatlas.workers.dev (pending initial CLOUDFLARE_API_TOKEN deploy)",
+  "updatedAt": "2026-12-03T14:42:00+07:00",
   "githubBranch": "main",
+  "cloudflare": {
+    "accountId": "3870e8dbe285cf415b0f56d0b8043547",
+    "workerName": "the-two-faces-sky",
+    "r2Bucket": "ttfs-assets",
+    "workflow": ".github/workflows/deploy-cloudflare.yml"
+  },
   "verification": {
-    "domainAndAssetTests": "16/16 PASS (node --test site/tests/ttfs.test.mjs)",
+    "domainAndAssetTests": "23/23 PASS (16/16 ttfs.test.mjs + 7/7 worker.test.mjs via node --test site/tests/*.test.mjs)",
+    "r2SyncDryRun": "PASS (169 files, 16.69 MB decimal / 15.92 MiB)",
+    "companyPoolAudit": "PASS (codex-business-1, codex-business-2, claude-company-pro)",
     "desktop1280": "PASS (Terran Theater 18 cities + V-Source hovercards, 3D Solar Dominion with 8 planets & 3 faction flagships, 144-node Tech Tree across 3 factions, Special Forces showcase, Missions Operations tab, 126-item non-tank Arsenal across 5 categories, Markdown .md chapter importer)",
     "mobile390": "PASS (0 horizontal overflow across Terran/Solar/TechTree, Missions, Arsenal; 0 console/network errors; 0 broken images)"
   },
-  "notes": "Upgraded TTFS platform to V0.2 with Three.js 3D Solar Dominion, 18 signature cities with V-Source harvesting, 48x3 faction tech trees with custom SVG icons, Warframe-inspired exo-infantry & RA3 non-tank/non-missile/non-nuclear arsenal (30 units + 12 constructions per faction), Missions Command module, and .md Novel Reader importer."
+  "notes": "Provisioned isolated R2 bucket ttfs-assets (APAC, CORS configured), added Workers Static Assets shell + Worker R2 proxy (/assets/* with Edge Cache s-maxage=3600), incremental MD5 R2 sync tool, GitHub Actions CI/CD, and handover runbook."
 }
