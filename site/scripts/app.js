@@ -16,6 +16,9 @@ import { renderTechIcon } from '../data/tech-icons.js';
 import { getTechTreeForFaction } from '../data/tech-tree-data.js';
 import { ARSENAL_CATEGORIES, ARSENAL_DATA, getSpecialUnits, getSpecialConstructions } from '../data/arsenal-data.js';
 import { MISSIONS_DATA } from '../data/missions-data.js';
+import { HERO_BATTLE_SLIDES } from '../data/hero-gallery.js';
+import { SOUNDTRACK_TRACKS } from '../data/soundtrack-data.js';
+import { mountSoundtrackPlayer } from './soundtrack-player.js';
 
 const STORAGE_PROGRESS_KEY = 'ttfs-reading-progress-v1';
 const STORAGE_STATIC_KEY = 'ttfs-crt-static';
@@ -376,6 +379,7 @@ function renderEntryScene() {
                 DIVE INTO THE NEW WORLD ORDER
               </button>
             </div>
+            <p class="entry-slide-telemetry" id="entry-slide-telemetry">01 / 10 · ${HERO_BATTLE_SLIDES[0]?.terrain ?? ''} · ${HERO_BATTLE_SLIDES[0]?.viewpoint ?? ''}</p>
           </div>
         </div>
 
@@ -1465,10 +1469,18 @@ function render({ deferCommandMotion = false } = {}) {
   if (state.scene === 'entry') {
     renderEntryScene();
     const host = document.getElementById('entry-three-host');
+    const slideTelemetry = document.getElementById('entry-slide-telemetry');
     if (host) {
       cleanupThreeHero = mountThreeHero(host, {
+        slides: HERO_BATTLE_SLIDES,
         textureUrl: './assets/entry-wallpaper.jpg',
         accentHex: getFactionById(state.factionId).color,
+        onSlideChange: (slide, idx) => {
+          if (!slideTelemetry || !slide?.terrain) return;
+          const num = String(Math.max(0, idx) + 1).padStart(2, '0');
+          const total = String(HERO_BATTLE_SLIDES.length).padStart(2, '0');
+          slideTelemetry.textContent = `${num} / ${total} · ${slide.terrain} · ${slide.viewpoint}`;
+        },
       });
     }
     if (sceneChanged) animateEntryScene(mainEl);
@@ -1719,4 +1731,8 @@ document.querySelector('.skip-link').addEventListener('click', (event) => {
 
 state.chapterId = resolveChapter(loadReadingProgress()).id;
 initTacticalCursor();
+const soundtrackRoot = document.createElement('div');
+soundtrackRoot.id = 'soundtrack-root';
+appEl.append(soundtrackRoot);
+mountSoundtrackPlayer(soundtrackRoot, SOUNDTRACK_TRACKS);
 navigate(parseHash(), { updateHash: false });

@@ -20,6 +20,8 @@ import { MISSIONS_DATA } from '../data/missions-data.js';
 import { CHAPTERS } from '../data/chapters.js';
 import { FACTION_EMBLEMS } from '../data/emblems.js';
 import { WORLD_MAP_FEATURES } from '../data/world-map-paths.js';
+import { HERO_BATTLE_SLIDES } from '../data/hero-gallery.js';
+import { SOUNDTRACK_TRACKS } from '../data/soundtrack-data.js';
 import { parseMarkdown, renderMarkdown } from '../scripts/md-importer.js';
 
 const siteRoot = fileURLToPath(new URL('../', import.meta.url));
@@ -546,4 +548,60 @@ test('the skills capabilities registry exists and contains valid capability data
     const capabilities = registry?.skills ?? registry?.capabilities ?? registry;
     assert.ok(values(capabilities, label).length > 0, label + ' must contain capability entries');
   }
+});
+
+test('10 hero battle slides cover distinct terrains/viewpoints and exist above 10 KiB', () => {
+  assert.equal(HERO_BATTLE_SLIDES.length, 10, 'hero gallery must have 10 battle slides');
+  uniqueIds(HERO_BATTLE_SLIDES, 'hero slide');
+  const terrains = new Set();
+  const viewpoints = new Set();
+  const images = new Set();
+
+  for (const slide of HERO_BATTLE_SLIDES) {
+    const label = 'hero slide ' + slide.id;
+    assertContent(slide.title, label + ' title');
+    assertContent(slide.terrain, label + ' terrain');
+    assertContent(slide.viewpoint, label + ' viewpoint');
+    assert.ok(Array.isArray(slide.factions) && slide.factions.length > 0, label + ' factions');
+    for (const faction of slide.factions) {
+      assert.ok(factions.includes(faction), label + ' unknown faction ' + faction);
+    }
+    terrains.add(slide.terrain);
+    viewpoints.add(slide.viewpoint);
+
+    const path = imagePath(slide.image, label);
+    assert.match(path, /^assets\/hero\/hero-battle-\d{2}\.jpg$/, label + ' hero asset path');
+    images.add(path);
+    const stat = statSync(join(siteRoot, path), { throwIfNoEntry: false });
+    assert.ok(stat?.isFile(), path + ' must exist as a file');
+    assert.ok(stat.size > 10 * 1024, path + ' must exceed 10 KiB (received ' + stat.size + ' bytes)');
+  }
+
+  assert.equal(images.size, 10, 'hero slides must use 10 distinct images');
+  assert.equal(terrains.size, 10, 'hero slides must cover 10 distinct terrains');
+  assert.equal(viewpoints.size, 10, 'hero slides must cover 10 distinct viewpoints');
+});
+
+test('10 soundtrack songs specify female vocals, lyrics, and valid MP3 files above 10 KiB', () => {
+  assert.equal(SOUNDTRACK_TRACKS.length, 10, 'soundtrack must have 10 tracks');
+  uniqueIds(SOUNDTRACK_TRACKS, 'soundtrack track');
+  const audioPaths = new Set();
+
+  for (const track of SOUNDTRACK_TRACKS) {
+    const label = 'soundtrack ' + track.id;
+    assertContent(track.title, label + ' title');
+    assertContent(track.arc, label + ' arc');
+    assertContent(track.vocalStyle, label + ' vocalStyle');
+    assert.match(track.vocalStyle, /female/i, label + ' must specify female vocals');
+    assertContent(track.lyrics, label + ' lyrics');
+
+    const path = assetPath(track.src, label);
+    assert.match(path, /^assets\/audio\/ttfs-track-\d{2}\.mp3$/, label + ' audio path');
+    audioPaths.add(path);
+    const stat = statSync(join(siteRoot, path), { throwIfNoEntry: false });
+    assert.ok(stat?.isFile(), path + ' must exist as a file');
+    assert.ok(stat.size > 10 * 1024, path + ' must exceed 10 KiB (received ' + stat.size + ' bytes)');
+  }
+
+  assert.equal(audioPaths.size, 10, 'soundtrack tracks must use 10 distinct MP3 files');
 });

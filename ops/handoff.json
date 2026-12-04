@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-03T15:03:00+07:00",
-  "activeVersion": "0.2.0",
-  "lastActor": "antigravity-company-pool-cf-live",
-  "summary": "TTFS V0.2 is live at https://the-two-faces-sky.tfamatlas.workers.dev via Cloudflare Workers + R2 (ttfs-assets, 169 objects / 16.69 MB) and automated GitHub Actions deploy (run 47061499296). Both desktop 1280px and mobile 390px live smoke tests passed with 0 errors and 0 broken images.",
+  "updatedAt": "2026-12-04T16:21:00+07:00",
+  "activeVersion": "0.2.1",
+  "lastActor": "antigravity-company-pool-v0.2.1",
+  "summary": "TTFS V0.2.1 ready on main: 10 auto-cycling continuous-glitch 3-faction hero battle slides (site/assets/hero/hero-battle-01..10.jpg), 10 original female-vocal Gemini Web story songs (site/assets/audio/ttfs-track-01..10.mp3, 37.36 MiB / 39.18 MB), Broadcast Soundtrack Player with Lyrics drawer, and Worker HTTP Range 206 streaming (32/32 tests PASS).",
   "nextSteps": [
-    "Attach custom domain when ready for client launch",
-    "Replace preview chapters in site/data/chapters.js with full canonical manuscript (or import .md chapters)",
-    "Follow docs/CLOUDFLARE-DEPLOY-AND-HANDOVER.md when transferring Worker + R2 ownership to client Cloudflare account"
+    "Confirm .github/workflows/deploy-cloudflare.yml syncs all 189 assets to R2 ttfs-assets and deploys https://the-two-faces-sky.tfamatlas.workers.dev",
+    "Verify live hero slideshow glitch and female-vocal soundtrack streaming on desktop 1280px and mobile 390px",
+    "Attach custom domain and replace preview chapters in site/data/chapters.js when ready for client handover"
   ]
 }

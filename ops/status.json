@@ -1,26 +1,25 @@
 {
   "project": "The Two Faces Sky (ttfs-platform)",
   "repository": "baonguyenduong254-cmd/ttfs-platform",
-  "siteVersion": "0.2.0",
-  "stage": "v0.2-live-cloudflare-workers-r2",
+  "siteVersion": "0.2.1",
+  "stage": "v0.2.1-hero-10-glitch-and-10-female-vocal-soundtrack",
   "liveUrl": "https://the-two-faces-sky.tfamatlas.workers.dev",
-  "updatedAt": "2026-12-03T15:03:00+07:00",
+  "updatedAt": "2026-12-04T16:21:00+07:00",
   "githubBranch": "main",
   "cloudflare": {
     "accountId": "3870e8dbe285cf415b0f56d0b8043547",
     "workerName": "the-two-faces-sky",
     "r2Bucket": "ttfs-assets",
-    "r2Objects": 169,
-    "r2SizeMB": 16.69,
-    "workflow": ".github/workflows/deploy-cloudflare.yml",
-    "deployRunId": "47061499296"
+    "r2Objects": 189,
+    "r2SizeMB": 59.88,
+    "workflow": ".github/workflows/deploy-cloudflare.yml"
   },
   "verification": {
-    "domainAndAssetTests": "23/23 PASS (16/16 ttfs.test.mjs + 7/7 worker.test.mjs via node --test site/tests/*.test.mjs)",
-    "r2Sync": "PASS (169/169 objects synced to ttfs-assets, 16.69 MB; account total ~584 MB / 10 GB Free Tier)",
-    "companyPoolAudit": "PASS (codex-business-1, codex-business-2, claude-company-pro)",
-    "desktop1280": "PASS (live https://the-two-faces-sky.tfamatlas.workers.dev verified across #entry, #factions, Terran Theater, 3D Solar Dominion, Tech Tree, Missions, Arsenal 126/126 cards HTTP 200, Characters, Reading Room)",
-    "mobile390": "PASS (live https://the-two-faces-sky.tfamatlas.workers.dev verified at 390x844 across #entry, #command/nation/map, #command/united/arsenal; 0 horizontal overflow, 0 console/network errors, 0 broken images)"
+    "domainAndAssetTests": "32/32 PASS (18/18 ttfs.test.mjs + 14/14 worker.test.mjs via node --test site/tests/*.test.mjs)",
+    "r2SyncDryRun": "PASS (189 objects, 59.88 MB total; well within 10 GB Free Tier)",
+    "companyPoolBuild": "codex-business-1, codex-business-2, codex-business-3, codex-company-plus, claude-company-pro",
+    "desktop1280": "Pending post-deploy live check",
+    "mobile390": "Pending post-deploy live check"
   },
-  "notes": "TTFS V0.2 is live on Cloudflare Workers + R2 (ttfs-assets) with Workers Static Assets shell, edge-cached /assets/* (s-maxage=3600, X-TTFS-Asset-Source: r2), and automated GitHub Actions deploy from main."
+  "notes": "V0.2.1 adds 10 auto-cycling continuous-glitch 3-faction hero battle slides (10 terrains & viewpoints), 10 female-vocal English story songs via Gemini Web with Broadcast Soundtrack Player + Lyrics drawer, and HTTP Range 206 audio streaming in worker/index.js."
 }
