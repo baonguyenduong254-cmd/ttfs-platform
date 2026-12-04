@@ -172,10 +172,22 @@ export function mountSoundtrackPlayer(containerEl, tracks) {
     }
   }
 
+  const panels = [
+    ['tracks', dock.querySelector('.soundtrack-drawer')],
+    ['lyrics', dock.querySelector('.soundtrack-lyrics')],
+  ];
+
   function wirePanel(name, panel) {
     const toggle = part(name);
     on(toggle, 'click', () => {
       const opening = panel.hidden;
+      if (opening) {
+        for (const [otherName, otherPanel] of panels) {
+          if (otherPanel === panel) continue;
+          otherPanel.hidden = true;
+          part(otherName).setAttribute('aria-expanded', 'false');
+        }
+      }
       panel.hidden = !opening;
       toggle.setAttribute('aria-expanded', String(opening));
     });
@@ -188,8 +200,9 @@ export function mountSoundtrackPlayer(containerEl, tracks) {
     });
   }
 
-  wirePanel('tracks', dock.querySelector('.soundtrack-drawer'));
-  wirePanel('lyrics', dock.querySelector('.soundtrack-lyrics'));
+  for (const [name, panel] of panels) {
+    wirePanel(name, panel);
+  }
   on(play, 'click', () => {
     if (playbackRequested) stopPlayback();
     else void startPlayback();

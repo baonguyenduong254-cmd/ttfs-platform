@@ -59,11 +59,7 @@ vec3 sampleSignal(sampler2D source, vec2 uv, float chromaSpread) {
 
 void main() {
   vec2 uv = getCoverUv(vUv, uTextureAspect);
-
-  if (uMotion < 0.5) {
-    gl_FragColor = vec4(texture2D(uTexture, uv).rgb, 1.0);
-    return;
-  }
+  float motionScale = clamp(uMotion, 0.35, 1.0);
 
   float burstClock = floor(uTime * 3.8);
   float isBurst = step(0.68, hash11(burstClock));
@@ -80,11 +76,11 @@ void main() {
   float xShift = (rowNoise - 0.5) * 0.048 * tearMask;
   xShift += (sliceRand - 0.5) * 0.022 * microTear;
   xShift += tearDirection * (0.026 + 0.095 * transitionNoise) * transitionTear;
+  xShift *= motionScale;
 
-  float chromaSpread = 0.0014 + 0.0085 * tearMask + 0.0045 * microTear;
-  chromaSpread += 0.014 * uTransitionGlitch + 0.034 * transitionTear;
+  float chromaSpread = 0.0014 + (0.0085 * tearMask + 0.0045 * microTear + 0.014 * uTransitionGlitch + 0.034 * transitionTear) * motionScale;
 
-  vec2 displacement = uPointer * vec2(-0.018, 0.012) + vec2(xShift, 0.0);
+  vec2 displacement = uPointer * vec2(-0.018, 0.012) * motionScale + vec2(xShift, 0.0);
   vec3 color = sampleSignal(uTexture, uv + displacement, chromaSpread);
 
   if (uMix > 0.0) {
@@ -177,7 +173,7 @@ export function mountThreeHero(containerEl, {
     uTextureAspectNext: { value: 1 },
     uMix: { value: 0 },
     uTransitionGlitch: { value: 0 },
-    uMotion: { value: motionQuery.matches ? 0 : 1 },
+    uMotion: { value: motionQuery.matches ? 0.55 : 1 },
     uTime: { value: 0 },
     uPointer: { value: new THREE.Vector2() },
     uResolution: { value: new THREE.Vector2(1, 1) },
@@ -241,7 +237,7 @@ export function mountThreeHero(containerEl, {
       false,
     );
     renderer.getDrawingBufferSize(uniforms.uResolution.value);
-    if (reducedMotion) draw(performance.now());
+    draw(performance.now());
   }
 
   function bindTexture(entry, textureUniform, aspectUniform) {
@@ -259,13 +255,13 @@ export function mountThreeHero(containerEl, {
   }
 
   function requestFrame() {
-    if (frameId !== null || disposed || reducedMotion || !renderer || !active) return;
+    if (frameId !== null || disposed || !renderer || !active) return;
     frameId = window.requestAnimationFrame(animate);
   }
 
   function animate(now) {
     frameId = null;
-    if (disposed || reducedMotion || !renderer || !active) return;
+    if (disposed || !renderer || !active) return;
 
     if (transition) {
       const progress = Math.max(0, (now - transition.startedAt) / TRANSITION_MS);
@@ -284,12 +280,13 @@ export function mountThreeHero(containerEl, {
   }
 
   function scheduleCycle() {
-    if (disposed || reducedMotion || transition || cycleTimer !== null || !active) return;
+    if (disposed || transition || cycleTimer !== null || !active) return;
 
     const next = gallery.slice(active.index + 1).find((entry) => entry.image)
       ?? gallery.slice(0, active.index).find((entry) => entry.image);
     if (!next || next === active) return;
 
+    const activeDelay = reducedMotion ? Math.max(cycleDelay, 7500) : cycleDelay;
     const elapsed = performance.now() - slideStartedAt;
     cycleTimer = window.setTimeout(() => {
       cycleTimer = null;
@@ -297,7 +294,7 @@ export function mountThreeHero(containerEl, {
       const nextReady = gallery.slice(active.index + 1).find((entry) => entry.image)
         ?? gallery.slice(0, active.index).find((entry) => entry.image);
       if (nextReady && nextReady !== active) changeSlide(nextReady);
-    }, Math.max(0, cycleDelay - elapsed));
+    }, Math.max(0, activeDelay - elapsed));
   }
 
   function activate(entry) {
@@ -335,7 +332,7 @@ export function mountThreeHero(containerEl, {
   function changeSlide(entry) {
     stopCycle();
 
-    if (!renderer || reducedMotion) {
+    if (!renderer) {
       activate(entry);
       return;
     }
@@ -441,7 +438,7 @@ export function mountThreeHero(containerEl, {
   }
 
   function handlePointer(event) {
-    if (reducedMotion || !renderer) return;
+    if (!renderer) return;
 
     const bounds = stageEl.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return;
@@ -458,19 +455,10 @@ export function mountThreeHero(containerEl, {
 
   function handleMotionChange(event) {
     reducedMotion = event.matches;
-    uniforms.uMotion.value = reducedMotion ? 0 : 1;
-    setCssMotion(reducedMotion);
+    uniforms.uMotion.value = reducedMotion ? 0.55 : 1;
+    setCssMotion(false);
     resetPointer();
-
-    if (reducedMotion) {
-      stopCycle();
-      stopAnimation();
-      requested = null;
-      const still = gallery[0]?.image ? gallery[0] : active;
-      if (still) activate(still);
-      return;
-    }
-
+    stopCycle();
     slideStartedAt = performance.now();
     requestFrame();
     scheduleCycle();
@@ -558,7 +546,6 @@ export function mountThreeHero(containerEl, {
     releaseWebGL();
   }
 
-  if (reducedMotion) setCssMotion(true);
   motionQuery.addEventListener('change', handleMotionChange);
   stageEl.addEventListener('pointermove', handlePointer, { passive: true });
   stageEl.addEventListener('pointerleave', resetPointer);

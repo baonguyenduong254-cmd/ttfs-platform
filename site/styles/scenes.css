@@ -118,9 +118,16 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: max(18px, var(--safe-top)) 24px max(28px, var(--safe-bottom));
+  padding: max(18px, var(--safe-top)) 24px max(128px, calc(var(--safe-bottom) + 124px));
   gap: 16px;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+@media (max-width: 767px) {
+  .scene-entry {
+    padding-bottom: max(144px, calc(var(--safe-bottom) + 140px));
+  }
 }
 
 .entry-wallpaper-stage {
@@ -2509,11 +2516,11 @@ html:has(.scene-host[data-command-transition])::view-transition-new(root) { anim
   display: flex;
   flex-direction: column;
   min-inline-size: 0;
-  max-block-size: 65vh;
-  max-block-size: 65dvh;
+  max-block-size: 56vh;
+  max-block-size: 56dvh;
   overflow: auto;
   overscroll-behavior: contain;
-  padding: 0.55rem;
+  padding: 0.45rem 0.55rem;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
   background: rgba(17, 18, 20, 0.94);
