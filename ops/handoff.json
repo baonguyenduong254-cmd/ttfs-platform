@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-04T16:35:00+07:00",
-  "activeVersion": "0.2.1",
-  "lastActor": "antigravity-company-pool-v0.2.1",
-  "summary": "TTFS V0.2.1 is live on https://the-two-faces-sky.tfamatlas.workers.dev and merged to main: 10 auto-cycling continuous-glitch 3-faction hero battle slides (site/assets/hero/hero-battle-01..10.jpg), 10 original female-vocal Gemini Web story songs (site/assets/audio/ttfs-track-01..10.mp3), Broadcast Soundtrack Player with mutually exclusive Tracks/Lyrics drawers, Worker HTTP Range 206 streaming, 32/32 tests PASS, and live desktop 1280x800 + mobile 390x844 PASS.",
+  "updatedAt": "2026-12-05T08:30:00+07:00",
+  "activeVersion": "0.3.0",
+  "lastActor": "antigravity-leonardo-business-v0.3.0",
+  "summary": "TTFS V0.3.0 is live on https://the-two-faces-sky.tfamatlas.workers.dev and merged to main: redesigned frameless #entry hero with 10-pip glitch feed rail, hidden-by-default unmutable autoplay soundtrack corner orb, Dota 2 Rubick Arcana auto-cast borders matching active faction colors across all scenes, 30 (10 per faction) Culture & Military Doctrine WebGL glitch showcase slides in #factions, GPT-only image generation rule persisted in AGENTS.md, and 35/35 unit tests PASS.",
   "nextSteps": [
     "Attach custom domain and replace preview chapters in site/data/chapters.js when ready for client handover",
     "Migrate Worker + R2 bucket ttfs-assets to client Cloudflare account upon final project completion"

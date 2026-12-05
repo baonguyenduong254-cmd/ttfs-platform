@@ -1,25 +1,25 @@
 {
   "project": "The Two Faces Sky (ttfs-platform)",
   "repository": "baonguyenduong254-cmd/ttfs-platform",
-  "siteVersion": "0.2.1",
-  "stage": "v0.2.1-hero-10-glitch-and-10-female-vocal-soundtrack",
+  "siteVersion": "0.3.0",
+  "stage": "v0.3.0-entry-redesign-rubick-autocast-faction-doctrine-galleries",
   "liveUrl": "https://the-two-faces-sky.tfamatlas.workers.dev",
-  "updatedAt": "2026-12-04T16:35:00+07:00",
+  "updatedAt": "2026-12-05T08:30:00+07:00",
   "githubBranch": "main",
   "cloudflare": {
     "accountId": "3870e8dbe285cf415b0f56d0b8043547",
     "workerName": "the-two-faces-sky",
     "r2Bucket": "ttfs-assets",
-    "r2Objects": 189,
-    "r2SizeMB": 59.88,
+    "r2Objects": 219,
+    "r2SizeMB": 65.44,
     "workflow": ".github/workflows/deploy-cloudflare.yml"
   },
   "verification": {
-    "domainAndAssetTests": "32/32 PASS (18/18 ttfs.test.mjs + 14/14 worker.test.mjs via node --test site/tests/*.test.mjs)",
-    "r2SyncDryRun": "PASS (189 objects, 59.88 MB total; well within 10 GB Free Tier)",
-    "companyPoolBuild": "codex-business-1, codex-business-2, codex-business-3, codex-company-plus, claude-company-pro",
-    "desktop1280": "PASS (live WebGL 10-slide continuous glitch cycling 01/10 -> 08/10, 0 overlap, 0 console/HTTP errors)",
-    "mobile390": "PASS (telemetry clears dock, mutually exclusive Tracks/Lyrics drawers, 0 overflow, 0 console/HTTP errors)"
+    "domainAndAssetTests": "35/35 PASS (21/21 ttfs.test.mjs + 14/14 worker.test.mjs via node --test site/tests/*.test.mjs)",
+    "r2SyncDryRun": "PASS (219 objects, 65.44 MB total; ~0.65% of 10 GB Free Tier)",
+    "companyPoolBuild": "codex-business-1, codex-business-2, codex-business-3 (Leonardo Business only)",
+    "desktop1280": "PASS (#entry redesign, hidden autoplay unmutable soundtrack orb, Rubick Arcana faction-colored borders across #entry/#factions/#command/#reader, 30 faction culture & doctrine glitch slides, 0 console/HTTP>=400 errors)",
+    "mobile390": "PASS (0 horizontal overflow on #entry and #factions, 0 overlap with soundtrack orb, 0 console/HTTP>=400 errors)"
   },
-  "notes": "V0.2.1 adds 10 auto-cycling continuous-glitch 3-faction hero battle slides (10 terrains & viewpoints), 10 female-vocal English story songs via Gemini Web with Broadcast Soundtrack Player + Lyrics drawer, and HTTP Range 206 audio streaming in worker/index.js."
+  "notes": "V0.3.0 redesigns the #entry opening scene into an open editorial broadcast lockup with 10-pip feed rail, replaces the bottom dock with a hidden-by-default unmutable autoplay corner orb, adds Dota 2 Rubick Arcana auto-cast borders in active faction colors across every scene, and adds 30 (10 per faction) Culture & Military Doctrine WebGL glitch slides to #factions."
 }
