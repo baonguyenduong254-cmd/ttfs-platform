@@ -407,9 +407,6 @@ function createSlideChangeHandler(host, slides, scene, updateHud) {
 }
 
 function renderEntryScene() {
-  const slides = HERO_BATTLE_SLIDES;
-  const first = slides[0];
-  const counter = `01 / ${formatSlideNumber(slides.length)}`;
   const activeFactionId = state.hoveredFactionId || state.factionId;
 
   mainEl.innerHTML = `
@@ -426,7 +423,6 @@ function renderEntryScene() {
 
       <header class="entry-topbar">
         <span class="telemetry-kicker">THE TWO FACES SKY · BY DOKUTAH W.S</span>
-        <span class="entry-signal-badge" id="entry-signal-badge">LIVE FEED · ${counter}</span>
       </header>
 
       <div class="entry-main-grid">
@@ -474,11 +470,6 @@ function renderEntryScene() {
             }).join('')}
           </div>
         </div>
-      </div>
-
-      <div class="entry-broadcast-rail">
-        <p class="entry-slide-telemetry" id="entry-slide-telemetry">${counter} · ${escape(first?.terrain ?? '')} · ${escape(first?.viewpoint ?? '')}</p>
-        ${renderSlidePips(slides, 'entry', 'Broadcast battlefield feeds')}
       </div>
     </section>
   `;
@@ -1559,22 +1550,12 @@ function render({ deferCommandMotion = false } = {}) {
   if (state.scene === 'entry') {
     renderEntryScene();
     const host = document.getElementById('entry-three-host');
-    const slideTelemetry = document.getElementById('entry-slide-telemetry');
-    const signalBadge = document.getElementById('entry-signal-badge');
     const active = getFactionById(state.hoveredFactionId || state.factionId);
     if (host) {
       cleanupThreeHero = mountThreeHero(host, {
         slides: HERO_BATTLE_SLIDES,
         textureUrl: './assets/entry-wallpaper.jpg',
         accentHex: active.color,
-        onSlideChange: createSlideChangeHandler(host, HERO_BATTLE_SLIDES, 'entry', (slide, counter) => {
-          if (slideTelemetry) {
-            slideTelemetry.textContent = `${counter} · ${slide.terrain ?? ''} · ${slide.viewpoint ?? ''}`;
-          }
-          if (signalBadge) {
-            signalBadge.textContent = `LIVE FEED · ${counter}`;
-          }
-        }),
       });
     }
     if (sceneChanged) animateEntryScene(mainEl);
@@ -1680,7 +1661,6 @@ mainEl.addEventListener('click', (event) => {
       cleanupThreeHero?.setAccent?.(getFactionById(data.faction).color);
       syncEntryVertices();
       break;
-    case 'entry-slide':
     case 'faction-slide':
       cleanupThreeHero?.goToSlide?.(Number(data.index));
       break;

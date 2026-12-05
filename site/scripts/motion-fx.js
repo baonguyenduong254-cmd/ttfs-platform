@@ -80,12 +80,6 @@ export function animateEntryScene(root) {
     { scale: [0.76, 1], opacity: [0, 1] },
     { duration: 0.56, staggerStep: 0.09, startDelay: 0.24 }
   );
-  runGroup(
-    root,
-    '.entry-broadcast-rail',
-    { opacity: [0, 1], y: [12, 0] },
-    { duration: 0.48, delay: 0.2 }
-  );
 }
 
 export function animateFactionsScene(root) {

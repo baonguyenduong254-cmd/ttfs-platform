@@ -41,7 +41,7 @@
   --autocast-color: var(--vertex-color, var(--faction-accent));
 }
 
-.scene-entry :is(.entry-slide-pip.is-active, .entry-cta-row .btn-dive:is(:hover, :focus-visible)),
+.scene-entry .entry-cta-row .btn-dive:is(:hover, :focus-visible),
 .scene-factions .faction-slide-pip.is-active,
 .trailer-viewport.is-playing {
   --autocast-color: var(--faction-accent);
@@ -64,7 +64,6 @@
 }
 
 :is(
-  :where(.scene-entry) .entry-slide-pip.is-active,
   :where(.scene-entry) .entry-cta-row .btn-dive:is(:hover, :focus-visible),
   :where(.scene-factions) .faction-pillar.is-selected,
   :where(.scene-factions) .faction-pillar.is-selected .faction-pillar-emblem,
@@ -89,7 +88,6 @@
 
 :is(
   :where(.scene-entry) .triangle-vertex-btn.is-active,
-  :where(.scene-entry) .entry-slide-pip.is-active,
   :where(.scene-entry) .entry-cta-row .btn-dive:is(:hover, :focus-visible),
   :where(.scene-factions) .faction-pillar.is-selected,
   :where(.scene-factions) .faction-pillar.is-selected .faction-pillar-emblem,
