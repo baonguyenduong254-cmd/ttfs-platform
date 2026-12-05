@@ -21,6 +21,7 @@ import { CHAPTERS } from '../data/chapters.js';
 import { FACTION_EMBLEMS } from '../data/emblems.js';
 import { WORLD_MAP_FEATURES } from '../data/world-map-paths.js';
 import { HERO_BATTLE_SLIDES } from '../data/hero-gallery.js';
+import { FACTION_DOCTRINE_GALLERIES, getFactionGallery } from '../data/faction-gallery.js';
 import { SOUNDTRACK_TRACKS } from '../data/soundtrack-data.js';
 import { parseMarkdown, renderMarkdown } from '../scripts/md-importer.js';
 
@@ -604,4 +605,64 @@ test('10 soundtrack songs specify female vocals, lyrics, and valid MP3 files abo
   }
 
   assert.equal(audioPaths.size, 10, 'soundtrack tracks must use 10 distinct MP3 files');
+});
+
+test('each faction has ten distinct doctrine slides and local JPEG assets', () => {
+  assert.deepEqual(
+    Object.keys(FACTION_DOCTRINE_GALLERIES).sort(),
+    [...factions].sort(),
+    'doctrine gallery must define all three canonical factions',
+  );
+
+  for (const factionId of factions) {
+    const slides = FACTION_DOCTRINE_GALLERIES[factionId];
+    assert.ok(Array.isArray(slides), `${factionId} must have a slide array`);
+    assert.deepEqual(getFactionGallery(factionId), slides);
+    assert.equal(slides.length, 10, `${factionId} doctrine gallery must have 10 slides`);
+    assert.equal(slides.filter(({ category }) => category === 'Culture').length, 5, `${factionId} culture count`);
+    assert.equal(slides.filter(({ category }) => category === 'Military Doctrine').length, 5, `${factionId} doctrine count`);
+    uniqueIds(slides, `${factionId} doctrine slide`);
+
+    const titles = new Set();
+    const aspects = new Set();
+    const images = new Set();
+
+    for (const slide of slides) {
+      const label = `${factionId} ${slide.id}`;
+      assertContent(slide.title, `${label} title`);
+      assertContent(slide.aspect, `${label} aspect`);
+      assertContent(slide.caption, `${label} caption`);
+      titles.add(slide.title.trim().toLowerCase());
+      aspects.add(slide.aspect.trim().toLowerCase());
+
+      const path = imagePath(slide.image, label);
+      assert.ok(path.startsWith(`assets/factions/${factionId}/`), `${label} must stay in assets/factions/${factionId}/`);
+      assert.match(path, /\.jpg$/i, `${label} must be a .jpg file`);
+      images.add(path);
+
+      const stat = statSync(join(siteRoot, path), { throwIfNoEntry: false });
+      assert.ok(stat?.isFile(), `${path} must exist as a file`);
+      assert.ok(stat.size > 10 * 1024, `${path} must exceed 10 KiB (received ${stat.size} bytes)`);
+    }
+
+    assert.equal(titles.size, 10, `${factionId} slides must have unique titles`);
+    assert.equal(aspects.size, 10, `${factionId} slides must have unique aspects`);
+    assert.equal(images.size, 10, `${factionId} slides must use 10 distinct JPEG files`);
+  }
+});
+
+test('the soundtrack player enables autoplay and omits the mute control', () => {
+  const source = readUtf8(join(siteRoot, 'scripts', 'soundtrack-player.js'));
+  assert.match(source, /\.autoplay\s*=\s*true\b/);
+  assert.match(source, /\.defaultMuted\s*=\s*false\b/);
+  assert.doesNotMatch(source, /\bdata-part\s*=\s*(?:"mute"|'mute'|mute(?=[\s>]))/i);
+});
+
+test('index.html links styles/autocast-fx.css and the stylesheet exists', () => {
+  const stylesheetPath = join(siteRoot, 'styles', 'autocast-fx.css');
+  const stat = statSync(stylesheetPath, { throwIfNoEntry: false });
+  assert.ok(stat?.isFile() && stat.size > 0, 'styles/autocast-fx.css must exist and be nonempty');
+
+  const html = readUtf8(join(siteRoot, 'index.html'));
+  assert.match(html, /<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']\.\/styles\/autocast-fx\.css["']/i);
 });

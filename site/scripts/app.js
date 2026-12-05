@@ -17,6 +17,7 @@ import { getTechTreeForFaction } from '../data/tech-tree-data.js';
 import { ARSENAL_CATEGORIES, ARSENAL_DATA, getSpecialUnits, getSpecialConstructions } from '../data/arsenal-data.js';
 import { MISSIONS_DATA } from '../data/missions-data.js';
 import { HERO_BATTLE_SLIDES } from '../data/hero-gallery.js';
+import { FACTION_DOCTRINE_GALLERIES, getFactionGallery } from '../data/faction-gallery.js';
 import { SOUNDTRACK_TRACKS } from '../data/soundtrack-data.js';
 import { mountSoundtrackPlayer } from './soundtrack-player.js';
 
@@ -55,6 +56,7 @@ const state = {
   scene: 'entry',
   factionId: FACTIONS.some(({ id }) => savedCommand?.factionId === id) ? savedCommand.factionId : 'nation',
   hoveredFactionId: null,
+  selectedCardKey: null,
   commandTab: 'map',
   arsenalFilter: 'infantry',
   mapLayer: savedCommand?.mapLayer === 'solar' ? 'solar' : 'surface',
@@ -352,7 +354,64 @@ function parseHash() {
 /* ============================================================
    STAGE 1: STARTING SCENE (Asymmetric AAA Title Screen + 3D Triangle)
    ============================================================ */
+function formatSlideNumber(value) {
+  return String(value).padStart(2, '0');
+}
+
+function renderSlidePips(slides, scene, groupLabel) {
+  return `
+    <div class="${scene}-slide-pips" role="group" aria-label="${escape(groupLabel)}">
+      ${slides.map((slide, index) => `
+        <button
+          type="button"
+          class="${scene}-slide-pip${index === 0 ? ' is-active' : ''}"
+          data-action="${scene}-slide"
+          data-index="${index}"
+          aria-label="Feed ${formatSlideNumber(index + 1)}: ${escape(slide.title)}"
+          aria-pressed="${index === 0}"
+        ></button>
+      `).join('')}
+    </div>
+  `;
+}
+
+function syncEntryVertices() {
+  const activeId = state.hoveredFactionId || state.factionId;
+
+  mainEl.querySelectorAll('.triangle-vertex-btn').forEach((vertex) => {
+    const active = vertex.dataset.faction === activeId;
+    vertex.classList.toggle('is-active', active);
+    vertex.setAttribute('aria-pressed', String(active));
+  });
+}
+
+function createSlideChangeHandler(host, slides, scene, updateHud) {
+  const section = host.closest('section');
+  const pips = section ? section.querySelectorAll(`.${scene}-slide-pip`) : [];
+
+  return (slide, reportedIndex) => {
+    const index = Number.isInteger(reportedIndex)
+      ? reportedIndex
+      : slides.findIndex((item) => item === slide || item.id === slide?.id);
+    const activeSlide = slides[index] ?? slide;
+    if (!activeSlide || index < 0) return;
+
+    updateHud(activeSlide, `${formatSlideNumber(index + 1)} / ${formatSlideNumber(slides.length)}`);
+
+    for (const pip of pips) {
+      const isCurrent = Number(pip.dataset.index) === index;
+      pip.classList.toggle('is-active', isCurrent);
+      pip.setAttribute('aria-pressed', String(isCurrent));
+    }
+  };
+}
+
 function renderEntryScene() {
+  const slides = HERO_BATTLE_SLIDES;
+  const first = slides[0];
+  const counter = `01 / ${formatSlideNumber(slides.length)}`;
+  const activeFactionId = state.hoveredFactionId || state.factionId;
+
   mainEl.innerHTML = `
     <section class="scene-entry" aria-label="The Two Faces Sky Opening">
       <!-- Vivid True-Color Glitching Future-Tech Dominion Spire Wallpaper -->
@@ -367,11 +426,13 @@ function renderEntryScene() {
 
       <header class="entry-topbar">
         <span class="telemetry-kicker">THE TWO FACES SKY · BY DOKUTAH W.S</span>
+        <span class="entry-signal-badge" id="entry-signal-badge">LIVE FEED · ${counter}</span>
       </header>
 
       <div class="entry-main-grid">
         <div class="entry-hero-column">
-          <div class="entry-hero-card">
+          <div class="entry-hero-lockup">
+            <span class="telemetry-kicker">TERRAN BROADCAST ARCHIVE // 3-FACTION CONTINUUM</span>
             <h1 class="entry-title">The Two Faces Sky</h1>
             <p class="entry-tagline">From the frost of myths, that war begins once more.</p>
             <div class="entry-cta-row">
@@ -379,7 +440,6 @@ function renderEntryScene() {
                 DIVE INTO THE NEW WORLD ORDER
               </button>
             </div>
-            <p class="entry-slide-telemetry" id="entry-slide-telemetry">01 / 10 · ${HERO_BATTLE_SLIDES[0]?.terrain ?? ''} · ${HERO_BATTLE_SLIDES[0]?.viewpoint ?? ''}</p>
           </div>
         </div>
 
@@ -395,21 +455,30 @@ function renderEntryScene() {
               <line x1="186" y1="210" x2="234" y2="210" stroke="rgba(236,238,240,0.54)" stroke-width="1" />
             </svg>
 
-            ${FACTIONS.map((f) => `
-              <button
-                type="button"
-                class="triangle-vertex-btn ${state.hoveredFactionId === f.id ? 'is-active' : ''}"
-                data-faction="${f.id}"
-                data-action="inspect-vertex"
-                aria-label="${f.name}"
-                style="color: ${f.color}"
-              >
-                ${renderEmblem(f.id)}
-                <span class="triangle-vertex-label">${f.shortName}</span>
-              </button>
-            `).join('')}
+            ${FACTIONS.map((f) => {
+              const isActive = activeFactionId === f.id;
+              return `
+                <button
+                  type="button"
+                  class="triangle-vertex-btn ${isActive ? 'is-active' : ''}"
+                  data-faction="${f.id}"
+                  data-action="inspect-vertex"
+                  aria-label="${f.name}"
+                  aria-pressed="${isActive}"
+                  style="color: ${f.color}"
+                >
+                  ${renderEmblem(f.id)}
+                  <span class="triangle-vertex-label">${f.shortName}</span>
+                </button>
+              `;
+            }).join('')}
           </div>
         </div>
+      </div>
+
+      <div class="entry-broadcast-rail">
+        <p class="entry-slide-telemetry" id="entry-slide-telemetry">${counter} · ${escape(first?.terrain ?? '')} · ${escape(first?.viewpoint ?? '')}</p>
+        ${renderSlidePips(slides, 'entry', 'Broadcast battlefield feeds')}
       </div>
     </section>
   `;
@@ -453,6 +522,9 @@ function renderFactionPillarHud(factionId) {
 
 function renderFactionsScene() {
   const active = getFactionById(state.factionId);
+  const slides = getFactionGallery(active.id);
+  const first = slides[0];
+  const bgStyle = `style="background-image:url(${escape(JSON.stringify(active.portrait))})"`;
 
   mainEl.innerHTML = `
     <section class="scene-factions" aria-label="Choose Your Faction">
@@ -495,29 +567,46 @@ function renderFactionsScene() {
         }).join('')}
       </div>
 
-      <div class="faction-briefing-bar" style="border-left: 4px solid ${active.color}">
-        <div class="briefing-copy">
-          <h2>${active.name}</h2>
-          <p>${active.summary}</p>
-          <div class="briefing-meta-grid briefing-meta-grid--2col">
-            <div>
-              <span class="briefing-metric-label">Doctrine</span>
-              <span class="briefing-metric-val">${active.doctrine}</span>
-            </div>
-            <div>
-              <span class="briefing-metric-label">Primary Force</span>
-              <span class="briefing-metric-val">${active.strength}</span>
-            </div>
+      <div class="faction-showcase-grid">
+        <div class="faction-showcase-stage">
+          <div class="entry-wallpaper-base" ${bgStyle} aria-hidden="true"></div>
+          <div class="entry-wallpaper-glitch entry-wallpaper-glitch--a" ${bgStyle} aria-hidden="true"></div>
+          <div class="entry-wallpaper-glitch entry-wallpaper-glitch--b" ${bgStyle} aria-hidden="true"></div>
+          <div id="faction-three-host" class="entry-three-host" aria-hidden="true"></div>
+          <div class="faction-showcase-scrim" aria-hidden="true"></div>
+          <div class="faction-showcase-hud">
+            <span id="faction-slide-category">${escape(first?.category ?? 'Culture')}</span>
+            <span id="faction-slide-counter" class="tabular">01 / ${formatSlideNumber(slides.length)}</span>
+            <h2 id="faction-slide-title">${escape(first?.title ?? active.name)}</h2>
+            ${renderSlidePips(slides, 'faction', `${active.name} doctrine slides`)}
           </div>
         </div>
 
-        <div class="briefing-actions">
-          <button type="button" class="btn btn-ghost" data-action="back-entry">
-            BACK
-          </button>
-          <button type="button" class="btn btn-primary" data-action="launch-trailer">
-            SELECT FACTION
-          </button>
+        <div class="faction-briefing-bar" style="border-left: 4px solid ${active.color}">
+          <div class="briefing-copy">
+            <h2>${active.name}</h2>
+            <p>${active.summary}</p>
+            <div class="briefing-meta-grid briefing-meta-grid--2col">
+              <div>
+                <span class="briefing-metric-label">Doctrine</span>
+                <span class="briefing-metric-val">${active.doctrine}</span>
+              </div>
+              <div>
+                <span class="briefing-metric-label">Primary Force</span>
+                <span class="briefing-metric-val">${active.strength}</span>
+              </div>
+            </div>
+            <p id="faction-slide-caption">${escape(first?.caption ?? '')}</p>
+          </div>
+
+          <div class="briefing-actions">
+            <button type="button" class="btn btn-ghost" data-action="back-entry">
+              BACK
+            </button>
+            <button type="button" class="btn btn-primary" data-action="launch-trailer">
+              SELECT FACTION
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -615,7 +704,7 @@ function renderCommandScene() {
           <div class="faction-options" id="faction-options" popover aria-label="Choose a faction">
             ${FACTIONS.map((item) => `
               <button type="button" class="faction-option" data-action="switch-faction" data-faction="${item.id}"
-                aria-pressed="${item.id === faction.id}">
+                style="--option-color: ${item.color}" aria-pressed="${item.id === faction.id}">
                 <span style="color:${item.color}" aria-hidden="true">${renderEmblem(item.id)}</span>${escape(item.name)}
               </button>`).join('')}
           </div>
@@ -749,6 +838,7 @@ function renderSolar() {
         ...SOLAR_PLANETS.map((planet) => ({ ...planet, type: 'planet' })),
         ...SPACE_FLEETS.map((fleet) => ({ ...fleet, type: 'fleet' }))].map(({ type, id, name, faction }) => `
           <button type="button" class="solar-target" data-action="solar-target" data-type="${type}" data-target="${id}"
+            style="--target-color: ${faction ? getFactionById(faction).color : 'var(--faction-accent)'}"
             aria-expanded="false" aria-controls="field-inspector" aria-label="${escape(name)}">
             ${escape(faction ? getFactionById(faction).shortName + ' Fleet' : name)}
           </button>`).join('')}
@@ -1278,7 +1368,7 @@ function renderAssetCard(item, specialRole) {
     specialRole || (item.special || item.isSpecial ? 'Special' : '');
   const tier = item.tierLabel || (typeof item.tier === 'number' ? `Tier ${item.tier}` : item.tier);
   const badge = special || item.badge || tier;
-  return `<article class="asset-card">
+  return `<article class="asset-card ${state.selectedCardKey === `asset:${item.id}` ? 'is-selected' : ''}" data-card-id="asset:${escape(item.id)}">
     <div class="asset-visual">
       ${media(item.image, item.name)}
       <div class="asset-caption">
@@ -1351,7 +1441,7 @@ function missionStatus(status) {
 function renderMission(mission) {
   const status = missionStatus(mission.status);
   const location = [mission.locationLabel, mission.coords].filter(Boolean).join(' · ');
-  return `<article class="asset-card mission-card">
+  return `<article class="asset-card mission-card ${state.selectedCardKey === `mission:${mission.id}` ? 'is-selected' : ''}" data-card-id="mission:${escape(mission.id)}">
     <div class="asset-visual">
       ${media(mission.image, mission.title)}
       <div class="asset-caption">
@@ -1387,7 +1477,7 @@ function renderCharactersView(faction) {
     <div class="frame-heading"><h1 id="characters-heading">Characters</h1><p>${escape(faction.name)} personnel archive</p></div>
     <div class="command-card-grid">
       ${(CHARACTERS[faction.id] || []).map((character) => `
-        <article class="personnel-card">
+        <article class="personnel-card ${state.selectedCardKey === `char:${character.callsign}` ? 'is-selected' : ''}" data-card-id="char:${escape(character.callsign)}">
           <div class="asset-identifiers"><span>${escape(character.callsign)}</span><span class="field-badge">${escape(character.clearance)}</span></div>
           <h2>${escape(character.name)}</h2><p class="personnel-role">${escape(character.role)}</p>
           <p>${escape(character.bio)}</p><blockquote>“${escape(character.quote)}”</blockquote>
@@ -1415,7 +1505,7 @@ function renderReaderScene() {
           </select>
           <button type="button" class="btn btn-ghost" data-action="font-dec" aria-label="Decrease text size">A−</button>
           <button type="button" class="btn btn-ghost" data-action="font-inc" aria-label="Increase text size">A+</button>
-          <button type="button" class="btn btn-ghost" data-action="toggle-reader-crt">STATIC: ${state.crtMode === 'subtle' ? 'SUBTLE' : 'OFF'}</button>
+          <button type="button" class="btn btn-ghost" data-action="toggle-reader-crt" aria-pressed="${state.crtMode === 'subtle'}">STATIC: ${state.crtMode === 'subtle' ? 'SUBTLE' : 'OFF'}</button>
           <button type="button" class="btn btn-primary" data-action="import-chapter" aria-haspopup="dialog">IMPORT .MD</button>
         </div>
       </header>
@@ -1470,22 +1560,47 @@ function render({ deferCommandMotion = false } = {}) {
     renderEntryScene();
     const host = document.getElementById('entry-three-host');
     const slideTelemetry = document.getElementById('entry-slide-telemetry');
+    const signalBadge = document.getElementById('entry-signal-badge');
+    const active = getFactionById(state.hoveredFactionId || state.factionId);
     if (host) {
       cleanupThreeHero = mountThreeHero(host, {
         slides: HERO_BATTLE_SLIDES,
         textureUrl: './assets/entry-wallpaper.jpg',
-        accentHex: getFactionById(state.factionId).color,
-        onSlideChange: (slide, idx) => {
-          if (!slideTelemetry || !slide?.terrain) return;
-          const num = String(Math.max(0, idx) + 1).padStart(2, '0');
-          const total = String(HERO_BATTLE_SLIDES.length).padStart(2, '0');
-          slideTelemetry.textContent = `${num} / ${total} · ${slide.terrain} · ${slide.viewpoint}`;
-        },
+        accentHex: active.color,
+        onSlideChange: createSlideChangeHandler(host, HERO_BATTLE_SLIDES, 'entry', (slide, counter) => {
+          if (slideTelemetry) {
+            slideTelemetry.textContent = `${counter} · ${slide.terrain ?? ''} · ${slide.viewpoint ?? ''}`;
+          }
+          if (signalBadge) {
+            signalBadge.textContent = `LIVE FEED · ${counter}`;
+          }
+        }),
       });
     }
     if (sceneChanged) animateEntryScene(mainEl);
   } else if (state.scene === 'factions') {
     renderFactionsScene();
+    const host = document.getElementById('faction-three-host');
+    const active = getFactionById(state.factionId);
+    const slides = getFactionGallery(state.factionId);
+    const categoryEl = document.getElementById('faction-slide-category');
+    const counterEl = document.getElementById('faction-slide-counter');
+    const titleEl = document.getElementById('faction-slide-title');
+    const captionEl = document.getElementById('faction-slide-caption');
+    if (host) {
+      cleanupThreeHero = mountThreeHero(host, {
+        slides,
+        textureUrl: active.portrait,
+        accentHex: active.color,
+        intervalMs: 5500,
+        onSlideChange: createSlideChangeHandler(host, slides, 'faction', (slide, counter) => {
+          if (categoryEl) categoryEl.textContent = slide.category ?? 'Culture';
+          if (counterEl) counterEl.textContent = counter;
+          if (titleEl) titleEl.textContent = slide.title ?? active.name;
+          if (captionEl) captionEl.textContent = slide.caption ?? '';
+        }),
+      });
+    }
     if (sceneChanged) animateFactionsScene(mainEl);
     else if (factionChanged) animateFactionSelectPulse(mainEl);
   } else if (state.scene === 'trailer') {
@@ -1535,9 +1650,27 @@ function focusTech(id) {
   inspectTrigger(button, true);
 }
 
+function selectCommandCard(event) {
+  const target = event.target;
+  if (!(target instanceof Element) || target.closest('a, button, select, input, textarea, label')) return;
+
+  const card = target.closest('[data-card-id]');
+  if (!card || !mainEl.contains(card)) return;
+
+  const key = card.dataset.cardId;
+  state.selectedCardKey = state.selectedCardKey === key ? null : key;
+
+  mainEl.querySelectorAll('[data-card-id]').forEach((item) => {
+    item.classList.toggle('is-selected', item.dataset.cardId === state.selectedCardKey);
+  });
+}
+
 mainEl.addEventListener('click', (event) => {
   const button = event.target.closest('[data-action]');
-  if (!button) return;
+  if (!button) {
+    selectCommandCard(event);
+    return;
+  }
   const data = button.dataset;
   switch (data.action) {
     case 'inspect-vertex':
@@ -1545,9 +1678,11 @@ mainEl.addEventListener('click', (event) => {
       state.factionId = data.faction;
       applyFactionTheme(data.faction);
       cleanupThreeHero?.setAccent?.(getFactionById(data.faction).color);
-      mainEl.querySelectorAll('.triangle-vertex-btn').forEach((vertex) => {
-        vertex.classList.toggle('is-active', vertex.dataset.faction === data.faction);
-      });
+      syncEntryVertices();
+      break;
+    case 'entry-slide':
+    case 'faction-slide':
+      cleanupThreeHero?.goToSlide?.(Number(data.index));
       break;
     case 'enter-factions':
       navigate({ scene: 'factions' });
@@ -1657,6 +1792,7 @@ mainEl.addEventListener('click', (event) => {
     case 'toggle-reader-crt':
       saveCrtMode(state.crtMode === 'subtle' ? 'off' : 'subtle');
       button.textContent = `STATIC: ${state.crtMode.toUpperCase()}`;
+      button.setAttribute('aria-pressed', String(state.crtMode === 'subtle'));
       break;
     case 'import-chapter':
       mainEl.querySelector('#chapter-import').showModal();

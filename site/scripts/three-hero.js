@@ -114,7 +114,7 @@ void main() {
 const WALLPAPER_SELECTOR = '.entry-wallpaper-base, .entry-wallpaper-glitch';
 
 function findStage(containerEl) {
-  const stageEl = containerEl.closest('.entry-wallpaper-stage') || containerEl.closest('.entry-stage');
+  const stageEl = containerEl.closest('.entry-wallpaper-stage, .faction-showcase-stage');
   if (stageEl) return stageEl;
 
   for (let el = containerEl; el; el = el.parentElement) {
@@ -189,7 +189,7 @@ export function mountThreeHero(containerEl, {
   let slideStartedAt = mountedAt;
   let cycleTimer = null;
   let frameId = null;
-  let loadingImage = null;
+  const activeImages = new Set();
   let renderer = null;
   let scene = null;
   let camera = null;
@@ -351,14 +351,14 @@ export function mountThreeHero(containerEl, {
     if (entry !== active) changeSlide(entry);
   }
 
-  function loadEntry(entry, onSettled) {
+  function loadEntryImage(entry, onSettled) {
     const img = new Image();
-    loadingImage = img;
+    activeImages.add(img);
 
     function settle() {
       img.onload = null;
       img.onerror = null;
-      loadingImage = null;
+      activeImages.delete(img);
       if (disposed) return;
 
       if (img.naturalWidth && img.naturalHeight) {
@@ -374,6 +374,35 @@ export function mountThreeHero(containerEl, {
     img.onload = settle;
     img.onerror = settle;
     img.src = entry.url;
+  }
+
+  function loadEntry(entry, onComplete) {
+    if (entry.image || entry.failed) {
+      onComplete?.();
+      return;
+    }
+    if (entry.pendingLoadCallbacks) {
+      if (onComplete) entry.pendingLoadCallbacks.push(onComplete);
+      return;
+    }
+
+    const callbacks = onComplete ? [onComplete] : [];
+    entry.pendingLoadCallbacks = callbacks;
+
+    try {
+      return loadEntryImage(entry, (...args) => {
+        delete entry.pendingLoadCallbacks;
+
+        for (const callback of callbacks) {
+          callback(...args);
+        }
+      });
+    } catch (error) {
+      if (entry.pendingLoadCallbacks === callbacks) {
+        delete entry.pendingLoadCallbacks;
+      }
+      throw error;
+    }
   }
 
   function loadGallery(index = 0) {
@@ -469,12 +498,12 @@ export function mountThreeHero(containerEl, {
     disposed = true;
     stopCycle();
 
-    if (loadingImage) {
-      loadingImage.onload = null;
-      loadingImage.onerror = null;
-      loadingImage.removeAttribute('src');
-      loadingImage = null;
+    for (const img of activeImages) {
+      img.onload = null;
+      img.onerror = null;
+      img.removeAttribute('src');
     }
+    activeImages.clear();
 
     motionQuery.removeEventListener('change', handleMotionChange);
     stageEl.removeEventListener('pointermove', handlePointer);
@@ -498,8 +527,16 @@ export function mountThreeHero(containerEl, {
     if (disposed || !Number.isInteger(index)) return;
     const entry = gallery[index];
     if (!entry || entry.failed) return;
+
     requested = entry;
-    applyRequestedSlide();
+    if (entry.image) {
+      applyRequestedSlide();
+      return;
+    }
+
+    loadEntry(entry, () => {
+      if (!disposed && requested === entry && entry.image) applyRequestedSlide();
+    });
   };
 
   try {

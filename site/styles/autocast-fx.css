@@ -1,0 +1,214 @@
+/* site/styles/autocast-fx.css */
+
+@property --autocast-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@property --autocast-angle-rev {
+  syntax: '<angle>';
+  initial-value: 360deg;
+  inherits: false;
+}
+
+@keyframes ttfs-autocast-orbit {
+  from { --autocast-angle: 0deg; }
+  to { --autocast-angle: 360deg; }
+}
+
+@keyframes ttfs-autocast-counter {
+  from { --autocast-angle-rev: 360deg; }
+  to { --autocast-angle-rev: 0deg; }
+}
+
+@keyframes ttfs-autocast-pulse {
+  0%,
+  100% {
+    filter:
+      brightness(0.96)
+      drop-shadow(0 0 2px color-mix(in srgb, var(--autocast-color, var(--faction-accent)) 32%, transparent));
+  }
+
+  50% {
+    filter:
+      brightness(1.22)
+      drop-shadow(0 0 6px color-mix(in srgb, var(--autocast-color, var(--faction-accent)) 72%, transparent));
+  }
+}
+
+.scene-entry .triangle-vertex-btn.is-active {
+  --autocast-color: var(--vertex-color, var(--faction-accent));
+}
+
+.scene-entry :is(.entry-slide-pip.is-active, .entry-cta-row .btn-dive:is(:hover, :focus-visible)),
+.scene-factions .faction-slide-pip.is-active,
+.trailer-viewport.is-playing {
+  --autocast-color: var(--faction-accent);
+}
+
+.scene-factions :is(.faction-pillar.is-selected, .faction-pillar.is-selected .faction-pillar-emblem) {
+  --autocast-color: var(--pillar-color, var(--faction-accent));
+}
+
+.scene-command .faction-option[aria-pressed="true"] {
+  --autocast-color: var(--option-color, var(--faction-accent));
+}
+
+.scene-command .city-pin[aria-expanded="true"] {
+  --autocast-color: var(--pin-color, var(--faction-accent));
+}
+
+.scene-command .solar-target[aria-expanded="true"] {
+  --autocast-color: var(--target-color, var(--faction-accent));
+}
+
+:is(
+  :where(.scene-entry) .entry-slide-pip.is-active,
+  :where(.scene-entry) .entry-cta-row .btn-dive:is(:hover, :focus-visible),
+  :where(.scene-factions) .faction-pillar.is-selected,
+  :where(.scene-factions) .faction-pillar.is-selected .faction-pillar-emblem,
+  :where(.scene-factions) .faction-slide-pip.is-active,
+  :where(.scene-command) .command-faction-switch,
+  :where(.scene-command) .faction-option[aria-pressed="true"],
+  :where(.scene-command) .command-tab.is-active,
+  :where(.scene-command) .frame-nav button[aria-current="location"],
+  :where(.scene-command) .theater-layers button[aria-pressed="true"],
+  :where(.scene-command) .solar-target[aria-expanded="true"],
+  :where(.scene-command) .tech-node[aria-expanded="true"],
+  :where(.scene-command) .arsenal-toolbar button[aria-pressed="true"],
+  :where(.scene-command) .asset-card.is-selected,
+  :where(.scene-command) .personnel-card.is-selected,
+  :where(.scene-reader) .reader-select,
+  :where(.scene-reader) .reader-toolbar [data-action="toggle-reader-crt"][aria-pressed="true"],
+  .soundtrack-track-list button[aria-current="true"],
+  .trailer-viewport.is-playing
+):where(:not(.triangle-vertex-btn):not(.city-pin):not(.soundtrack-fab)) {
+  position: relative;
+}
+
+:is(
+  :where(.scene-entry) .triangle-vertex-btn.is-active,
+  :where(.scene-entry) .entry-slide-pip.is-active,
+  :where(.scene-entry) .entry-cta-row .btn-dive:is(:hover, :focus-visible),
+  :where(.scene-factions) .faction-pillar.is-selected,
+  :where(.scene-factions) .faction-pillar.is-selected .faction-pillar-emblem,
+  :where(.scene-factions) .faction-slide-pip.is-active,
+  :where(.scene-command) .command-faction-switch,
+  :where(.scene-command) .faction-option[aria-pressed="true"],
+  :where(.scene-command) .command-tab.is-active,
+  :where(.scene-command) .frame-nav button[aria-current="location"],
+  :where(.scene-command) .theater-layers button[aria-pressed="true"],
+  :where(.scene-command) .city-pin[aria-expanded="true"],
+  :where(.scene-command) .solar-target[aria-expanded="true"],
+  :where(.scene-command) .tech-node[aria-expanded="true"],
+  :where(.scene-command) .arsenal-toolbar button[aria-pressed="true"],
+  :where(.scene-command) .asset-card.is-selected,
+  :where(.scene-command) .personnel-card.is-selected,
+  :where(.scene-reader) .reader-select,
+  :where(.scene-reader) .reader-toolbar [data-action="toggle-reader-crt"][aria-pressed="true"],
+  .soundtrack-fab.is-playing,
+  .soundtrack-track-list button[aria-current="true"],
+  .trailer-viewport.is-playing
+) {
+  &::before,
+  &::after {
+    --autocast-speed: 2s;
+    --autocast-bright: color-mix(in srgb, var(--autocast-color, var(--faction-accent)) 92%, #fff);
+    --autocast-tail: color-mix(in srgb, var(--autocast-color, var(--faction-accent)) 45%, transparent);
+    --autocast-glint: color-mix(in srgb, var(--autocast-color, var(--faction-accent)) 52%, transparent);
+    --autocast-faint: color-mix(in srgb, var(--autocast-color, var(--faction-accent)) 22%, transparent);
+
+    content: "";
+    position: absolute;
+    inset: -2px;
+    z-index: 4;
+    box-sizing: border-box;
+    padding: 2px;
+    border-radius: inherit;
+    pointer-events: none;
+
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+
+    @media (prefers-reduced-motion: reduce) {
+      --autocast-speed: 3.8s;
+    }
+  }
+
+  &::before {
+    background:
+      conic-gradient(
+        from var(--autocast-angle),
+        transparent 0deg 20deg,
+        var(--autocast-tail) 39deg,
+        var(--autocast-bright) 45deg 50deg,
+        transparent 50deg 200deg,
+        var(--autocast-tail) 219deg,
+        var(--autocast-bright) 225deg 230deg,
+        transparent 230deg 360deg
+      ),
+      conic-gradient(
+        from var(--autocast-angle),
+        transparent 0deg 8deg,
+        var(--autocast-bright) 8deg 11deg, transparent 11deg 27deg,
+        var(--autocast-glint) 27deg 29deg, transparent 29deg 48deg,
+        var(--autocast-bright) 48deg 51deg, transparent 51deg 68deg,
+        var(--autocast-glint) 68deg 70deg, transparent 70deg 88deg,
+        var(--autocast-bright) 88deg 90deg, transparent 90deg 109deg,
+        var(--autocast-glint) 109deg 111deg, transparent 111deg 129deg,
+        var(--autocast-bright) 129deg 132deg, transparent 132deg 149deg,
+        var(--autocast-glint) 149deg 151deg, transparent 151deg 170deg,
+        var(--autocast-bright) 170deg 172deg, transparent 172deg 188deg,
+        var(--autocast-glint) 188deg 190deg, transparent 190deg 208deg,
+        var(--autocast-bright) 208deg 211deg, transparent 211deg 227deg,
+        var(--autocast-glint) 227deg 229deg, transparent 229deg 248deg,
+        var(--autocast-bright) 248deg 251deg, transparent 251deg 268deg,
+        var(--autocast-glint) 268deg 270deg, transparent 270deg 288deg,
+        var(--autocast-bright) 288deg 290deg, transparent 290deg 309deg,
+        var(--autocast-glint) 309deg 311deg, transparent 311deg 329deg,
+        var(--autocast-bright) 329deg 331deg, transparent 331deg 349deg,
+        var(--autocast-glint) 349deg 351deg, transparent 351deg 360deg
+      );
+    animation:
+      ttfs-autocast-orbit var(--autocast-speed) linear infinite,
+      ttfs-autocast-pulse var(--autocast-speed) ease-in-out infinite;
+  }
+
+  &::after {
+    background: conic-gradient(
+      from var(--autocast-angle-rev),
+      transparent 0deg 12deg,
+      var(--autocast-faint) 12deg 17deg, transparent 17deg 42deg,
+      var(--autocast-glint) 42deg 44deg, transparent 44deg 83deg,
+      var(--autocast-faint) 83deg 87deg, transparent 87deg 113deg,
+      var(--autocast-glint) 113deg 115deg, transparent 115deg 155deg,
+      var(--autocast-faint) 155deg 162deg, transparent 162deg 192deg,
+      var(--autocast-glint) 192deg 194deg, transparent 194deg 227deg,
+      var(--autocast-faint) 227deg 231deg, transparent 231deg 264deg,
+      var(--autocast-glint) 264deg 266deg, transparent 266deg 300deg,
+      var(--autocast-faint) 300deg 305deg, transparent 305deg 331deg,
+      var(--autocast-glint) 331deg 333deg, transparent 333deg 360deg
+    );
+    animation: ttfs-autocast-counter calc(var(--autocast-speed) * 1.5) linear infinite;
+  }
+
+  &:is(
+    :where(.scene-command) .asset-card.is-selected,
+    :where(.scene-command) .personnel-card.is-selected,
+    :where(.scene-factions) .faction-pillar.is-selected,
+    .trailer-viewport.is-playing
+  )::before,
+  &:is(
+    :where(.scene-command) .asset-card.is-selected,
+    :where(.scene-command) .personnel-card.is-selected,
+    :where(.scene-factions) .faction-pillar.is-selected,
+    .trailer-viewport.is-playing
+  )::after {
+    inset: 0;
+    z-index: 6;
+    padding: 3px;
+  }
+}

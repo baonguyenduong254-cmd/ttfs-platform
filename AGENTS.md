@@ -4,6 +4,7 @@
 - Read `README.md`, `ops/status.json`, `ops/handoff.json`, `docs/ARCHITECTURE.md`, and `docs/DESIGN-BRIEF-V0.1.md` first.
 - Site source lives in `site/`. V0.1 is a zero-build modular ES-module + CSS-token web application; V0.2+ may migrate to Vinext/Next.js 16 + Cloudflare Workers/R2/D1 when authorized.
 - Preserve the *The Two Faces Sky* visual identity: **Analog CRT Static Gray** (`#111214` to `#2e3239`), restrained single-faction phosphor highlights, far-future Earth setting (same planet/universe as *Through Frost and Myth* millennia later), readable prose, keyboard access, and reduced motion.
+- **Image generation rule (strict):** Always use **ChatGPT / GPT (`chatgpt.com`)** to generate all images and visual assets; do NOT use Antigravity's built-in `image-generator` or Gemini Web for image generation.
 
 ## Data ownership
 - **GitHub (`baonguyenduong254-cmd/ttfs-platform`):** application code, tests, `.agents/skills/*`, content contracts (`site/data/world-data.js`, `site/data/chapters.js`), design docs, and release records (`ops/`).
